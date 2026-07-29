@@ -48,22 +48,21 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
     if (!fullName) return "U";
     const nameParts = fullName.trim().split(" ");
     if (nameParts.length === 1) return nameParts[0].charAt(0).toUpperCase();
-    return (nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase();
+    return (
+      nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)
+    ).toUpperCase();
   };
 
-  // Handle logout
   const handleLogout = () => {
-    // Clear localStorage
     localStorage.removeItem("access_token");
     localStorage.removeItem("user");
-    // Redirect to login
     router.push("/login");
   };
 
   return (
-    <header 
-      className="fixed right-0 top-0 z-30 h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-all duration-300 flex items-center justify-between px-4 md:px-6" 
-      style={{ left: sidebarOpen ? '16rem' : '5rem' }}
+    <header
+      className="fixed right-0 top-0 z-30 h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-all duration-300 flex items-center justify-between px-4 md:px-6"
+      style={{ left: sidebarOpen ? "16rem" : "5rem" }}
     >
       {/* Left side - Menu toggle & Title */}
       <div className="flex items-center gap-3">
@@ -112,7 +111,9 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
             <DropdownMenuLabel>
               <div className="flex flex-col">
                 <span className="font-medium">{user?.full_name || "User"}</span>
-                <span className="text-xs text-slate-500 font-normal">{user?.email || ""}</span>
+                <span className="text-xs text-slate-500 font-normal">
+                  {user?.email || ""}
+                </span>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
@@ -122,7 +123,7 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
             </DropdownMenuItem>
             <DropdownMenuItem>Settings</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem 
+            <DropdownMenuItem
               className="text-red-600 cursor-pointer"
               onClick={handleLogout}
             >
