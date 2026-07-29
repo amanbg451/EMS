@@ -20,18 +20,17 @@ interface HeaderProps {
 }
 
 interface User {
+  id: string;
   full_name: string;
   email: string;
-  id: string;
-  user_type: string;
-  phone?: string;
+  phone: string;
+  is_active: boolean;
 }
 
 export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
 
-  // Load user data from localStorage on mount
   useEffect(() => {
     const userData = localStorage.getItem("user");
     if (userData) {
@@ -43,7 +42,6 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
     }
   }, []);
 
-  // Get user initials for avatar
   const getInitials = (fullName: string) => {
     if (!fullName) return "U";
     const nameParts = fullName.trim().split(" ");
@@ -56,6 +54,7 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
   const handleLogout = () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("user");
+    localStorage.removeItem("user_type");
     router.push("/login");
   };
 
@@ -70,7 +69,7 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
           variant="ghost"
           size="icon"
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="lg:flex hidden"
+          className="lg:flex hidden cursor-pointer"
         >
           <Menu className="h-5 w-5" />
         </Button>
@@ -78,7 +77,7 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
           variant="ghost"
           size="icon"
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="lg:hidden"
+          className="lg:hidden cursor-pointer"
         >
           <Menu className="h-5 w-5" />
         </Button>
@@ -90,7 +89,7 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
       {/* Right side - Notifications & Profile */}
       <div className="flex items-center gap-3">
         {/* Notifications */}
-        <Button variant="ghost" size="icon" className="relative">
+        <Button variant="ghost" size="icon" className="relative cursor-pointer">
           <Bell className="h-5 w-5" />
           <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500" />
         </Button>
@@ -117,11 +116,13 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem className="cursor-pointer">
               <User className="mr-2 h-4 w-4" />
               Profile
             </DropdownMenuItem>
-            <DropdownMenuItem>Settings</DropdownMenuItem>
+            <DropdownMenuItem className="cursor-pointer">
+              Settings
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               className="text-red-600 cursor-pointer"

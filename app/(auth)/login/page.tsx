@@ -30,19 +30,29 @@ export default function LoginPage() {
 
     try {
       const response = await authAPI.login(email, password);
-
-      if (response.success) {
-        localStorage.setItem("access_token", response.data.access_token);
-        localStorage.setItem("user", JSON.stringify(response.data.user));
+      if (response.access_token) {
+        localStorage.setItem("access_token", response.access_token);
+        localStorage.setItem("user", JSON.stringify(response.user));
+        localStorage.setItem("user_type", response.user_type);
+        console.log("User Type:", response.user_type);
+        console.log("User Name:", response.user.full_name);
         router.push("/election/dashboard");
       } else {
-        setError(response.message || "Login failed. Please try again.");
+        setError("Login failed. Please try again.");
       }
     } catch (err: any) {
       if (err.response?.data?.detail) {
-        setError(err.response.data.detail);
+        if (typeof err.response.data.detail === "string") {
+          setError(err.response.data.detail);
+        } else if (Array.isArray(err.response.data.detail)) {
+          setError(err.response.data.detail[0]?.msg || "Validation error");
+        } else {
+          setError("Validation error. Please check your input.");
+        }
       } else if (err.response?.data?.message) {
         setError(err.response.data.message);
+      } else if (err.message === "Network Error") {
+        setError("Cannot connect to server. Please check your network.");
       } else {
         setError("Something went wrong. Please try again.");
       }
@@ -56,6 +66,9 @@ export default function LoginPage() {
     <Card className="shadow-2xl border-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm">
       <CardHeader className="space-y-3 text-center pb-6">
         <div className="flex justify-center mb-2">
+          <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-lg shadow-primary/25">
+            <LogIn className="h-8 w-8 text-white" />
+          </div>
         </div>
         <CardTitle className="text-3xl md:text-4xl font-bold tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
           Welcome Back
@@ -103,7 +116,7 @@ export default function LoginPage() {
               </Label>
               <button
                 type="button"
-                className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+                className="text-xs font-medium text-primary hover:text-primary/80 transition-colors cursor-pointer"
               >
                 Forgot Password?
               </button>

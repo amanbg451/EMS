@@ -1,7 +1,8 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   LogOut,
@@ -9,9 +10,6 @@ import {
   MapPin,
   UserCog,
   Megaphone,
-  FileText,
-  UserCheck,
-  Flag,
   MessageSquare,
   Building,
   Share2,
@@ -20,20 +18,63 @@ import {
   IndianRupee,
   Wallet,
   Landmark,
-  BookOpen,
-  Settings,
+  FileText,
   Menu,
   X,
+  Globe,
+  Map,
+  Layers,
+  Home,
+  Vote,
+  User,
+  Settings,
+  ShieldCheck,
+  UserCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 interface SidebarProps {
   open: boolean;
   setOpen: (open: boolean) => void;
 }
 
-const masterDataMenu = [
+const hierarchyMenu = [
+  { name: "Countries", href: "/election/hierarchy/countries", icon: Globe },
+  { name: "States", href: "/election/hierarchy/states", icon: Map },
+  {
+    name: "PC Districts",
+    href: "/election/hierarchy/pc-districts",
+    icon: MapPin,
+  },
+  {
+    name: "Assemblies",
+    href: "/election/hierarchy/assemblies",
+    icon: Building,
+  },
+  { name: "Blocks", href: "/election/hierarchy/blocks", icon: Layers },
+  {
+    name: "Panchayat Wards",
+    href: "/election/hierarchy/panchayat-wards",
+    icon: Home,
+  },
+  {
+    name: "Polling Booths",
+    href: "/election/hierarchy/polling-booths",
+    icon: Vote,
+  },
+];
+
+const electionMenu = [
   { name: "Voter", href: "/election/voter", icon: Users },
   { name: "Booth Management", href: "/election/booth", icon: MapPin },
   { name: "Party Worker", href: "/election/party-worker", icon: UserCog },
@@ -64,7 +105,8 @@ const contentMenu = [
 ];
 
 const allModules = [
-  { group: "Master Data", items: masterDataMenu },
+  { group: "Hierarchy", items: hierarchyMenu },
+  { group: "Master Data", items: electionMenu },
   { group: "Operations", items: operationsMenu },
   { group: "Financial", items: financialMenu },
   { group: "Content", items: contentMenu },
@@ -72,9 +114,44 @@ const allModules = [
 
 export function Sidebar({ open, setOpen }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [user, setUser] = useState<{
+    full_name?: string;
+    email?: string;
+    user_type?: string;
+  } | null>(null);
+
+  useEffect(() => {
+    const userData = localStorage.getItem("user");
+    const userType = localStorage.getItem("user_type");
+    if (userData) {
+      try {
+        const parsed = JSON.parse(userData);
+        setUser({ ...parsed, user_type: userType || undefined });
+      } catch (error) {
+        console.error("Failed to parse user data:", error);
+      }
+    }
+  }, []);
 
   const isActive = (href: string) => {
     return pathname?.startsWith(href);
+  };
+
+  const getInitials = (fullName: string) => {
+    if (!fullName) return "U";
+    const nameParts = fullName.trim().split(" ");
+    if (nameParts.length === 1) return nameParts[0].charAt(0).toUpperCase();
+    return (
+      nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)
+    ).toUpperCase();
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("user_type");
+    router.push("/login");
   };
 
   return (
@@ -109,7 +186,7 @@ export function Sidebar({ open, setOpen }: SidebarProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="lg:hidden cursor-pointer"
             onClick={() => setOpen(false)}
           >
             <X className="h-5 w-5" />
@@ -176,13 +253,9 @@ export function Sidebar({ open, setOpen }: SidebarProps) {
         <div className="border-t border-slate-200 dark:border-slate-800 p-4 flex-shrink-0">
           <button
             className={cn(
-              "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950 transition-all",
+              "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950 transition-all cursor-pointer",
             )}
-            onClick={() => {
-              localStorage.removeItem("access_token");
-              localStorage.removeItem("user");
-              window.location.href = "/login";
-            }}
+            onClick={handleLogout}
           >
             <LogOut className="h-5 w-5 flex-shrink-0" />
             {open && <span>Logout</span>}
