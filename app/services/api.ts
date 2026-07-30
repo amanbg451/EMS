@@ -410,6 +410,56 @@ export const clientAdminsAPI = {
 };
 
 // ============================================
+// SERVICES API
+// ============================================
+
+export const servicesAPI = {
+  // Get all available services
+  getAll: async () => {
+    const response = await platformUsersClient.get('/services');
+    return response.data;
+  },
+
+  // Get services assigned to a client
+  getClientServices: async (clientId: string) => {
+    const response = await platformUsersClient.get(`/clients/${clientId}/services`);
+    return response.data;
+  },
+
+  // Assign services to a client
+  assignServices: async (clientId: string, services: string[]) => {
+    const response = await platformUsersClient.post(
+      `/clients/${clientId}/services`,
+      { services }
+    );
+    return response.data;
+  },
+
+  // Update client services (replace all)
+  updateServices: async (clientId: string, services: string[]) => {
+    const response = await platformUsersClient.put(
+      `/clients/${clientId}/services`,
+      { services }
+    );
+    return response.data;
+  },
+
+  // Remove all services from a client
+  removeAllServices: async (clientId: string) => {
+    const response = await platformUsersClient.delete(`/clients/${clientId}/services`);
+    return response.data;
+  },
+
+  // Remove a specific service from a client
+  removeService: async (clientId: string, serviceId: string) => {
+    const response = await platformUsersClient.delete(
+      `/clients/${clientId}/services/${serviceId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
 // EXPORT ALL APIS
 // ============================================
 
@@ -420,6 +470,7 @@ export default {
   platformUsersAPI,
   clientsAPI,
   clientAdminsAPI,
+  servicesAPI,
   platformUsersClient,
   apiClient,
 };

@@ -27,8 +27,9 @@ import {
   Home,
   Vote,
   User,
-  Settings,
-  ShieldCheck
+  ShieldCheck,
+  Grid3x3,
+  Briefcase
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -51,11 +52,13 @@ interface SidebarProps {
 // 📋 MENU DEFINITIONS
 // ============================================
 
-// ✅ ADMINISTRATION MENU (NEW)
+// ✅ ADMINISTRATION MENU
 const adminMenu = [
   { name: "Platform Admins", href: "/platform-admins", icon: ShieldCheck },
   { name: "Platform Users", href: "/platform-users", icon: Users },
   { name: "Clients", href: "/clients", icon: Building },
+  { name: "Client Admins", href: "/client-admins", icon: Briefcase },
+  { name: "Services", href: "/services", icon: Grid3x3 },
 ];
 
 // ✅ HIERARCHY MENU
