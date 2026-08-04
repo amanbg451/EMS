@@ -940,6 +940,779 @@ export const flatHierarchyAPI = {
   },
 };
 
+
+
+
+// ============================================
+// VOTER API
+// ============================================
+
+export const voterAPI = {
+  // Search voters with filters
+  search: async (params: {
+    search?: string;
+    voter_id?: string;
+    name_english?: string;
+    ac_no?: string;
+    booth_no?: string;
+    gender?: string;
+    age_min?: number;
+    age_max?: number;
+    voter_status?: string;
+    vote_status?: string;
+    caste?: string;
+    client_id?: string;
+    sort_by?: string;
+    sort_order?: 'asc' | 'desc';
+    skip?: number;
+    limit?: number;
+  }) => {
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        queryParams.append(key, String(value));
+      }
+    });
+    const response = await platformUsersClient.get(
+      `/api/voters/search?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get client voters
+  getClientVoters: async (clientId: string) => {
+    const response = await platformUsersClient.get(`/api/voters/client/${clientId}`);
+    return response.data;
+  },
+
+  // Get client voter statistics
+  getStats: async (clientId: string) => {
+    const response = await platformUsersClient.get(`/api/voters/client/${clientId}/stats`);
+    return response.data;
+  },
+
+  // Import Excel
+  importExcel: async (clientId: string, file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await platformUsersClient.post(
+      `/api/voters/import/excel/${clientId}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Assign voters to client
+  assignVoters: async (clientId: string, voterIds: string[]) => {
+    const response = await platformUsersClient.post(
+      `/api/voters/client/${clientId}/assign`,
+      { voter_ids: voterIds }
+    );
+    return response.data;
+  },
+
+  // Delete voter from client
+  deleteVoter: async (clientId: string, voterId: string) => {
+    const response = await platformUsersClient.delete(
+      `/api/voters/client/${clientId}/voter/${voterId}`
+    );
+    return response.data;
+  },
+
+  // Bulk delete voters from client
+  bulkDelete: async (clientId: string, voterIds: string[]) => {
+    const response = await platformUsersClient.delete(
+      `/api/voters/client/${clientId}/voters/bulk`,
+      { data: { voter_ids: voterIds } }
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// BOOTH PRESIDENT API
+// ============================================
+
+export const boothPresidentAPI = {
+  // Get all booth presidents
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-presidents/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get booth president by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-presidents/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get booth presidents by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-presidents/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create booth president
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/booth-presidents/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update booth president
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/booth-presidents/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete booth president (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/booth-presidents/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to booth president
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/booth-presidents/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// BOOTH COMMITTEE API
+// ============================================
+
+export const boothCommitteeAPI = {
+  // Get all booth committees
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-committees/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get booth committee by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-committees/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get booth committees by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-committees/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create booth committee
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/booth-committees/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update booth committee
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/booth-committees/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete booth committee (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/booth-committees/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to booth committee
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/booth-committees/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// BOOTH AGENT API
+// ============================================
+
+export const boothAgentAPI = {
+  // Get all booth agents
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-agents/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get booth agent by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-agents/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get booth agents by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-agents/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create booth agent
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/booth-agents/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update booth agent
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/booth-agents/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete booth agent (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/booth-agents/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to booth agent
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/booth-agents/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// BOOTH VOLUNTEER API
+// ============================================
+
+export const boothVolunteerAPI = {
+  // Get all booth volunteers
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-volunteers/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get booth volunteer by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-volunteers/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get booth volunteers by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-volunteers/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create booth volunteer
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/booth-volunteers/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update booth volunteer
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/booth-volunteers/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete booth volunteer (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/booth-volunteers/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to booth volunteer
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/booth-volunteers/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// BOOTH CAPTAIN API
+// ============================================
+
+export const boothCaptainAPI = {
+  // Get all booth captains
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-captains/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get booth captain by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-captains/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get booth captains by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-captains/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create booth captain
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/booth-captains/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update booth captain
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/booth-captains/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete booth captain (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/booth-captains/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to booth captain
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/booth-captains/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// PAGE PRAMUKH API
+// ============================================
+
+export const pagePramukhAPI = {
+  // Get all page pramukhs
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/page-pramukhs/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get page pramukh by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/page-pramukhs/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get page pramukhs by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/page-pramukhs/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create page pramukh
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/page-pramukhs/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update page pramukh
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/page-pramukhs/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete page pramukh (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/page-pramukhs/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to page pramukh
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/page-pramukhs/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// POLLING AGENT API
+// ============================================
+
+export const pollingAgentAPI = {
+  // Get all polling agents
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/polling-agents/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get polling agent by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/polling-agents/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get polling agents by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/polling-agents/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create polling agent
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/polling-agents/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update polling agent
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/polling-agents/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete polling agent (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/polling-agents/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to polling agent
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/polling-agents/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+}; 
+
+// ============================================
+// COUNTING AGENT API
+// ============================================
+
+export const countingAgentAPI = {
+  // Get all counting agents
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/counting-agents/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get counting agent by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/counting-agents/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get counting agents by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/counting-agents/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create counting agent
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/counting-agents/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update counting agent
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/counting-agents/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete counting agent (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/counting-agents/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to counting agent
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/counting-agents/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// BOOTH DASHBOARD API
+// ============================================
+
+export const boothDashboardAPI = {
+  // Get booth dashboard
+  getDashboard: async (clientId: string, boothId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}`
+    );
+    return response.data;
+  },
+
+  // Update booth dashboard
+  updateDashboard: async (clientId: string, boothId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Get all client dashboards
+  getAllClientDashboards: async (clientId: string, skip: number = 0, limit: number = 100) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/dashboards/client/${clientId}?skip=${skip}&limit=${limit}`
+    );
+    return response.data;
+  },
+
+  // Get dashboard stats
+  getStats: async (clientId: string, boothId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}/stats`
+    );
+    return response.data;
+  },
+
+  // Get dashboard with voters
+  getWithVoters: async (clientId: string, boothId: string, skip: number = 0, limit: number = 100) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}/voters?skip=${skip}&limit=${limit}`
+    );
+    return response.data;
+  },
+
+  // Refresh dashboard
+  refreshDashboard: async (clientId: string, boothId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}/refresh`
+    );
+    return response.data;
+  },
+
+  // Get client dashboard summary
+  getSummary: async (clientId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/dashboards/client/${clientId}/summary`
+    );
+    return response.data;
+  },
+};
+
 // ============================================
 // EXPORT ALL APIS
 // ============================================
@@ -956,6 +1729,17 @@ export default {
   servicesAPI,
   clientRoleAPI,
   developmentProjectsAPI,
+  clientUsersAPI,
+  voterAPI,
+  boothPresidentAPI,
+  boothCommitteeAPI,
+  boothAgentAPI,
+  boothVolunteerAPI,
+  boothCaptainAPI,
+  pagePramukhAPI,
+  pollingAgentAPI,
+  countingAgentAPI,
+  boothDashboardAPI,
   platformUsersClient,
   apiClient,
 };
