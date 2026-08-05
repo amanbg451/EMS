@@ -4,8 +4,7 @@ import axios from "axios";
 // BASE URLS
 // ============================================
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://97.74.90.66:8000";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://jansetu.leadtech.in";
 
 const PLATFORM_USERS_BASE_URL = "https://jansetu.leadtech.in";
 
@@ -128,49 +127,41 @@ export const hierarchyAPI = {
 // ============================================
 
 export const platformAdminAPI = {
-  // Get all platform admins (with pagination)
   getAll: async (skip: number = 0, limit: number = 100) => {
     const response = await apiClient.get(`/platform-admins/?skip=${skip}&limit=${limit}`);
     return response.data;
   },
 
-  // Get single platform admin by ID
   getById: async (id: string) => {
     const response = await apiClient.get(`/platform-admins/${id}`);
     return response.data;
   },
 
-  // Create new platform admin
   create: async (data: { full_name: string; email: string; phone: string; password: string; profile_image?: string }) => {
     const response = await apiClient.post('/platform-admins/', data);
     return response.data;
   },
 
-  // Update platform admin (PATCH)
   update: async (id: string, data: { full_name?: string; email?: string; phone?: string; profile_image?: string }) => {
     const response = await apiClient.patch(`/platform-admins/${id}`, data);
     return response.data;
   },
 
-  // Soft delete platform admin
   softDelete: async (id: string) => {
     const response = await apiClient.delete(`/platform-admins/${id}`);
     return response.data;
   },
 
-  // Permanent delete platform admin
   permanentDelete: async (id: string) => {
     const response = await apiClient.delete(`/platform-admins/${id}/permanent`);
     return response.data;
   },
 
-  // Activate platform admin
   activate: async (id: string) => {
     const response = await apiClient.patch(`/platform-admins/${id}/activate`);
     return response.data;
   },
 
-  // Deactivate platform admin
   deactivate: async (id: string) => {
     const response = await apiClient.patch(`/platform-admins/${id}/deactivate`);
     return response.data;
@@ -182,25 +173,21 @@ export const platformAdminAPI = {
 // ============================================
 
 export const platformUsersAPI = {
-  // Get all platform users (with pagination)
   getAll: async (skip: number = 0, limit: number = 10) => {
     const response = await platformUsersClient.get(`/platform-users/?skip=${skip}&limit=${limit}`);
     return response.data;
   },
 
-  // Get total count of platform users
   getCount: async () => {
     const response = await platformUsersClient.get('/platform-users/count');
     return response.data;
   },
 
-  // Get single platform user by ID
   getById: async (id: string) => {
     const response = await platformUsersClient.get(`/platform-users/${id}`);
     return response.data;
   },
 
-  // Create new platform user
   create: async (data: {
     full_name: string;
     email: string;
@@ -214,7 +201,6 @@ export const platformUsersAPI = {
     return response.data;
   },
 
-  // Update platform user (PUT)
   update: async (id: string, data: {
     full_name?: string;
     email?: string;
@@ -226,19 +212,16 @@ export const platformUsersAPI = {
     return response.data;
   },
 
-  // Delete platform user (soft delete)
   delete: async (id: string) => {
     const response = await platformUsersClient.delete(`/platform-users/${id}`);
     return response.data;
   },
 
-  // Restore platform user
   restore: async (id: string) => {
     const response = await platformUsersClient.patch(`/platform-users/${id}/restore`);
     return response.data;
   },
 
-  // Change password
   changePassword: async (id: string, data: {
     current_password: string;
     new_password: string;
@@ -254,19 +237,16 @@ export const platformUsersAPI = {
 // ============================================
 
 export const clientsAPI = {
-  // Get all clients (with pagination)
   getAll: async (skip: number = 0, limit: number = 10) => {
     const response = await platformUsersClient.get(`/clients/?skip=${skip}&limit=${limit}`);
     return response.data;
   },
 
-  // Get single client by ID
   getById: async (id: string) => {
     const response = await platformUsersClient.get(`/clients/${id}`);
     return response.data;
   },
 
-  // Create new client
   create: async (data: {
     client_code: string;
     client_name: string;
@@ -292,7 +272,6 @@ export const clientsAPI = {
     return response.data;
   },
 
-  // Update client (PUT)
   update: async (id: string, data: {
     client_code?: string;
     client_name?: string;
@@ -318,19 +297,16 @@ export const clientsAPI = {
     return response.data;
   },
 
-  // Delete client (soft delete)
   delete: async (id: string) => {
     const response = await platformUsersClient.delete(`/clients/${id}`);
     return response.data;
   },
 
-  // Restore client
   restore: async (id: string) => {
     const response = await platformUsersClient.patch(`/clients/${id}/restore`);
     return response.data;
   },
 
-  // Get client ministries
   getMinistries: async (id: string) => {
     const response = await platformUsersClient.get(`/clients/${id}/ministries`);
     return response.data;
@@ -342,25 +318,21 @@ export const clientsAPI = {
 // ============================================
 
 export const clientAdminsAPI = {
-  // Get all client admins (with pagination)
   getAll: async (skip: number = 0, limit: number = 10) => {
     const response = await platformUsersClient.get(`/client-admins/?skip=${skip}&limit=${limit}`);
     return response.data;
   },
 
-  // Get total count of client admins
   getCount: async () => {
     const response = await platformUsersClient.get('/client-admins/count');
     return response.data;
   },
 
-  // Get single client admin by ID
   getById: async (id: string) => {
     const response = await platformUsersClient.get(`/client-admins/${id}`);
     return response.data;
   },
 
-  // Create new client admin
   create: async (data: {
     client_id: string;
     full_name: string;
@@ -374,7 +346,6 @@ export const clientAdminsAPI = {
     return response.data;
   },
 
-  // Update client admin (PUT)
   update: async (id: string, data: {
     full_name?: string;
     email?: string;
@@ -386,19 +357,16 @@ export const clientAdminsAPI = {
     return response.data;
   },
 
-  // Delete client admin (soft delete)
   delete: async (id: string) => {
     const response = await platformUsersClient.delete(`/client-admins/${id}`);
     return response.data;
   },
 
-  // Restore client admin
   restore: async (id: string) => {
     const response = await platformUsersClient.patch(`/client-admins/${id}/restore`);
     return response.data;
   },
 
-  // Change password
   changePassword: async (id: string, data: {
     current_password: string;
     new_password: string;
@@ -410,23 +378,110 @@ export const clientAdminsAPI = {
 };
 
 // ============================================
+// CLIENT USERS API
+// ============================================
+
+export interface ClientUser {
+  id: string;
+  client_id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  designation: string;
+  is_active: boolean;
+  permissions: string[];
+}
+
+export interface ClientUsersListResponse {
+  total: number;
+  skip: number;
+  limit: number;
+  has_more: boolean;
+  items: ClientUser[];
+}
+
+export const clientUsersAPI = {
+  getAll: async (params?: {
+    client_id?: string;
+    skip?: number;
+    limit?: number;
+    is_active?: boolean;
+    search?: string;
+  }): Promise<ClientUsersListResponse> => {
+    const response = await platformUsersClient.get('/client-users/', {
+      params: {
+        client_id: params?.client_id,
+        skip: params?.skip || 0,
+        limit: Math.min(params?.limit || 10, 100),
+        is_active: params?.is_active,
+        search: params?.search,
+      }
+    });
+    return response.data;
+  },
+
+  getById: async (id: string): Promise<ClientUser> => {
+    const response = await platformUsersClient.get(`/client-users/${id}`);
+    return response.data;
+  },
+
+  create: async (data: {
+    client_id: string;
+    full_name: string;
+    email: string;
+    phone?: string;
+    employee_id?: string;
+    profile_image?: string;
+    password: string;
+  }): Promise<ClientUser> => {
+    const response = await platformUsersClient.post('/client-users/', data);
+    return response.data;
+  },
+
+  update: async (id: string, data: {
+    full_name?: string;
+    email?: string;
+    phone?: string;
+    employee_id?: string;
+    profile_image?: string;
+  }): Promise<ClientUser> => {
+    const response = await platformUsersClient.put(`/client-users/${id}`, data);
+    return response.data;
+  },
+
+  delete: async (id: string): Promise<void> => {
+    await platformUsersClient.delete(`/client-users/${id}`);
+  },
+
+  restore: async (id: string): Promise<ClientUser> => {
+    const response = await platformUsersClient.patch(`/client-users/${id}/restore`);
+    return response.data;
+  },
+
+  changePassword: async (id: string, data: {
+    current_password: string;
+    new_password: string;
+    confirm_password: string;
+  }): Promise<void> => {
+    await platformUsersClient.patch(`/client-users/${id}/change-password`, data);
+  },
+};
+
+// ============================================
 // SERVICES API
 // ============================================
 
 export const servicesAPI = {
-  // Get all available services
   getAll: async () => {
     const response = await platformUsersClient.get('/services');
     return response.data;
   },
 
-  // Get services assigned to a client
   getClientServices: async (clientId: string) => {
     const response = await platformUsersClient.get(`/clients/${clientId}/services`);
     return response.data;
   },
 
-  // Assign services to a client
   assignServices: async (clientId: string, services: string[]) => {
     const response = await platformUsersClient.post(
       `/clients/${clientId}/services`,
@@ -435,7 +490,6 @@ export const servicesAPI = {
     return response.data;
   },
 
-  // Update client services (replace all)
   updateServices: async (clientId: string, services: string[]) => {
     const response = await platformUsersClient.put(
       `/clients/${clientId}/services`,
@@ -444,13 +498,11 @@ export const servicesAPI = {
     return response.data;
   },
 
-  // Remove all services from a client
   removeAllServices: async (clientId: string) => {
     const response = await platformUsersClient.delete(`/clients/${clientId}/services`);
     return response.data;
   },
 
-  // Remove a specific service from a client
   removeService: async (clientId: string, serviceId: string) => {
     const response = await platformUsersClient.delete(
       `/clients/${clientId}/services/${serviceId}`
@@ -748,6 +800,1597 @@ export const mlaladAPI = {
 };
 
 // ============================================
+// CLIENT ROLE API - UPDATED
+// ============================================
+
+export interface ClientRoleResponse {
+  client_id: string;
+  client_name: string;
+  client_code: string;
+  is_mp: boolean;
+  is_mla: boolean;
+  is_minister: boolean;
+  is_party_president: boolean;
+  constituency?: string;
+  party?: string;
+  state?: string;
+  district?: string;
+  role: 'MLA' | 'MP' | 'MLA_MINISTER' | 'MP_MINISTER' | 'PRESIDENT' | 'OTHER';
+  tabs: string[];
+  hierarchy_levels: string[];
+  available_project_types?: string[];
+  default_project_type?: string;
+}
+
+export const clientRoleAPI = {
+  getMyRole: async (): Promise<ClientRoleResponse> => {
+    const response = await apiClient.get('/api/client-role/me');
+    return response.data;
+  },
+
+  getClientRole: async (clientId: string): Promise<ClientRoleResponse> => {
+    const response = await apiClient.get(`/api/client-role/${clientId}`);
+    return response.data;
+  },
+};
+
+// ============================================
+// DEVELOPMENT PROJECTS API
+// ============================================
+
+export interface DevelopmentProject {
+  id?: string;
+  project_code: string;
+  project_name: string;
+  project_type: string; // Role-based: Assembly Project, State Project, etc.
+  project_category?: string; // Category: Infrastructure, Water Supply, Health, etc. ✅ ADDED
+  description?: string;
+  district_id: string;
+  assembly_id: string;
+  block_id: string;
+  panchayat_ward_id?: string;
+  polling_booth_id?: string;
+  village?: string;
+  latitude?: number;
+  longitude?: number;
+  location_address?: string;
+  budget: number;
+  allocated_amount?: number;
+  start_date?: string;
+  expected_completion?: string;
+  actual_completion?: string;
+  progress_percentage?: number;
+  project_status?: 'Planning' | 'In Progress' | 'Completed' | 'Delayed' | 'On Hold' | 'Cancelled';
+  fund_source?: string;
+  client_id?: string;
+  created_by?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface ProjectStats {
+  total_projects: number;
+  completed: number;
+  in_progress: number;
+  delayed: number;
+  planning: number;
+  on_hold: number;
+  cancelled: number;
+  average_progress: number;
+  total_budget: number;
+  total_allocated: number;
+  by_district: Record<string, number>;
+  by_status: Record<string, number>;
+  by_type: Record<string, number>;
+  by_category?: Record<string, number>; // ✅ ADDED
+}
+
+export interface ProjectListResponse {
+  total: number;
+  skip: number;
+  limit: number;
+  projects: DevelopmentProject[];
+}
+
+export interface FlatHierarchyItem {
+  id: string;
+  name: string;
+}
+
+export interface FlatHierarchyResponse {
+  countries: FlatHierarchyItem[];
+  states: FlatHierarchyItem[];
+  pc_districts: FlatHierarchyItem[];
+  assemblies: FlatHierarchyItem[];
+  blocks: FlatHierarchyItem[];
+  panchayat_wards: FlatHierarchyItem[];
+  polling_booths: FlatHierarchyItem[];
+}
+
+// ============================================
+// SITE VISIT / CHECKPOINT related payload types
+// ============================================
+
+export interface VisitTeamMemberPayload {
+  user_id?: string;
+  visitor_name?: string;
+  visitor_email?: string;
+  visitor_phone?: string;
+  visitor_designation?: string;
+  visitor_department?: string;
+  visitor_organization?: string;
+  role?: string;
+  is_lead?: boolean;
+}
+
+export interface CreateVisitWithCheckpointsPayload {
+  visit_title: string;
+  visit_date: string;
+  visit_type?: string;
+  description?: string;
+  visit_status?: string;
+  findings?: string;
+  recommendations?: string;
+  team_members?: VisitTeamMemberPayload[];
+}
+
+export interface CheckpointStatusUpdatePayload {
+  checkpoint_status: string;
+  remarks?: string;
+}
+
+// ============================================
+// DEVELOPMENT PROJECTS API IMPLEMENTATION
+// ============================================
+
+export const developmentProjectsAPI = {
+  getStats: async (): Promise<ProjectStats> => {
+    try {
+      const response = await apiClient.get('/api/development/projects?view=stats');
+      return response.data;
+    } catch (error) {
+      console.warn('Stats endpoint not available, using default stats');
+      return {
+        total_projects: 0,
+        completed: 0,
+        in_progress: 0,
+        delayed: 0,
+        planning: 0,
+        on_hold: 0,
+        cancelled: 0,
+        average_progress: 0,
+        total_budget: 0,
+        total_allocated: 0,
+        by_district: {},
+        by_status: {},
+        by_type: {},
+        by_category: {},
+      };
+    }
+  },
+
+  getProjects: async (params?: {
+    search?: string;
+    district_id?: string;
+    assembly_id?: string;
+    block_id?: string;
+    panchayat_ward_id?: string;
+    polling_booth_id?: string;
+    village?: string;
+    status?: string;
+    project_type?: string;
+    project_category?: string; // ✅ ADDED
+    fund_source?: string;
+    state_id?: string;
+    country_id?: string;
+    skip?: number;
+    limit?: number;
+  }): Promise<ProjectListResponse> => {
+    const response = await apiClient.get('/api/development/projects', { params });
+    return response.data;
+  },
+
+  getProject: async (projectId: string): Promise<DevelopmentProject> => {
+    const response = await apiClient.get(`/api/development/projects/${projectId}`);
+    return response.data;
+  },
+
+  createProject: async (data: {
+    project_code: string;
+    project_name: string;
+    project_type: string;
+    project_category?: string; // ✅ ADDED
+    description?: string;
+    district_id: string;
+    assembly_id: string;
+    block_id: string;
+    panchayat_ward_id?: string;
+    polling_booth_id?: string;
+    village?: string;
+    latitude?: number;
+    longitude?: number;
+    location_address?: string;
+    budget: number;
+    allocated_amount?: number;
+    start_date?: string;
+    expected_completion?: string;
+    actual_completion?: string;
+    progress_percentage?: number;
+    project_status?: 'Planning' | 'In Progress' | 'Completed' | 'Delayed' | 'On Hold' | 'Cancelled';
+    fund_source?: string;
+    client_id?: string;
+    created_by?: string;
+  }): Promise<DevelopmentProject> => {
+    const response = await apiClient.post('/api/development/projects', data);
+    return response.data;
+  },
+
+  createProjectWithImages: async (formData: FormData): Promise<DevelopmentProject> => {
+    const response = await apiClient.post('/api/development/projects', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
+  updateProject: async (projectId: string, data: Partial<DevelopmentProject>): Promise<DevelopmentProject> => {
+    const response = await apiClient.put(`/api/development/projects/${projectId}`, data);
+    return response.data;
+  },
+
+  patchProjectWithImages: async (projectId: string, formData: FormData): Promise<DevelopmentProject> => {
+    const response = await apiClient.patch(`/api/development/projects/${projectId}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
+  deleteProject: async (projectId: string): Promise<void> => {
+    await apiClient.delete(`/api/development/projects/${projectId}`);
+  },
+
+  updateProgress: async (projectId: string, progress: number, status?: string): Promise<DevelopmentProject> => {
+    const response = await apiClient.post(`/api/development/projects/${projectId}/progress`, {
+      progress_percentage: progress,
+      project_status: status,
+    });
+    return response.data;
+  },
+
+  getImages: async (projectId: string): Promise<any[]> => {
+    const response = await apiClient.get(`/api/development/projects/${projectId}/images`);
+    return response.data;
+  },
+
+  addImage: async (projectId: string, formData: FormData): Promise<any> => {
+    const response = await apiClient.post(`/api/development/projects/${projectId}/images`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
+  removeImage: async (projectId: string, imageId: string): Promise<void> => {
+    await apiClient.delete(`/api/development/projects/${projectId}/images/${imageId}`);
+  },
+
+  createVisit: async (projectId: string, data: any): Promise<any> => {
+    const response = await apiClient.post(`/api/development/projects/${projectId}/visits`, data);
+    return response.data;
+  },
+
+  createVisitWithCheckpoints: async (
+    projectId: string,
+    data: CreateVisitWithCheckpointsPayload
+  ): Promise<any> => {
+    const response = await apiClient.post(
+      `/api/development/projects/${projectId}/visits-with-checkpoints`,
+      data
+    );
+    return response.data;
+  },
+
+  getVisits: async (params?: {
+    project_id?: string;
+    status?: string;
+    skip?: number;
+    limit?: number;
+  }): Promise<any[]> => {
+    const response = await apiClient.get('/api/development/visits', { params });
+    
+    if (response.data) {
+      if (response.data.visits && Array.isArray(response.data.visits)) {
+        return response.data.visits;
+      }
+      if (response.data.id) {
+        return [response.data];
+      }
+      if (Array.isArray(response.data)) {
+        return response.data;
+      }
+      if (response.data.data && Array.isArray(response.data.data)) {
+        return response.data.data;
+      }
+    }
+    return [];
+  },
+
+  getVisit: async (visitId: string): Promise<any> => {
+    const response = await apiClient.get('/api/development/visits', { 
+      params: { visit_id: visitId } 
+    });
+    
+    if (response.data) {
+      if (response.data.visits && Array.isArray(response.data.visits) && response.data.visits.length > 0) {
+        return response.data.visits[0];
+      }
+      if (response.data.id) {
+        return response.data;
+      }
+    }
+    return null;
+  },
+
+  getVisitDetails: async (visitId: string): Promise<any> => {
+    const response = await apiClient.get(`/api/development/visits/${visitId}/details`);
+    return response.data;
+  },
+
+  updateVisit: async (visitId: string, data: any): Promise<any> => {
+    const response = await apiClient.put(`/api/development/visits/${visitId}`, data);
+    return response.data;
+  },
+
+  completeVisit: async (visitId: string, payload?: { findings?: string; recommendations?: string }): Promise<any> => {
+    const response = await apiClient.post(`/api/development/visits/${visitId}/complete`, payload || {});
+    return response.data;
+  },
+
+  addTeamMembers: async (visitId: string, data: {
+    internal_members?: string[];
+    external_members?: Array<{
+      visitor_name: string;
+      visitor_email?: string;
+      visitor_phone?: string;
+      visitor_designation?: string;
+      visitor_department?: string;
+      visitor_organization?: string;
+      role?: string;
+      is_lead?: boolean;
+    }>;
+  }): Promise<any[]> => {
+    const response = await apiClient.post(`/api/development/visits/${visitId}/team-members`, data);
+    return response.data;
+  },
+
+  getTeamMembers: async (visitId: string): Promise<any[]> => {
+    const response = await apiClient.get(`/api/development/visits/${visitId}/team-members`);
+    return response.data;
+  },
+
+  removeTeamMember: async (visitId: string, memberId: string): Promise<void> => {
+    await apiClient.delete(`/api/development/visits/${visitId}/team-members/${memberId}`);
+  },
+
+  addCheckpoint: async (visitId: string, data: any): Promise<any> => {
+    const response = await apiClient.post(`/api/development/visits/${visitId}/checkpoints`, data);
+    return response.data;
+  },
+
+  getCheckpoints: async (visitId: string): Promise<any[]> => {
+    const response = await apiClient.get(`/api/development/visits/${visitId}/checkpoints`);
+    return response.data;
+  },
+
+  updateCheckpoint: async (checkpointId: string, data: any): Promise<any> => {
+    const response = await apiClient.put(`/api/development/visits/${checkpointId}/checkpoints`, data);
+    return response.data;
+  },
+
+  updateCheckpointStatus: async (
+    checkpointId: string,
+    status: string,
+    remarks?: string
+  ): Promise<any> => {
+    const response = await apiClient.patch(
+      `/api/development/checkpoints/${checkpointId}/status`,
+      null,
+      {
+        params: {
+          status: status,
+          remarks: remarks || "",
+        }
+      }
+    );
+    return response.data;
+  },
+
+  getUpdates: async (projectId: string): Promise<any[]> => {
+    const response = await apiClient.get(`/api/development/projects/${projectId}/updates`);
+    return response.data;
+  },
+};
+
+// ============================================
+// FLAT HIERARCHY API
+// ============================================
+
+export const flatHierarchyAPI = {
+  getFlatHierarchy: async (isActive: boolean = true): Promise<FlatHierarchyResponse> => {
+    const response = await apiClient.get('/api/v1/hierarchy/master/flat', {
+      params: { is_active: isActive }
+    });
+    return response.data;
+  },
+};
+
+
+
+
+// ============================================
+// VOTER API
+// ============================================
+
+export const voterAPI = {
+  // Search voters with filters
+  search: async (params: {
+    search?: string;
+    voter_id?: string;
+    name_english?: string;
+    ac_no?: string;
+    booth_no?: string;
+    gender?: string;
+    age_min?: number;
+    age_max?: number;
+    voter_status?: string;
+    vote_status?: string;
+    caste?: string;
+    client_id?: string;
+    sort_by?: string;
+    sort_order?: 'asc' | 'desc';
+    skip?: number;
+    limit?: number;
+  }) => {
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        queryParams.append(key, String(value));
+      }
+    });
+    const response = await platformUsersClient.get(
+      `/api/voters/search?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get client voters
+  getClientVoters: async (clientId: string) => {
+    const response = await platformUsersClient.get(`/api/voters/client/${clientId}`);
+    return response.data;
+  },
+
+  // Get client voter statistics
+  getStats: async (clientId: string) => {
+    const response = await platformUsersClient.get(`/api/voters/client/${clientId}/stats`);
+    return response.data;
+  },
+
+  // Import Excel
+  importExcel: async (clientId: string, file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await platformUsersClient.post(
+      `/api/voters/import/excel/${clientId}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Assign voters to client
+  assignVoters: async (clientId: string, voterIds: string[]) => {
+    const response = await platformUsersClient.post(
+      `/api/voters/client/${clientId}/assign`,
+      { voter_ids: voterIds }
+    );
+    return response.data;
+  },
+
+  // Delete voter from client
+  deleteVoter: async (clientId: string, voterId: string) => {
+    const response = await platformUsersClient.delete(
+      `/api/voters/client/${clientId}/voter/${voterId}`
+    );
+    return response.data;
+  },
+
+  // Bulk delete voters from client
+  bulkDelete: async (clientId: string, voterIds: string[]) => {
+    const response = await platformUsersClient.delete(
+      `/api/voters/client/${clientId}/voters/bulk`,
+      { data: { voter_ids: voterIds } }
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// BOOTH PRESIDENT API
+// ============================================
+
+export const boothPresidentAPI = {
+  // Get all booth presidents
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-presidents/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get booth president by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-presidents/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get booth presidents by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-presidents/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create booth president
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/booth-presidents/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update booth president
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/booth-presidents/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete booth president (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/booth-presidents/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to booth president
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/booth-presidents/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// BOOTH COMMITTEE API
+// ============================================
+
+export const boothCommitteeAPI = {
+  // Get all booth committees
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-committees/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get booth committee by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-committees/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get booth committees by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-committees/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create booth committee
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/booth-committees/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update booth committee
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/booth-committees/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete booth committee (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/booth-committees/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to booth committee
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/booth-committees/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// BOOTH AGENT API
+// ============================================
+
+export const boothAgentAPI = {
+  // Get all booth agents
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-agents/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get booth agent by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-agents/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get booth agents by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-agents/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create booth agent
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/booth-agents/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update booth agent
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/booth-agents/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete booth agent (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/booth-agents/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to booth agent
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/booth-agents/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// BOOTH VOLUNTEER API
+// ============================================
+
+export const boothVolunteerAPI = {
+  // Get all booth volunteers
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-volunteers/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get booth volunteer by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-volunteers/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get booth volunteers by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-volunteers/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create booth volunteer
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/booth-volunteers/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update booth volunteer
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/booth-volunteers/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete booth volunteer (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/booth-volunteers/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to booth volunteer
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/booth-volunteers/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// BOOTH CAPTAIN API
+// ============================================
+
+export const boothCaptainAPI = {
+  // Get all booth captains
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-captains/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get booth captain by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-captains/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get booth captains by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/booth-captains/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create booth captain
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/booth-captains/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update booth captain
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/booth-captains/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete booth captain (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/booth-captains/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to booth captain
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/booth-captains/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// PAGE PRAMUKH API
+// ============================================
+
+export const pagePramukhAPI = {
+  // Get all page pramukhs
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/page-pramukhs/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get page pramukh by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/page-pramukhs/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get page pramukhs by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/page-pramukhs/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create page pramukh
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/page-pramukhs/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update page pramukh
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/page-pramukhs/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete page pramukh (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/page-pramukhs/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to page pramukh
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/page-pramukhs/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// POLLING AGENT API
+// ============================================
+
+export const pollingAgentAPI = {
+  // Get all polling agents
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/polling-agents/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get polling agent by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/polling-agents/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get polling agents by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/polling-agents/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create polling agent
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/polling-agents/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update polling agent
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/polling-agents/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete polling agent (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/polling-agents/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to polling agent
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/polling-agents/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+}; 
+
+// ============================================
+// COUNTING AGENT API
+// ============================================
+
+export const countingAgentAPI = {
+  // Get all counting agents
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    booth_id?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/counting-agents/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get counting agent by ID
+  getById: async (recordId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/counting-agents/${recordId}`
+    );
+    return response.data;
+  },
+
+  // Get counting agents by booth
+  getByBooth: async (boothId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/counting-agents/booth/${boothId}?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Create counting agent
+  create: async (data: any) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/counting-agents/',
+      data
+    );
+    return response.data;
+  },
+
+  // Update counting agent
+  update: async (recordId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/counting-agents/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete counting agent (soft delete)
+  delete: async (recordId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/counting-agents/${recordId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Link voter to counting agent
+  linkVoter: async (recordId: string, voterId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/counting-agents/${recordId}/link-voter/${voterId}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// BOOTH DASHBOARD API
+// ============================================
+
+export const boothDashboardAPI = {
+  // Get booth dashboard
+  getDashboard: async (clientId: string, boothId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}`
+    );
+    return response.data;
+  },
+
+  // Update booth dashboard
+  updateDashboard: async (clientId: string, boothId: string, data: any) => {
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // Get all client dashboards
+  getAllClientDashboards: async (clientId: string, skip: number = 0, limit: number = 100) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/dashboards/client/${clientId}?skip=${skip}&limit=${limit}`
+    );
+    return response.data;
+  },
+
+  // Get dashboard stats
+  getStats: async (clientId: string, boothId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}/stats`
+    );
+    return response.data;
+  },
+
+  // Get dashboard with voters
+  getWithVoters: async (clientId: string, boothId: string, skip: number = 0, limit: number = 100) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}/voters?skip=${skip}&limit=${limit}`
+    );
+    return response.data;
+  },
+
+  // Refresh dashboard
+  refreshDashboard: async (clientId: string, boothId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}/refresh`
+    );
+    return response.data;
+  },
+
+  // Get client dashboard summary
+  getSummary: async (clientId: string) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/dashboards/client/${clientId}/summary`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// NEWS API
+// ============================================
+
+export const newsAPI = {
+  // Get all news with filters
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    client_code?: string;
+    status?: string;
+    category?: string;
+    is_featured?: boolean;
+    is_breaking?: boolean;
+    is_active?: boolean;
+    search?: string;
+    from_date?: string;
+    to_date?: string;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.client_code) queryParams.append('client_code', params.client_code);
+    if (params?.status) queryParams.append('status', params.status);
+    if (params?.category) queryParams.append('category', params.category);
+    if (params?.is_featured !== undefined) queryParams.append('is_featured', String(params.is_featured));
+    if (params?.is_breaking !== undefined) queryParams.append('is_breaking', String(params.is_breaking));
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    if (params?.search) queryParams.append('search', params.search);
+    if (params?.from_date) queryParams.append('from_date', params.from_date);
+    if (params?.to_date) queryParams.append('to_date', params.to_date);
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/news/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get news by ID
+  getById: async (newsId: string) => {
+    const response = await platformUsersClient.get(`/api/v1/news/${newsId}`);
+    return response.data;
+  },
+
+  // Get news by client
+  getByClient: async (clientId?: string, clientCode?: string, status?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    if (clientCode) queryParams.append('client_code', clientCode);
+    if (status) queryParams.append('status', status);
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/news/client?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Create news
+  create: async (data: any) => {
+    const response = await platformUsersClient.post('/api/v1/news/', data);
+    return response.data;
+  },
+
+  // Update news
+  update: async (newsId: string, data: any) => {
+    const response = await platformUsersClient.put(`/api/v1/news/${newsId}`, data);
+    return response.data;
+  },
+
+  // Delete news (soft delete)
+  delete: async (newsId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/news/${newsId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Increment view count
+  incrementView: async (newsId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/news/${newsId}/increment-view`
+    );
+    return response.data;
+  },
+
+  // Get summary statistics
+  getStats: async () => {
+    const response = await platformUsersClient.get('/api/v1/news/summary/stats');
+    return response.data;
+  },
+};
+
+// ============================================
+// SOCIAL MEDIA API
+// ============================================
+
+export const socialMediaAPI = {
+  // Get all social media
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    client_code?: string;
+    is_active?: boolean;
+    has_facebook?: boolean;
+    has_twitter?: boolean;
+    has_instagram?: boolean;
+    has_youtube?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.client_code) queryParams.append('client_code', params.client_code);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    if (params?.has_facebook !== undefined) queryParams.append('has_facebook', String(params.has_facebook));
+    if (params?.has_twitter !== undefined) queryParams.append('has_twitter', String(params.has_twitter));
+    if (params?.has_instagram !== undefined) queryParams.append('has_instagram', String(params.has_instagram));
+    if (params?.has_youtube !== undefined) queryParams.append('has_youtube', String(params.has_youtube));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/social-media/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get by ID
+  getById: async (id: string) => {
+    const response = await platformUsersClient.get(`/api/v1/social-media/${id}`);
+    return response.data;
+  },
+
+  // Get by client
+  getByClient: async (clientId?: string, clientCode?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    if (clientCode) queryParams.append('client_code', clientCode);
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/social-media/client?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Create social media
+  create: async (data: any) => {
+    const response = await platformUsersClient.post('/api/v1/social-media/', data);
+    return response.data;
+  },
+
+  // Update social media
+  update: async (id: string, data: any) => {
+    const response = await platformUsersClient.put(`/api/v1/social-media/${id}`, data);
+    return response.data;
+  },
+
+  // Upsert (create or update)
+  upsert: async (clientId: string, data: any) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/social-media/client/${clientId}/upsert`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete (soft delete)
+  delete: async (id: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/social-media/${id}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Delete by client
+  deleteByClient: async (clientId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/social-media/client/${clientId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Get summary stats
+  getStats: async () => {
+    const response = await platformUsersClient.get('/api/v1/social-media/summary/stats');
+    return response.data;
+  },
+};
+
+// ============================================
+// HIERARCHY IMPORT API
+// ============================================
+
+export const hierarchyImportAPI = {
+  // Import Excel file
+  importExcel: async (file: File, updateMode: boolean = false) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await platformUsersClient.post(
+      `/api/v1/hierarchy/import/assembly-blocks?update_mode=${updateMode}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Import CSV file
+  importCSV: async (file: File, updateMode: boolean = false) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await platformUsersClient.post(
+      `/api/v1/hierarchy/import/assembly-blocks/csv?update_mode=${updateMode}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Download template
+  downloadTemplate: async () => {
+    const response = await platformUsersClient.get(
+      '/api/v1/hierarchy/import/assembly-blocks/template',
+      {
+        responseType: 'blob',
+      }
+    );
+    return response.data;
+  },
+
+  // Get import status
+  getStatus: async () => {
+    const response = await platformUsersClient.get('/api/v1/hierarchy/import/status');
+    return response.data;
+  },
+};
+
+// ============================================
+// ISSUES API
+// ============================================
+
+export const issuesAPI = {
+  // Get all issues with filters
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    status?: string;
+    category?: string;
+    priority?: string;
+    assigned_to?: string;
+    created_by?: string;
+    search?: string;
+    from_date?: string;
+    to_date?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.status) queryParams.append('status', params.status);
+    if (params?.category) queryParams.append('category', params.category);
+    if (params?.priority) queryParams.append('priority', params.priority);
+    if (params?.assigned_to) queryParams.append('assigned_to', params.assigned_to);
+    if (params?.created_by) queryParams.append('created_by', params.created_by);
+    if (params?.search) queryParams.append('search', params.search);
+    if (params?.from_date) queryParams.append('from_date', params.from_date);
+    if (params?.to_date) queryParams.append('to_date', params.to_date);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/issues/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get issue by ID
+  getById: async (issueId: string) => {
+    const response = await platformUsersClient.get(`/api/v1/issues/${issueId}`);
+    return response.data;
+  },
+
+  // Create issue
+  create: async (data: any) => {
+    const response = await platformUsersClient.post('/api/v1/issues/', data);
+    return response.data;
+  },
+
+  // Update issue
+  update: async (issueId: string, data: any) => {
+    const response = await platformUsersClient.put(`/api/v1/issues/${issueId}`, data);
+    return response.data;
+  },
+
+  // Delete issue (soft delete)
+  delete: async (issueId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/issues/${issueId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Assign issue
+  assign: async (issueId: string, assignedTo: string, notes?: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/issues/${issueId}/assign`,
+      { assigned_to: assignedTo, notes }
+    );
+    return response.data;
+  },
+
+  // Resolve issue
+  resolve: async (issueId: string, resolvedNotes: string, feedback?: string, feedbackRating?: number) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/issues/${issueId}/resolve`,
+      { resolved_notes: resolvedNotes, feedback, feedback_rating: feedbackRating }
+    );
+    return response.data;
+  },
+
+  // Add feedback
+  addFeedback: async (issueId: string, feedback: string, rating: number) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/issues/${issueId}/feedback`,
+      { feedback, feedback_rating: rating }
+    );
+    return response.data;
+  },
+
+  // Get issue timeline
+  getTimeline: async (issueId: string) => {
+    const response = await platformUsersClient.get(`/api/v1/issues/${issueId}/timeline`);
+    return response.data;
+  },
+
+  // Get issue statistics
+  getStats: async (clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/v1/issues/statistics/summary?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// HIERARCHY MASTER API
+// ============================================
+
+export const hierarchyMasterAPI = {
+  // Get complete hierarchy tree
+  getTree: async (countryId?: string, isActive: boolean = true) => {
+    const queryParams = new URLSearchParams();
+    queryParams.append('is_active', String(isActive));
+    if (countryId) queryParams.append('country_id', countryId);
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/hierarchy/master/tree?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get flat hierarchy
+  getFlat: async (isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/hierarchy/master/flat?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Get country hierarchy tree
+  getCountryTree: async (countryId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/hierarchy/master/country/${countryId}/tree?is_active=${isActive}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
 // EXPORT ALL APIS
 // ============================================
 
@@ -760,6 +2403,22 @@ export default {
   clientAdminsAPI,
   servicesAPI,
   mlaladAPI,   // updated
+  clientUsersAPI,
+  voterAPI,
+  boothPresidentAPI,
+  boothCommitteeAPI,
+  boothAgentAPI,
+  boothVolunteerAPI,
+  boothCaptainAPI,
+  pagePramukhAPI,
+  pollingAgentAPI,
+  countingAgentAPI,
+  boothDashboardAPI,
+  newsAPI,
+  socialMediaAPI,
+  hierarchyImportAPI,
+  issuesAPI,
+  hierarchyMasterAPI,
   platformUsersClient,
   apiClient,
 };
