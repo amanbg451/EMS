@@ -460,6 +460,294 @@ export const servicesAPI = {
 };
 
 // ============================================
+// MLA-LAD FUND MANAGEMENT API (UPDATED)
+// ============================================
+
+// Helper to get client_id from localStorage
+const getClientId = (): string | null => {
+  if (typeof window === 'undefined') return null;
+  const userStr = localStorage.getItem('user');
+  if (userStr) {
+    try {
+      const user = JSON.parse(userStr);
+      return user.client_id || null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+};
+
+// Types for MLA-LAD (matching the actual API)
+export interface MlaLadProject {
+  id: string;
+  project_code: string;
+  project_name: string;
+  project_type: string | null;
+  description: string | null;
+  district_id: string | null;
+  assembly_id: string | null;
+  block_id: string | null;
+  panchayat_ward_id: string | null;
+  polling_booth_id: string | null;
+  village: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  location_address: string | null;
+  budget: number | null;
+  allocated_amount: number | null;
+  start_date: string | null;
+  expected_completion: string | null;
+  actual_completion: string | null;
+  progress_percentage: number | null;
+  project_status: string;
+  client_id: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  // Additional fields returned from API (non-editable)
+  district_name: string | null;
+  assembly_name: string | null;
+  block_name: string | null;
+  panchayat_name: string | null;
+  polling_booth_name: string | null;
+  images?: { id: string; image_url: string }[];
+}
+
+export interface DashboardSummary {
+  total_projects: number;
+  planning: number;
+  approved: number;
+  in_progress: number;
+  completed: number;
+  on_hold: number;
+  cancelled: number;
+  total_budget: number;
+  allocated_amount: number;
+  remaining_budget: number;
+  average_progress: number;
+  projects_by_status: Record<string, number>;
+  projects_by_type: Record<string, number>;
+  projects_by_district: Record<string, number>;
+}
+
+export interface CreateMlaLadProjectData {
+  project_code: string;
+  project_name: string;
+  project_type?: string | null;
+  description?: string | null;
+  district_id?: string | null;
+  assembly_id?: string | null;
+  block_id?: string | null;
+  panchayat_ward_id?: string | null;
+  polling_booth_id?: string | null;
+  village?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  location_address?: string | null;
+  budget?: number | null;
+  allocated_amount?: number | null;
+  start_date?: string | null;
+  expected_completion?: string | null;
+  actual_completion?: string | null;
+  progress_percentage?: number | null;
+  project_status?: string;
+  client_id: string;
+  image_file?: File | null;
+}
+
+export interface UpdateMlaLadProjectData {
+  project_name?: string | null;
+  project_type?: string | null;
+  description?: string | null;
+  district_id?: string | null;
+  assembly_id?: string | null;
+  block_id?: string | null;
+  panchayat_ward_id?: string | null;
+  polling_booth_id?: string | null;
+  village?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  location_address?: string | null;
+  budget?: number | null;
+  allocated_amount?: number | null;
+  start_date?: string | null;
+  expected_completion?: string | null;
+  actual_completion?: string | null;
+  progress_percentage?: number | null;
+  project_status?: string | null;
+  client_id: string;
+  image_files?: File[] | null; // For PUT multiple images
+}
+
+export interface MlaLadFilters {
+  // Pagination & sorting
+  skip?: number;
+  limit?: number;
+  search?: string;
+  sort_by?: string; // e.g., 'created_at', 'project_name', 'budget'
+  order?: 'asc' | 'desc';
+  // Filter fields
+  project_status?: string;
+  project_type?: string;
+  district_id?: string;
+  assembly_id?: string;
+  block_id?: string;
+  panchayat_ward_id?: string;
+  polling_booth_id?: string;
+  village?: string;
+  from_budget?: number;
+  to_budget?: number;
+  from_date?: string;
+  to_date?: string;
+  min_progress?: number;
+  max_progress?: number;
+}
+
+// Hierarchy Tree types
+export interface HierarchyNode {
+  id: string;
+  name: string;
+  states?: HierarchyNode[];
+  pc_districts?: HierarchyNode[];
+  assemblies?: HierarchyNode[];
+  blocks?: HierarchyNode[];
+  panchayat_wards?: HierarchyNode[];
+  polling_booths?: HierarchyNode[];
+}
+
+export interface HierarchyTreeResponse {
+  total_countries: number;
+  countries: HierarchyNode[];
+}
+
+// Response wrapper for projects
+export interface ProjectsResponse {
+  success: boolean;
+  data: MlaLadProject[];
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+}
+
+export const mlaladAPI = {
+  // Dashboard summary
+  getDashboardSummary: async (): Promise<DashboardSummary> => {
+    const response = await platformUsersClient.get<{ success: boolean; data: DashboardSummary }>(
+      '/api/mlalad/dashboard/summary'
+    );
+    return response.data.data;
+  },
+
+  // Get projects with filters (uses /filter endpoint for full filter support)
+  getProjects: async (filters: MlaLadFilters = {}): Promise<ProjectsResponse> => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        params.append(key, String(value));
+      }
+    });
+    const query = params.toString();
+    const url = query ? `/api/mlalad/projects/filter?${query}` : '/api/mlalad/projects/filter';
+    const response = await platformUsersClient.get<ProjectsResponse>(url);
+    return response.data;
+  },
+
+  // Get a single project by ID
+  getProject: async (id: string): Promise<MlaLadProject> => {
+    const response = await platformUsersClient.get<{ success: boolean; data: MlaLadProject }>(
+      `/api/mlalad/projects/${id}`
+    );
+    return response.data.data;
+  },
+
+  // ----------------------------------------------------------------------
+  // Create a new project (multipart/form-data)
+  //
+  // FIX: This previously accepted a plain `CreateMlaLadProjectData` object
+  // and tried to rebuild a FormData via `Object.entries(data)`. But the
+  // caller (page.tsx) already builds a complete FormData object (fields +
+  // the image file). `Object.entries()` on a FormData instance returns an
+  // empty array (FormData is not a plain object), so the rebuilt FormData
+  // was always EMPTY and the create request silently sent no data.
+  // We now accept the FormData directly and pass it straight through.
+  // ----------------------------------------------------------------------
+  createProject: async (formData: FormData): Promise<MlaLadProject> => {
+    const response = await platformUsersClient.post<{ success: boolean; data: MlaLadProject }>(
+      '/api/mlalad/projects',
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } }
+    );
+    return response.data.data;
+  },
+
+  // Update a project (multipart/form-data) — same fix as createProject above.
+  updateProject: async (id: string, formData: FormData): Promise<MlaLadProject> => {
+    const response = await platformUsersClient.put<{ success: boolean; data: MlaLadProject }>(
+      `/api/mlalad/projects/${id}`,
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } }
+    );
+    return response.data.data;
+  },
+
+  // Delete a project
+  deleteProject: async (id: string): Promise<void> => {
+    await platformUsersClient.delete(`/api/mlalad/projects/${id}`);
+  },
+
+  // Get hierarchy tree (for dropdowns)
+  getHierarchyTree: async (): Promise<HierarchyTreeResponse> => {
+    const response = await platformUsersClient.get<HierarchyTreeResponse>(
+      '/api/v1/hierarchy/master/tree?is_active=true'
+    );
+    return response.data;
+  },
+
+  // ------------------------------------------------------------
+  // NEW: Get the latest project code for a given year
+  // This returns the maximum project_code for the specified year
+  // so we can generate the next sequential code client-side.
+  // If no projects exist for that year, it returns a zero code.
+  // ------------------------------------------------------------
+  getLatestProjectCode: async (year: number): Promise<{ code: string }> => {
+    try {
+      // Try to get the latest project for the given year
+      const response = await platformUsersClient.get<{ success: boolean; data: MlaLadProject[] }>(
+        `/api/mlalad/projects/filter?sort_by=created_at&order=desc&limit=100`
+      );
+      
+      const projects = response.data.data || [];
+      
+      // Filter projects by year and find the maximum code
+      const yearStr = year.toString();
+      let maxNumber = 0;
+      
+      for (const project of projects) {
+        if (project.project_code && project.project_code.includes(yearStr)) {
+          const parts = project.project_code.split('-');
+          if (parts.length === 3) {
+            const num = parseInt(parts[2], 10);
+            if (!isNaN(num) && num > maxNumber) {
+              maxNumber = num;
+            }
+          }
+        }
+      }
+      
+      const code = `MLA-${year}-${String(maxNumber).padStart(3, '0')}`;
+      return { code };
+    } catch (error) {
+      console.error('Error fetching latest project code:', error);
+      // Fallback: return zero code
+      const code = `MLA-${year}-${String(0).padStart(3, '0')}`;
+      return { code };
+    }
+  },
+};
+
+// ============================================
 // EXPORT ALL APIS
 // ============================================
 
@@ -471,6 +759,7 @@ export default {
   clientsAPI,
   clientAdminsAPI,
   servicesAPI,
+  mlaladAPI,   // updated
   platformUsersClient,
   apiClient,
 };

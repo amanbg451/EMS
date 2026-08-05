@@ -31,11 +31,34 @@ export default function LoginPage() {
     try {
       const response = await authAPI.login(email, password);
       if (response.access_token) {
+        // Store token
         localStorage.setItem("access_token", response.access_token);
-        localStorage.setItem("user", JSON.stringify(response.user));
+        
+        // Store user data
+        const userData = response.user;
+        localStorage.setItem("user", JSON.stringify(userData));
         localStorage.setItem("user_type", response.user_type);
+        
+        // IMPORTANT: Store client_id if available
+        // The client_id might be in response.user.client_id or response.user.id
+        // or in a separate field in the response
+        const clientId = response.user?.client_id || 
+                        response.user?.id || 
+                        response.client_id || 
+                        null;
+
+        console.log("Retrieved client_id:", clientId+"at auth login ++++++++++++++++++++++++++++++++++"); ;
+        
+        if (clientId) {
+          localStorage.setItem("client_id", clientId);
+        }
+        
+        // Log the user data to debug
         console.log("User Type:", response.user_type);
-        console.log("User Name:", response.user.full_name);
+        console.log("User Name:", response.user?.full_name);
+        console.log("Client ID:", clientId);
+        console.log("Full User Data:", response.user);
+        
         router.push("/election/dashboard");
       } else {
         setError("Login failed. Please try again.");
@@ -79,7 +102,6 @@ export default function LoginPage() {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Show error message if any */}
           {error && (
             <div className="bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 p-4 rounded-xl text-sm font-medium border border-red-200 dark:border-red-800/50 flex items-start gap-2">
               <span className="text-lg">⚠️</span>
