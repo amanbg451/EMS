@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useMapEvents } from "react-leaflet";
 import dynamic from "next/dynamic";
 import {
   Plus,
@@ -55,32 +56,44 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { developmentProjectsAPI, flatHierarchyAPI, apiClient } from "@/app/services/api";
-import type { DevelopmentProject, ProjectStats, FlatHierarchyItem } from "@/app/services/api";
+import {
+  developmentProjectsAPI,
+  flatHierarchyAPI,
+  apiClient,
+} from "@/app/services/api";
+import type {
+  DevelopmentProject,
+  ProjectStats,
+  FlatHierarchyItem,
+} from "@/app/services/api";
 
 // Import Leaflet CSS
-import 'leaflet/dist/leaflet.css';
+import "leaflet/dist/leaflet.css";
 
 // Dynamically import Leaflet components
 const MapContainer = dynamic(
-  () => import('react-leaflet').then((mod) => mod.MapContainer),
-  { ssr: false, loading: () => <div className="h-full w-full bg-slate-100 dark:bg-slate-800 animate-pulse rounded-md" /> }
+  () => import("react-leaflet").then((mod) => mod.MapContainer),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-full w-full bg-slate-100 dark:bg-slate-800 animate-pulse rounded-md" />
+    ),
+  },
 );
 
 const TileLayer = dynamic(
-  () => import('react-leaflet').then((mod) => mod.TileLayer),
-  { ssr: false }
+  () => import("react-leaflet").then((mod) => mod.TileLayer),
+  { ssr: false },
 );
 
 const Marker = dynamic(
-  () => import('react-leaflet').then((mod) => mod.Marker),
-  { ssr: false }
+  () => import("react-leaflet").then((mod) => mod.Marker),
+  { ssr: false },
 );
 
-const Popup = dynamic(
-  () => import('react-leaflet').then((mod) => mod.Popup),
-  { ssr: false }
-);
+const Popup = dynamic(() => import("react-leaflet").then((mod) => mod.Popup), {
+  ssr: false,
+});
 
 // ============================================================
 // TYPES
@@ -98,7 +111,7 @@ interface ClientRoleResponse {
   party?: string;
   state?: string;
   district?: string;
-  role: 'MLA' | 'MP' | 'MLA_MINISTER' | 'MP_MINISTER' | 'PRESIDENT' | 'OTHER';
+  role: "MLA" | "MP" | "MLA_MINISTER" | "MP_MINISTER" | "PRESIDENT" | "OTHER";
   tabs: string[];
   hierarchy_levels: string[];
   available_project_types?: string[];
@@ -116,7 +129,7 @@ const clientRoleAPI = {
       if (!token) {
         throw new Error("No authentication token found. Please log in.");
       }
-      const response = await apiClient.get('/api/client-role/me');
+      const response = await apiClient.get("/api/client-role/me");
       return response.data;
     } catch (error: any) {
       if (error.response?.status === 401) {
@@ -135,24 +148,24 @@ const clientRoleAPI = {
 
 const getProjectTypesForRole = (role: string): string[] => {
   const roleProjectTypes: Record<string, string[]> = {
-    "MLA": ["Assembly Project"],
-    "MLA_MINISTER": ["State Project", "Assembly Project"],
-    "MP": ["Parliament Project"],
-    "MP_MINISTER": ["Country Project", "Parliament Project"],
-    "PRESIDENT": ["Party Project"],
-    "OTHER": ["General Project"],
+    MLA: ["Assembly Project"],
+    MLA_MINISTER: ["State Project", "Assembly Project"],
+    MP: ["Parliament Project"],
+    MP_MINISTER: ["Country Project", "Parliament Project"],
+    PRESIDENT: ["Party Project"],
+    OTHER: ["General Project"],
   };
   return roleProjectTypes[role] || ["General Project"];
 };
 
 const getDefaultProjectTypeForRole = (role: string): string => {
   const roleDefault: Record<string, string> = {
-    "MLA": "Assembly Project",
-    "MLA_MINISTER": "Assembly Project",
-    "MP": "Parliament Project",
-    "MP_MINISTER": "Parliament Project",
-    "PRESIDENT": "Party Project",
-    "OTHER": "General Project",
+    MLA: "Assembly Project",
+    MLA_MINISTER: "Assembly Project",
+    MP: "Parliament Project",
+    MP_MINISTER: "Parliament Project",
+    PRESIDENT: "Party Project",
+    OTHER: "General Project",
   };
   return roleDefault[role] || "General Project";
 };
@@ -194,15 +207,18 @@ const StatusBadge = ({ status }: { status?: string }) => {
   const statusMap: Record<string, { label: string; className: string }> = {
     Planning: {
       label: "Planning",
-      className: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+      className:
+        "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
     },
     "In Progress": {
       label: "In Progress",
-      className: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+      className:
+        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
     },
     Completed: {
       label: "Completed",
-      className: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+      className:
+        "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
     },
     Delayed: {
       label: "Delayed",
@@ -210,11 +226,13 @@ const StatusBadge = ({ status }: { status?: string }) => {
     },
     "On Hold": {
       label: "On Hold",
-      className: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
+      className:
+        "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
     },
     Cancelled: {
       label: "Cancelled",
-      className: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
+      className:
+        "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
     },
   };
 
@@ -234,27 +252,33 @@ const FundSourceBadge = ({ source }: { source?: string }) => {
   const sourceMap: Record<string, { label: string; className: string }> = {
     "MLA-LAD": {
       label: "MLA-LAD",
-      className: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
+      className:
+        "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
     },
     "MP-LAD": {
       label: "MP-LAD",
-      className: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400",
+      className:
+        "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400",
     },
-    "General": {
+    General: {
       label: "General",
-      className: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
+      className:
+        "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
     },
-    "State": {
+    State: {
       label: "State",
-      className: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+      className:
+        "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
     },
-    "Central": {
+    Central: {
       label: "Central",
-      className: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+      className:
+        "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
     },
-    "Other": {
+    Other: {
       label: "Other",
-      className: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
+      className:
+        "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
     },
   };
 
@@ -271,35 +295,44 @@ const FundSourceBadge = ({ source }: { source?: string }) => {
 
 // Role Badge
 const RoleBadge = ({ role }: { role?: string }) => {
-  const roleMap: Record<string, { label: string; className: string; icon: any }> = {
-    "MLA": {
+  const roleMap: Record<
+    string,
+    { label: string; className: string; icon: any }
+  > = {
+    MLA: {
       label: "MLA",
-      className: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+      className:
+        "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
       icon: Users,
     },
-    "MP": {
+    MP: {
       label: "MP",
-      className: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+      className:
+        "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
       icon: Users,
     },
-    "MLA_MINISTER": {
+    MLA_MINISTER: {
       label: "MLA + Minister",
-      className: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
+      className:
+        "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
       icon: Briefcase,
     },
-    "MP_MINISTER": {
+    MP_MINISTER: {
       label: "MP + Minister",
-      className: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400",
+      className:
+        "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400",
       icon: Briefcase,
     },
-    "PRESIDENT": {
+    PRESIDENT: {
       label: "Party President",
-      className: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
+      className:
+        "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
       icon: Users,
     },
-    "OTHER": {
+    OTHER: {
       label: "Other",
-      className: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
+      className:
+        "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
       icon: Users,
     },
   };
@@ -318,19 +351,27 @@ const RoleBadge = ({ role }: { role?: string }) => {
 };
 
 // Progress Bar component
-const ProgressBar = ({ value, className = "" }: { value: number; className?: string }) => {
+const ProgressBar = ({
+  value,
+  className = "",
+}: {
+  value: number;
+  className?: string;
+}) => {
   const percentage = Math.min(Math.max(value || 0, 0), 100);
   const color =
     percentage >= 80
       ? "bg-green-500"
       : percentage >= 50
-      ? "bg-yellow-500"
-      : percentage >= 30
-      ? "bg-orange-500"
-      : "bg-red-500";
+        ? "bg-yellow-500"
+        : percentage >= 30
+          ? "bg-orange-500"
+          : "bg-red-500";
 
   return (
-    <div className={`w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden ${className}`}>
+    <div
+      className={`w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden ${className}`}
+    >
       <div
         className={`h-full ${color} rounded-full transition-all duration-500 ease-in-out`}
         style={{ width: `${percentage}%` }}
@@ -405,7 +446,9 @@ const ImageUploadSection = ({
         <div className="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg p-8 text-center">
           <ImageIcon className="h-12 w-12 text-slate-400 mx-auto mb-3" />
           <p className="text-sm text-slate-500">No images added</p>
-          <p className="text-xs text-slate-400 mt-1">Click "Add Images" to upload</p>
+          <p className="text-xs text-slate-400 mt-1">
+            Click "Add Images" to upload
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -413,7 +456,9 @@ const ImageUploadSection = ({
             <div
               key={image.id}
               className={`relative group border rounded-lg overflow-hidden ${
-                image.is_primary ? "ring-2 ring-blue-500 border-blue-500" : "border-slate-200 dark:border-slate-700"
+                image.is_primary
+                  ? "ring-2 ring-blue-500 border-blue-500"
+                  : "border-slate-200 dark:border-slate-700"
               }`}
             >
               <img
@@ -443,7 +488,9 @@ const ImageUploadSection = ({
               </div>
               {image.is_primary && (
                 <div className="absolute top-2 left-2">
-                  <Badge className="bg-blue-500 text-white text-xs">Primary</Badge>
+                  <Badge className="bg-blue-500 text-white text-xs">
+                    Primary
+                  </Badge>
                 </div>
               )}
               <div className="p-2">
@@ -462,6 +509,16 @@ const ImageUploadSection = ({
   );
 };
 
+// MapClickHandler component for handling map clicks
+const MapClickHandler = ({ onMapClick }: { onMapClick: (e: any) => void }) => {
+  useMapEvents({
+    click: (e) => {
+      onMapClick(e);
+    },
+  });
+  return null;
+};
+
 // Location Picker Component with Map
 interface LocationPickerProps {
   latitude: number | undefined;
@@ -469,7 +526,11 @@ interface LocationPickerProps {
   onLocationChange: (lat: number, lng: number) => void;
 }
 
-const LocationPicker = ({ latitude, longitude, onLocationChange }: LocationPickerProps) => {
+const LocationPicker = ({
+  latitude,
+  longitude,
+  onLocationChange,
+}: LocationPickerProps) => {
   const [isMapReady, setIsMapReady] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searching, setSearching] = useState(false);
@@ -481,16 +542,19 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }: LocationPicke
   useEffect(() => {
     const initLeaflet = async () => {
       try {
-        const L = await import('leaflet');
+        const L = await import("leaflet");
         delete (L.Icon.Default.prototype as any)._getIconUrl;
         L.Icon.Default.mergeOptions({
-          iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
-          iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
-          shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+          iconRetinaUrl:
+            "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
+          iconUrl:
+            "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
+          shadowUrl:
+            "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
         });
         setIsMapReady(true);
       } catch (error) {
-        console.error('Error initializing Leaflet:', error);
+        console.error("Error initializing Leaflet:", error);
       }
     };
     initLeaflet();
@@ -516,14 +580,14 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }: LocationPicke
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;
-    
+
     setSearching(true);
     try {
       const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}&limit=1`
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}&limit=1`,
       );
       const data = await response.json();
-      
+
       if (data && data.length > 0) {
         const lat = parseFloat(data[0].lat);
         const lng = parseFloat(data[0].lon);
@@ -561,8 +625,10 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }: LocationPicke
       },
       (error) => {
         console.error("Error getting location:", error);
-        alert("Unable to get your location. Please check your browser permissions.");
-      }
+        alert(
+          "Unable to get your location. Please check your browser permissions.",
+        );
+      },
     );
   };
 
@@ -580,13 +646,27 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }: LocationPicke
             placeholder="Search for a location (e.g., New Delhi, India)"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
             className="flex-1"
           />
-          <Button variant="outline" onClick={handleSearch} disabled={searching} size="sm">
-            {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+          <Button
+            variant="outline"
+            onClick={handleSearch}
+            disabled={searching}
+            size="sm"
+          >
+            {searching ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Search className="h-4 w-4" />
+            )}
           </Button>
-          <Button variant="outline" onClick={handleUseCurrentLocation} size="sm" title="Use my current location">
+          <Button
+            variant="outline"
+            onClick={handleUseCurrentLocation}
+            size="sm"
+            title="Use my current location"
+          >
             <Crosshair className="h-4 w-4" />
           </Button>
         </div>
@@ -597,24 +677,28 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }: LocationPicke
           <MapContainer
             center={[currentLat, currentLng]}
             zoom={13}
-            style={{ height: '100%', width: '100%' }}
-            onClick={handleMapClick}
+            style={{ height: "100%", width: "100%" }}
           >
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
-            <Marker position={[currentLat, currentLng]} draggable={true} eventHandlers={{
-              dragend: (e) => {
-                const marker = e.target;
-                const position = marker.getLatLng();
-                setCurrentLat(position.lat);
-                setCurrentLng(position.lng);
-                setTempLat(position.lat);
-                setTempLng(position.lng);
-                onLocationChange(position.lat, position.lng);
-              }
-            }}>
+            <MapClickHandler onMapClick={handleMapClick} />
+            <Marker
+              position={[currentLat, currentLng]}
+              draggable={true}
+              eventHandlers={{
+                dragend: (e) => {
+                  const marker = e.target;
+                  const position = marker.getLatLng();
+                  setCurrentLat(position.lat);
+                  setCurrentLng(position.lng);
+                  setTempLat(position.lat);
+                  setTempLng(position.lng);
+                  onLocationChange(position.lat, position.lng);
+                },
+              }}
+            >
               <Popup>
                 <div className="text-sm">
                   <p className="font-medium">Selected Location</p>
@@ -662,7 +746,8 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }: LocationPicke
       </div>
 
       <p className="text-xs text-slate-400">
-        Click on the map to select a location, drag the marker to adjust, or search for a place.
+        Click on the map to select a location, drag the marker to adjust, or
+        search for a place.
       </p>
     </div>
   );
@@ -674,13 +759,13 @@ const LocationPicker = ({ latitude, longitude, onLocationChange }: LocationPicke
 
 export default function DevelopmentProjectsPage() {
   const router = useRouter();
-  
+
   // ============================================================
   // CLIENT ROLE STATE
   // ============================================================
   const [clientRole, setClientRole] = useState<ClientRoleResponse | null>(null);
   const [loadingRole, setLoadingRole] = useState(true);
-  
+
   // ============================================================
   // PROJECTS STATE
   // ============================================================
@@ -698,8 +783,11 @@ export default function DevelopmentProjectsPage() {
   // ============================================================
   // PROJECT TYPE STATE - DYNAMIC BASED ON ROLE
   // ============================================================
-  const [availableProjectTypes, setAvailableProjectTypes] = useState<string[]>(["General Project"]);
-  const [selectedProjectType, setSelectedProjectType] = useState<string>("General Project");
+  const [availableProjectTypes, setAvailableProjectTypes] = useState<string[]>([
+    "General Project",
+  ]);
+  const [selectedProjectType, setSelectedProjectType] =
+    useState<string>("General Project");
 
   // ============================================================
   // FILTERS STATE
@@ -712,7 +800,7 @@ export default function DevelopmentProjectsPage() {
     polling_booth_id: "",
     status: "",
     project_type: "",
-    project_category: "",  // ✅ Added project_category filter
+    project_category: "",
     fund_source: "",
     state_id: "",
     country_id: "",
@@ -742,15 +830,19 @@ export default function DevelopmentProjectsPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<DevelopmentProject | null>(null);
-  const [viewingItem, setViewingItem] = useState<DevelopmentProject | null>(null);
+  const [editingItem, setEditingItem] = useState<DevelopmentProject | null>(
+    null,
+  );
+  const [viewingItem, setViewingItem] = useState<DevelopmentProject | null>(
+    null,
+  );
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<Partial<DevelopmentProject>>({
     project_code: "",
     project_name: "",
     project_type: "",
-    project_category: "",  // ✅ Added project_category
+    project_category: "",
     description: "",
     district_id: "",
     assembly_id: "",
@@ -785,7 +877,11 @@ export default function DevelopmentProjectsPage() {
   // HELPER FUNCTION FOR DISPLAY NAMES
   // ============================================================
 
-  const getDisplayName = (id: string | undefined, items: FlatHierarchyItem[], defaultText: string) => {
+  const getDisplayName = (
+    id: string | undefined,
+    items: FlatHierarchyItem[],
+    defaultText: string,
+  ) => {
     if (!id) return defaultText;
     const item = items.find((i) => i.id === id);
     return item?.name || id;
@@ -800,18 +896,22 @@ export default function DevelopmentProjectsPage() {
       setLoadingRole(true);
       const role = await clientRoleAPI.getMyRole();
       setClientRole(role);
-      
+
       let types: string[];
-      if (role.available_project_types && role.available_project_types.length > 0) {
+      if (
+        role.available_project_types &&
+        role.available_project_types.length > 0
+      ) {
         types = role.available_project_types;
       } else {
         types = getProjectTypesForRole(role.role);
       }
       setAvailableProjectTypes(types);
-      
-      const defaultType = role.default_project_type || getDefaultProjectTypeForRole(role.role);
+
+      const defaultType =
+        role.default_project_type || getDefaultProjectTypeForRole(role.role);
       setSelectedProjectType(defaultType);
-      
+
       if (role.tabs.length > 0) {
         setActiveTab(role.tabs[0]);
       }
@@ -870,11 +970,14 @@ export default function DevelopmentProjectsPage() {
       if (filters.district_id) params.district_id = filters.district_id;
       if (filters.assembly_id) params.assembly_id = filters.assembly_id;
       if (filters.block_id) params.block_id = filters.block_id;
-      if (filters.panchayat_ward_id) params.panchayat_ward_id = filters.panchayat_ward_id;
-      if (filters.polling_booth_id) params.polling_booth_id = filters.polling_booth_id;
+      if (filters.panchayat_ward_id)
+        params.panchayat_ward_id = filters.panchayat_ward_id;
+      if (filters.polling_booth_id)
+        params.polling_booth_id = filters.polling_booth_id;
       if (filters.status) params.status = filters.status;
       if (filters.project_type) params.project_type = filters.project_type;
-      if (filters.project_category) params.project_category = filters.project_category;  // ✅ Added
+      if (filters.project_category)
+        params.project_category = filters.project_category;
       if (filters.fund_source) params.fund_source = filters.fund_source;
       if (filters.state_id) params.state_id = filters.state_id;
       if (filters.country_id) params.country_id = filters.country_id;
@@ -885,10 +988,10 @@ export default function DevelopmentProjectsPage() {
         developmentProjectsAPI.getProjects(params),
         developmentProjectsAPI.getStats(),
       ]);
-      
+
       console.log("📡 Projects response:", projectsRes);
-      
-      if (projectsRes && typeof projectsRes === 'object') {
+
+      if (projectsRes && typeof projectsRes === "object") {
         if (Array.isArray(projectsRes.projects)) {
           setProjects(projectsRes.projects);
           console.log(`✅ Loaded ${projectsRes.projects.length} projects`);
@@ -900,10 +1003,14 @@ export default function DevelopmentProjectsPage() {
           setProjects(projectsRes);
           console.log(`✅ Loaded ${projectsRes.length} projects (array)`);
         } else {
-          const possibleArray = Object.values(projectsRes).find(val => Array.isArray(val));
+          const possibleArray = Object.values(projectsRes).find((val) =>
+            Array.isArray(val),
+          );
           if (possibleArray) {
             setProjects(possibleArray);
-            console.log(`✅ Loaded ${possibleArray.length} projects (from object values)`);
+            console.log(
+              `✅ Loaded ${possibleArray.length} projects (from object values)`,
+            );
           } else {
             setProjects([]);
             console.log("⚠️ No projects found in response");
@@ -913,7 +1020,7 @@ export default function DevelopmentProjectsPage() {
         setProjects([]);
         console.log("⚠️ Invalid projects response");
       }
-      
+
       setStats(statsRes);
       console.log("📊 Stats:", statsRes);
     } catch (error) {
@@ -951,9 +1058,9 @@ export default function DevelopmentProjectsPage() {
   const validateForm = () => {
     console.log("=== VALIDATING FORM ===");
     console.log("Current form data:", formData);
-    
+
     const errors: Record<string, string> = {};
-    
+
     // Required fields - always required
     if (!formData.project_code?.trim()) {
       errors.project_code = "Project Code is required";
@@ -961,14 +1068,14 @@ export default function DevelopmentProjectsPage() {
     } else {
       console.log("✅ project_code:", formData.project_code);
     }
-    
+
     if (!formData.project_name?.trim()) {
       errors.project_name = "Project Name is required";
       console.log("❌ project_name is missing");
     } else {
       console.log("✅ project_name:", formData.project_name);
     }
-    
+
     // Check if project_type is selected
     const projectType = formData.project_type || selectedProjectType;
     if (!projectType || projectType === "") {
@@ -977,27 +1084,34 @@ export default function DevelopmentProjectsPage() {
     } else {
       console.log("✅ project_type:", projectType);
     }
-    
+
     // Project category is optional - no validation needed
-    
+
     // Assembly - only required for Assembly Project and State Project
-    const needsAssembly = ["Assembly Project", "State Project"].includes(projectType);
+    const needsAssembly = ["Assembly Project", "State Project"].includes(
+      projectType,
+    );
     if (needsAssembly && !formData.assembly_id) {
       errors.assembly_id = "Please select an Assembly";
       console.log("❌ assembly_id is missing");
     } else if (needsAssembly) {
       console.log("✅ assembly_id:", formData.assembly_id);
     }
-    
+
     // Block - only required for certain project types
-    const needsBlock = ["Assembly Project", "State Project", "Country Project", "General Project"].includes(projectType);
+    const needsBlock = [
+      "Assembly Project",
+      "State Project",
+      "Country Project",
+      "General Project",
+    ].includes(projectType);
     if (needsBlock && !formData.block_id) {
       errors.block_id = "Please select a Block";
       console.log("❌ block_id is missing");
     } else if (needsBlock) {
       console.log("✅ block_id:", formData.block_id);
     }
-    
+
     // Budget is always required
     if (!formData.budget || formData.budget <= 0) {
       errors.budget = "Budget must be greater than 0";
@@ -1005,7 +1119,7 @@ export default function DevelopmentProjectsPage() {
     } else {
       console.log("✅ budget:", formData.budget);
     }
-    
+
     // Fund source is always required
     if (!formData.fund_source) {
       errors.fund_source = "Please select a Fund Source";
@@ -1013,17 +1127,17 @@ export default function DevelopmentProjectsPage() {
     } else {
       console.log("✅ fund_source:", formData.fund_source);
     }
-    
+
     setFormErrors(errors);
     console.log("Validation errors:", errors);
     console.log("Is valid:", Object.keys(errors).length === 0);
-    
+
     // Show alert with specific error messages
     if (Object.keys(errors).length > 0) {
       const errorMessages = Object.values(errors).join("\n");
       alert(`Please fix the following errors:\n\n${errorMessages}`);
     }
-    
+
     return Object.keys(errors).length === 0;
   };
 
@@ -1032,11 +1146,11 @@ export default function DevelopmentProjectsPage() {
     console.log("Current form data:", formData);
     console.log("Selected project type:", selectedProjectType);
     console.log("Form images:", formImages);
-    
+
     // Step 1: Validate form
     const isValid = validateForm();
     console.log("Form validation result:", isValid);
-    
+
     if (!isValid) {
       console.log("❌ Form validation failed.");
       return;
@@ -1051,7 +1165,7 @@ export default function DevelopmentProjectsPage() {
         console.log("Updating project:", editingItem.id);
         const formDataObj = new FormData();
         const fieldsToUpdate: string[] = [];
-        
+
         if (formData.project_code) {
           formDataObj.append("project_code", formData.project_code);
           fieldsToUpdate.push("project_code");
@@ -1112,8 +1226,14 @@ export default function DevelopmentProjectsPage() {
           formDataObj.append("budget", String(formData.budget));
           fieldsToUpdate.push("budget");
         }
-        if (formData.allocated_amount !== undefined && formData.allocated_amount !== null) {
-          formDataObj.append("allocated_amount", String(formData.allocated_amount || 0));
+        if (
+          formData.allocated_amount !== undefined &&
+          formData.allocated_amount !== null
+        ) {
+          formDataObj.append(
+            "allocated_amount",
+            String(formData.allocated_amount || 0),
+          );
           fieldsToUpdate.push("allocated_amount");
         }
         if (formData.start_date) {
@@ -1121,19 +1241,34 @@ export default function DevelopmentProjectsPage() {
           fieldsToUpdate.push("start_date");
         }
         if (formData.expected_completion) {
-          formDataObj.append("expected_completion", formData.expected_completion);
+          formDataObj.append(
+            "expected_completion",
+            formData.expected_completion,
+          );
           fieldsToUpdate.push("expected_completion");
         }
         if (formData.actual_completion) {
           formDataObj.append("actual_completion", formData.actual_completion);
           fieldsToUpdate.push("actual_completion");
         }
-        if (formData.progress_percentage !== undefined && formData.progress_percentage !== null) {
-          formDataObj.append("progress_percentage", String(formData.progress_percentage));
+        if (
+          formData.progress_percentage !== undefined &&
+          formData.progress_percentage !== null
+        ) {
+          formDataObj.append(
+            "progress_percentage",
+            String(formData.progress_percentage),
+          );
           fieldsToUpdate.push("progress_percentage");
           if (formData.progress_percentage > 0) {
-            formDataObj.append("update_title", `Progress updated to ${formData.progress_percentage}%`);
-            formDataObj.append("update_description", `Project progress updated to ${formData.progress_percentage}%`);
+            formDataObj.append(
+              "update_title",
+              `Progress updated to ${formData.progress_percentage}%`,
+            );
+            formDataObj.append(
+              "update_description",
+              `Project progress updated to ${formData.progress_percentage}%`,
+            );
           }
         }
         if (formData.project_status) {
@@ -1145,7 +1280,7 @@ export default function DevelopmentProjectsPage() {
           fieldsToUpdate.push("fund_source");
         }
 
-        const hasNewImages = formImages.some(img => img.file);
+        const hasNewImages = formImages.some((img) => img.file);
         if (hasNewImages) {
           formImages.forEach((image) => {
             if (image.file) {
@@ -1162,34 +1297,37 @@ export default function DevelopmentProjectsPage() {
         }
 
         console.log("Updating project with fields:", fieldsToUpdate);
-        await developmentProjectsAPI.patchProjectWithImages(editingItem.id, formDataObj);
+        await developmentProjectsAPI.patchProjectWithImages(
+          editingItem.id,
+          formDataObj,
+        );
         console.log("✅ Project updated successfully!");
-        
       } else {
         // CREATE NEW PROJECT
         console.log("Creating new project...");
         const formDataObj = new FormData();
-        
+
         // Required fields
         console.log("Adding required fields...");
         const projectCode = formData.project_code || "";
         const projectName = formData.project_name || "";
-        const projectType = formData.project_type || selectedProjectType || "General Project";
-        
+        const projectType =
+          formData.project_type || selectedProjectType || "General Project";
+
         formDataObj.append("project_code", projectCode);
         formDataObj.append("project_name", projectName);
         formDataObj.append("project_type", projectType);
-        
+
         // Project category - optional
         if (formData.project_category) {
           formDataObj.append("project_category", formData.project_category);
           console.log(`Project Category: ${formData.project_category}`);
         }
-        
+
         console.log(`Project Code: ${projectCode}`);
         console.log(`Project Name: ${projectName}`);
         console.log(`Project Type: ${projectType}`);
-        
+
         // Optional fields - district is now optional
         if (formData.district_id) {
           formDataObj.append("district_id", formData.district_id);
@@ -1211,23 +1349,46 @@ export default function DevelopmentProjectsPage() {
           formDataObj.append("fund_source", formData.fund_source);
           console.log(`Fund Source: ${formData.fund_source}`);
         }
-        
+
         // Optional fields
-        if (formData.description) formDataObj.append("description", formData.description);
-        if (formData.panchayat_ward_id) formDataObj.append("panchayat_ward_id", formData.panchayat_ward_id);
-        if (formData.polling_booth_id) formDataObj.append("polling_booth_id", formData.polling_booth_id);
+        if (formData.description)
+          formDataObj.append("description", formData.description);
+        if (formData.panchayat_ward_id)
+          formDataObj.append("panchayat_ward_id", formData.panchayat_ward_id);
+        if (formData.polling_booth_id)
+          formDataObj.append("polling_booth_id", formData.polling_booth_id);
         if (formData.village) formDataObj.append("village", formData.village);
-        if (formData.latitude) formDataObj.append("latitude", String(formData.latitude));
-        if (formData.longitude) formDataObj.append("longitude", String(formData.longitude));
-        if (formData.location_address) formDataObj.append("location_address", formData.location_address);
-        if (formData.allocated_amount) formDataObj.append("allocated_amount", String(formData.allocated_amount));
-        if (formData.start_date) formDataObj.append("start_date", formData.start_date);
-        if (formData.expected_completion) formDataObj.append("expected_completion", formData.expected_completion);
-        if (formData.actual_completion) formDataObj.append("actual_completion", formData.actual_completion);
-        if (formData.progress_percentage !== undefined && formData.progress_percentage !== null) {
-          formDataObj.append("progress_percentage", String(formData.progress_percentage));
+        if (formData.latitude)
+          formDataObj.append("latitude", String(formData.latitude));
+        if (formData.longitude)
+          formDataObj.append("longitude", String(formData.longitude));
+        if (formData.location_address)
+          formDataObj.append("location_address", formData.location_address);
+        if (formData.allocated_amount)
+          formDataObj.append(
+            "allocated_amount",
+            String(formData.allocated_amount),
+          );
+        if (formData.start_date)
+          formDataObj.append("start_date", formData.start_date);
+        if (formData.expected_completion)
+          formDataObj.append(
+            "expected_completion",
+            formData.expected_completion,
+          );
+        if (formData.actual_completion)
+          formDataObj.append("actual_completion", formData.actual_completion);
+        if (
+          formData.progress_percentage !== undefined &&
+          formData.progress_percentage !== null
+        ) {
+          formDataObj.append(
+            "progress_percentage",
+            String(formData.progress_percentage),
+          );
         }
-        if (formData.project_status) formDataObj.append("project_status", formData.project_status);
+        if (formData.project_status)
+          formDataObj.append("project_status", formData.project_status);
 
         // Append images
         if (formImages.length > 0) {
@@ -1253,11 +1414,12 @@ export default function DevelopmentProjectsPage() {
 
         // Call the API
         console.log("📡 Calling API: POST /api/development/projects");
-        const response = await developmentProjectsAPI.createProjectWithImages(formDataObj);
+        const response =
+          await developmentProjectsAPI.createProjectWithImages(formDataObj);
         console.log("✅ API Response:", response);
         alert("Project created successfully!");
       }
-      
+
       await fetchProjects();
       closeDialog();
     } catch (error: any) {
@@ -1267,11 +1429,12 @@ export default function DevelopmentProjectsPage() {
         console.error("Response status:", error.response.status);
         console.error("Response headers:", error.response.headers);
       }
-      const errorMsg = error.response?.data?.detail || 
-                       error.response?.data?.message || 
-                       error.message ||
-                       "Failed to save project. Please try again.";
-      alert(typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg));
+      const errorMsg =
+        error.response?.data?.detail ||
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to save project. Please try again.";
+      alert(typeof errorMsg === "string" ? errorMsg : JSON.stringify(errorMsg));
     } finally {
       setSubmitting(false);
       console.log("=== SUBMIT COMPLETE ===");
@@ -1424,7 +1587,8 @@ export default function DevelopmentProjectsPage() {
 
     return projects.filter(
       (project) =>
-        !!project.project_type && projectTypesForTab.includes(project.project_type)
+        !!project.project_type &&
+        projectTypesForTab.includes(project.project_type),
     );
   };
 
@@ -1453,15 +1617,13 @@ export default function DevelopmentProjectsPage() {
       prev.map((img) => ({
         ...img,
         is_primary: img.id === id,
-      }))
+      })),
     );
   };
 
   const handleUpdateCaption = (id: string, caption: string) => {
     setFormImages((prev) =>
-      prev.map((img) =>
-        img.id === id ? { ...img, caption } : img
-      )
+      prev.map((img) => (img.id === id ? { ...img, caption } : img)),
     );
   };
 
@@ -1473,8 +1635,9 @@ export default function DevelopmentProjectsPage() {
     if (!clientRole) return null;
 
     const role = clientRole.role;
-    const projectType = selectedProjectType || formData.project_type || "General Project";
-    
+    const projectType =
+      selectedProjectType || formData.project_type || "General Project";
+
     const districts = hierarchyData.districts || [];
     const assemblies = hierarchyData.assemblies || [];
     const blocks = hierarchyData.blocks || [];
@@ -1483,7 +1646,11 @@ export default function DevelopmentProjectsPage() {
     const states = hierarchyData.states || [];
     const countries = hierarchyData.countries || [];
 
-    const getHierarchyDisplayName = (id: string | undefined, items: FlatHierarchyItem[], defaultText: string) => {
+    const getHierarchyDisplayName = (
+      id: string | undefined,
+      items: FlatHierarchyItem[],
+      defaultText: string,
+    ) => {
       if (!id) return defaultText;
       const item = items.find((i) => i.id === id);
       return item?.name || id;
@@ -1495,14 +1662,18 @@ export default function DevelopmentProjectsPage() {
       items: FlatHierarchyItem[],
       placeholder: string,
       defaultText: string,
-      disabled?: boolean
+      disabled?: boolean,
     ) => {
       const displayValue = getHierarchyDisplayName(value, items, defaultText);
-      
+
       return (
         <Select
           value={value || ""}
-          onValueChange={onValueChange}
+          onValueChange={(val: string | null) => {
+            if (val !== null) {
+              onValueChange(val);
+            }
+          }}
           disabled={disabled}
         >
           <SelectTrigger className="h-9 text-xs">
@@ -1526,7 +1697,9 @@ export default function DevelopmentProjectsPage() {
     const statusSelect = (
       <Select
         value={filters.status || ""}
-        onValueChange={(value) => setFilters((prev) => ({ ...prev, status: value }))}
+        onValueChange={(value) =>
+          setFilters((prev) => ({ ...prev, status: value ?? "" }))
+        }
       >
         <SelectTrigger className="h-9 text-xs">
           <SelectValue placeholder="All Status" />
@@ -1546,7 +1719,9 @@ export default function DevelopmentProjectsPage() {
     const projectTypeSelect = (
       <Select
         value={filters.project_type || ""}
-        onValueChange={(value) => setFilters((prev) => ({ ...prev, project_type: value }))}
+        onValueChange={(value) =>
+          setFilters((prev) => ({ ...prev, project_type: value ?? "" }))
+        }
       >
         <SelectTrigger className="h-9 text-xs">
           <SelectValue placeholder="All Types" />
@@ -1565,7 +1740,9 @@ export default function DevelopmentProjectsPage() {
     const projectCategorySelect = (
       <Select
         value={filters.project_category || ""}
-        onValueChange={(value) => setFilters((prev) => ({ ...prev, project_category: value }))}
+        onValueChange={(value) =>
+          setFilters((prev) => ({ ...prev, project_category: value ?? "" }))
+        }
       >
         <SelectTrigger className="h-9 text-xs">
           <SelectValue placeholder="All Categories" />
@@ -1584,7 +1761,9 @@ export default function DevelopmentProjectsPage() {
     const fundSourceSelect = (
       <Select
         value={filters.fund_source || ""}
-        onValueChange={(value) => setFilters((prev) => ({ ...prev, fund_source: value }))}
+        onValueChange={(value) =>
+          setFilters((prev) => ({ ...prev, fund_source: value ?? "" }))
+        }
       >
         <SelectTrigger className="h-9 text-xs">
           <SelectValue placeholder="All Fund Sources" />
@@ -1605,10 +1784,15 @@ export default function DevelopmentProjectsPage() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-8 gap-3 mt-4">
           {renderSelect(
             filters.assembly_id,
-            (value) => setFilters((prev) => ({ ...prev, assembly_id: value, block_id: "" })),
+            (value) =>
+              setFilters((prev) => ({
+                ...prev,
+                assembly_id: value,
+                block_id: "",
+              })),
             assemblies,
             "All Assemblies",
-            "All Assemblies"
+            "All Assemblies",
           )}
           {renderSelect(
             filters.block_id,
@@ -1616,21 +1800,23 @@ export default function DevelopmentProjectsPage() {
             blocks,
             "All Blocks",
             "All Blocks",
-            !filters.assembly_id
+            !filters.assembly_id,
           )}
           {renderSelect(
             filters.panchayat_ward_id,
-            (value) => setFilters((prev) => ({ ...prev, panchayat_ward_id: value })),
+            (value) =>
+              setFilters((prev) => ({ ...prev, panchayat_ward_id: value })),
             panchayatWards,
             "All Panchayat Wards",
-            "All Panchayat Wards"
+            "All Panchayat Wards",
           )}
           {renderSelect(
             filters.polling_booth_id,
-            (value) => setFilters((prev) => ({ ...prev, polling_booth_id: value })),
+            (value) =>
+              setFilters((prev) => ({ ...prev, polling_booth_id: value })),
             pollingBooths,
             "All Polling Booths",
-            "All Polling Booths"
+            "All Polling Booths",
           )}
           {statusSelect}
           {projectTypeSelect}
@@ -1640,44 +1826,79 @@ export default function DevelopmentProjectsPage() {
     }
 
     if (role === "MLA_MINISTER") {
-      const showState = ["State Project", "Country Project", "Party Project"].includes(projectType);
-      const showDistrict = ["State Project", "Country Project", "Party Project", "General Project"].includes(projectType);
-      const showAssembly = ["Assembly Project", "State Project"].includes(projectType);
-      const showBlock = ["Assembly Project", "State Project", "Country Project", "General Project"].includes(projectType);
-      
+      const showState = [
+        "State Project",
+        "Country Project",
+        "Party Project",
+      ].includes(projectType);
+      const showDistrict = [
+        "State Project",
+        "Country Project",
+        "Party Project",
+        "General Project",
+      ].includes(projectType);
+      const showAssembly = ["Assembly Project", "State Project"].includes(
+        projectType,
+      );
+      const showBlock = [
+        "Assembly Project",
+        "State Project",
+        "Country Project",
+        "General Project",
+      ].includes(projectType);
+
       return (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-8 gap-3 mt-4">
-          {showState && renderSelect(
-            filters.state_id,
-            (value) => setFilters((prev) => ({ ...prev, state_id: value, district_id: "" })),
-            states,
-            "All States",
-            "All States"
-          )}
-          {showDistrict && renderSelect(
-            filters.district_id,
-            (value) => setFilters((prev) => ({ ...prev, district_id: value, assembly_id: "" })),
-            districts,
-            "All Districts",
-            "All Districts",
-            showState && !filters.state_id
-          )}
-          {showAssembly && renderSelect(
-            filters.assembly_id,
-            (value) => setFilters((prev) => ({ ...prev, assembly_id: value, block_id: "" })),
-            assemblies,
-            "All Assemblies",
-            "All Assemblies",
-            showDistrict && !filters.district_id
-          )}
-          {showBlock && renderSelect(
-            filters.block_id,
-            (value) => setFilters((prev) => ({ ...prev, block_id: value })),
-            blocks,
-            "All Blocks",
-            "All Blocks",
-            showAssembly && !filters.assembly_id
-          )}
+          {showState &&
+            renderSelect(
+              filters.state_id,
+              (value) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  state_id: value,
+                  district_id: "",
+                })),
+              states,
+              "All States",
+              "All States",
+            )}
+          {showDistrict &&
+            renderSelect(
+              filters.district_id,
+              (value) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  district_id: value,
+                  assembly_id: "",
+                })),
+              districts,
+              "All Districts",
+              "All Districts",
+              showState && !filters.state_id,
+            )}
+          {showAssembly &&
+            renderSelect(
+              filters.assembly_id,
+              (value) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  assembly_id: value,
+                  block_id: "",
+                })),
+              assemblies,
+              "All Assemblies",
+              "All Assemblies",
+              showDistrict && !filters.district_id,
+            )}
+          {showBlock &&
+            renderSelect(
+              filters.block_id,
+              (value) => setFilters((prev) => ({ ...prev, block_id: value })),
+              blocks,
+              "All Blocks",
+              "All Blocks",
+              showAssembly && !filters.assembly_id,
+            )}
           {statusSelect}
           {projectTypeSelect}
           {projectCategorySelect}
@@ -1694,7 +1915,7 @@ export default function DevelopmentProjectsPage() {
             (value) => setFilters((prev) => ({ ...prev, district_id: value })),
             districts,
             "All Districts",
-            "All Districts"
+            "All Districts",
           )}
           {statusSelect}
           {fundSourceSelect}
@@ -1705,44 +1926,75 @@ export default function DevelopmentProjectsPage() {
     }
 
     if (role === "MP_MINISTER") {
-      const showCountry = ["Country Project", "Party Project"].includes(projectType);
-      const showState = ["State Project", "Country Project", "Party Project"].includes(projectType);
-      const showDistrict = ["State Project", "Country Project", "Party Project", "General Project"].includes(projectType);
-      const showBlock = ["Assembly Project", "State Project", "Country Project", "General Project"].includes(projectType);
-      
+      const showCountry = ["Country Project", "Party Project"].includes(
+        projectType,
+      );
+      const showState = [
+        "State Project",
+        "Country Project",
+        "Party Project",
+      ].includes(projectType);
+      const showDistrict = [
+        "State Project",
+        "Country Project",
+        "Party Project",
+        "General Project",
+      ].includes(projectType);
+      const showBlock = [
+        "Assembly Project",
+        "State Project",
+        "Country Project",
+        "General Project",
+      ].includes(projectType);
+
       return (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-8 gap-3 mt-4">
-          {showCountry && renderSelect(
-            filters.country_id,
-            (value) => setFilters((prev) => ({ ...prev, country_id: value, state_id: "" })),
-            countries,
-            "All Countries",
-            "All Countries"
-          )}
-          {showState && renderSelect(
-            filters.state_id,
-            (value) => setFilters((prev) => ({ ...prev, state_id: value, district_id: "" })),
-            states,
-            "All States",
-            "All States",
-            showCountry && !filters.country_id
-          )}
-          {showDistrict && renderSelect(
-            filters.district_id,
-            (value) => setFilters((prev) => ({ ...prev, district_id: value })),
-            districts,
-            "All Districts",
-            "All Districts",
-            showState && !filters.state_id
-          )}
-          {showBlock && renderSelect(
-            filters.block_id,
-            (value) => setFilters((prev) => ({ ...prev, block_id: value })),
-            blocks,
-            "All Blocks",
-            "All Blocks",
-            showDistrict && !filters.district_id
-          )}
+          {showCountry &&
+            renderSelect(
+              filters.country_id,
+              (value) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  country_id: value,
+                  state_id: "",
+                })),
+              countries,
+              "All Countries",
+              "All Countries",
+            )}
+          {showState &&
+            renderSelect(
+              filters.state_id,
+              (value) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  state_id: value,
+                  district_id: "",
+                })),
+              states,
+              "All States",
+              "All States",
+              showCountry && !filters.country_id,
+            )}
+          {showDistrict &&
+            renderSelect(
+              filters.district_id,
+              (value) =>
+                setFilters((prev) => ({ ...prev, district_id: value })),
+              districts,
+              "All Districts",
+              "All Districts",
+              showState && !filters.state_id,
+            )}
+          {showBlock &&
+            renderSelect(
+              filters.block_id,
+              (value) => setFilters((prev) => ({ ...prev, block_id: value })),
+              blocks,
+              "All Blocks",
+              "All Blocks",
+              showDistrict && !filters.district_id,
+            )}
           {statusSelect}
           {projectTypeSelect}
           {projectCategorySelect}
@@ -1756,18 +2008,29 @@ export default function DevelopmentProjectsPage() {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-3 mt-4">
         {renderSelect(
           filters.district_id,
-          (value) => setFilters((prev) => ({ ...prev, district_id: value, assembly_id: "", block_id: "" })),
+          (value) =>
+            setFilters((prev) => ({
+              ...prev,
+              district_id: value,
+              assembly_id: "",
+              block_id: "",
+            })),
           districts,
           "All Districts",
-          "All Districts"
+          "All Districts",
         )}
         {renderSelect(
           filters.assembly_id,
-          (value) => setFilters((prev) => ({ ...prev, assembly_id: value, block_id: "" })),
+          (value) =>
+            setFilters((prev) => ({
+              ...prev,
+              assembly_id: value,
+              block_id: "",
+            })),
           assemblies,
           "All Assemblies",
           "All Assemblies",
-          !filters.district_id
+          !filters.district_id,
         )}
         {renderSelect(
           filters.block_id,
@@ -1775,21 +2038,23 @@ export default function DevelopmentProjectsPage() {
           blocks,
           "All Blocks",
           "All Blocks",
-          !filters.assembly_id
+          !filters.assembly_id,
         )}
         {renderSelect(
           filters.panchayat_ward_id,
-          (value) => setFilters((prev) => ({ ...prev, panchayat_ward_id: value })),
+          (value) =>
+            setFilters((prev) => ({ ...prev, panchayat_ward_id: value })),
           panchayatWards,
           "All Panchayat Wards",
-          "All Panchayat Wards"
+          "All Panchayat Wards",
         )}
         {renderSelect(
           filters.polling_booth_id,
-          (value) => setFilters((prev) => ({ ...prev, polling_booth_id: value })),
+          (value) =>
+            setFilters((prev) => ({ ...prev, polling_booth_id: value })),
           pollingBooths,
           "All Polling Booths",
-          "All Polling Booths"
+          "All Polling Booths",
         )}
         {statusSelect}
         {projectTypeSelect}
@@ -1845,7 +2110,8 @@ export default function DevelopmentProjectsPage() {
               <h2 className="text-lg font-semibold">{tab}</h2>
               <RoleBadge role={role} />
             </div>
-            {activeTab === tab && renderProjectsTable(getFilteredProjectsForTab(tab))}
+            {activeTab === tab &&
+              renderProjectsTable(getFilteredProjectsForTab(tab))}
           </div>
         ))}
       </div>
@@ -1856,18 +2122,24 @@ export default function DevelopmentProjectsPage() {
   // RENDER PROJECTS TABLE
   // ============================================================
 
-  const renderProjectsTable = (projectsToShow: DevelopmentProject[] = projects) => {
+  const renderProjectsTable = (
+    projectsToShow: DevelopmentProject[] = projects,
+  ) => {
     if (loading) {
       return (
-        <div className="text-center py-8 text-slate-500">Loading projects...</div>
+        <div className="text-center py-8 text-slate-500">
+          Loading projects...
+        </div>
       );
     }
 
     const filteredItems = Array.isArray(projectsToShow)
       ? projectsToShow.filter(
           (item) =>
-            item.project_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            item.project_code?.toLowerCase().includes(searchTerm.toLowerCase())
+            item.project_name
+              ?.toLowerCase()
+              .includes(searchTerm.toLowerCase()) ||
+            item.project_code?.toLowerCase().includes(searchTerm.toLowerCase()),
         )
       : [];
 
@@ -1883,7 +2155,7 @@ export default function DevelopmentProjectsPage() {
     const safePage = Math.min(currentPage, totalPages) || 1;
     const paginatedItems = filteredItems.slice(
       (safePage - 1) * itemsPerPage,
-      safePage * itemsPerPage
+      safePage * itemsPerPage,
     );
 
     return (
@@ -1933,13 +2205,18 @@ export default function DevelopmentProjectsPage() {
                       {item.project_category || "N/A"}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-sm">{getDistrictName(item.district_id)}</TableCell>
+                  <TableCell className="text-sm">
+                    {getDistrictName(item.district_id)}
+                  </TableCell>
                   <TableCell className="text-right font-mono text-sm">
                     ₹{item.budget?.toLocaleString()}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center justify-center gap-2">
-                      <ProgressBar value={item.progress_percentage || 0} className="w-16" />
+                      <ProgressBar
+                        value={item.progress_percentage || 0}
+                        className="w-16"
+                      />
                       <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                         {item.progress_percentage || 0}%
                       </span>
@@ -2012,7 +2289,9 @@ export default function DevelopmentProjectsPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                onClick={() =>
+                  setCurrentPage((p) => Math.min(totalPages, p + 1))
+                }
                 disabled={safePage === totalPages}
               >
                 <ChevronRight className="h-4 w-4" />
@@ -2091,7 +2370,9 @@ export default function DevelopmentProjectsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-slate-500">Completed</p>
-                  <p className="text-2xl font-bold text-green-600">{stats.completed || 0}</p>
+                  <p className="text-2xl font-bold text-green-600">
+                    {stats.completed || 0}
+                  </p>
                 </div>
                 <CheckCircle className="h-8 w-8 text-green-500" />
               </div>
@@ -2102,7 +2383,9 @@ export default function DevelopmentProjectsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-slate-500">In Progress</p>
-                  <p className="text-2xl font-bold text-yellow-600">{stats.in_progress || 0}</p>
+                  <p className="text-2xl font-bold text-yellow-600">
+                    {stats.in_progress || 0}
+                  </p>
                 </div>
                 <Clock className="h-8 w-8 text-yellow-500" />
               </div>
@@ -2113,7 +2396,9 @@ export default function DevelopmentProjectsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-slate-500">Delayed</p>
-                  <p className="text-2xl font-bold text-red-600">{stats.delayed || 0}</p>
+                  <p className="text-2xl font-bold text-red-600">
+                    {stats.delayed || 0}
+                  </p>
                 </div>
                 <AlertCircle className="h-8 w-8 text-red-500" />
               </div>
@@ -2124,7 +2409,9 @@ export default function DevelopmentProjectsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-slate-500">Avg. Progress</p>
-                  <p className="text-2xl font-bold text-indigo-600">{stats.average_progress || 0}%</p>
+                  <p className="text-2xl font-bold text-indigo-600">
+                    {stats.average_progress || 0}%
+                  </p>
                 </div>
                 <TrendingUp className="h-8 w-8 text-indigo-500" />
               </div>
@@ -2163,16 +2450,21 @@ export default function DevelopmentProjectsPage() {
           ============================================================ */}
 
       {/* Create/Edit Dialog */}
-      <Dialog open={isDialogOpen} onOpenChange={(open) => {
-        console.log("Dialog open state changed:", open);
-        if (!open && !submitting) {
-          closeDialog();
-        }
-      }}>
+      <Dialog
+        open={isDialogOpen}
+        onOpenChange={(open) => {
+          console.log("Dialog open state changed:", open);
+          if (!open && !submitting) {
+            closeDialog();
+          }
+        }}
+      >
         <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {editingItem ? "Edit Development Project" : "Create Development Project"}
+              {editingItem
+                ? "Edit Development Project"
+                : "Create Development Project"}
             </DialogTitle>
             <DialogDescription>
               {editingItem
@@ -2197,7 +2489,9 @@ export default function DevelopmentProjectsPage() {
                   className={formErrors.project_code ? "border-red-500" : ""}
                 />
                 {formErrors.project_code && (
-                  <p className="text-sm text-red-500">{formErrors.project_code}</p>
+                  <p className="text-sm text-red-500">
+                    {formErrors.project_code}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
@@ -2215,7 +2509,9 @@ export default function DevelopmentProjectsPage() {
                   className={formErrors.project_name ? "border-red-500" : ""}
                 />
                 {formErrors.project_name && (
-                  <p className="text-sm text-red-500">{formErrors.project_name}</p>
+                  <p className="text-sm text-red-500">
+                    {formErrors.project_name}
+                  </p>
                 )}
               </div>
             </div>
@@ -2227,14 +2523,16 @@ export default function DevelopmentProjectsPage() {
                 value={formData.project_type || selectedProjectType}
                 onValueChange={(value) => {
                   console.log("Project type selected:", value);
-                  setFormData({ ...formData, project_type: value });
-                  setSelectedProjectType(value);
+                  setFormData({ ...formData, project_type: value ?? "" });
+                  setSelectedProjectType(value ?? "");
                   if (formErrors.project_type) {
                     setFormErrors({ ...formErrors, project_type: "" });
                   }
                 }}
               >
-                <SelectTrigger className={formErrors.project_type ? "border-red-500" : ""}>
+                <SelectTrigger
+                  className={formErrors.project_type ? "border-red-500" : ""}
+                >
                   <SelectValue placeholder="Select Project Type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -2246,7 +2544,9 @@ export default function DevelopmentProjectsPage() {
                 </SelectContent>
               </Select>
               {formErrors.project_type && (
-                <p className="text-sm text-red-500">{formErrors.project_type}</p>
+                <p className="text-sm text-red-500">
+                  {formErrors.project_type}
+                </p>
               )}
             </div>
 
@@ -2257,7 +2557,7 @@ export default function DevelopmentProjectsPage() {
                 value={formData.project_category || ""}
                 onValueChange={(value) => {
                   console.log("Project category selected:", value);
-                  setFormData({ ...formData, project_category: value });
+                  setFormData({ ...formData, project_category: value ?? "" });
                 }}
               >
                 <SelectTrigger>
@@ -2305,13 +2605,15 @@ export default function DevelopmentProjectsPage() {
                 value={formData.fund_source || "General"}
                 onValueChange={(value) => {
                   console.log("Fund source selected:", value);
-                  setFormData({ ...formData, fund_source: value });
+                  setFormData({ ...formData, fund_source: value ?? "" });
                   if (formErrors.fund_source) {
                     setFormErrors({ ...formErrors, fund_source: "" });
                   }
                 }}
               >
-                <SelectTrigger className={formErrors.fund_source ? "border-red-500" : ""}>
+                <SelectTrigger
+                  className={formErrors.fund_source ? "border-red-500" : ""}
+                >
                   <SelectValue placeholder="Select Fund Source" />
                 </SelectTrigger>
                 <SelectContent>
@@ -2330,11 +2632,15 @@ export default function DevelopmentProjectsPage() {
             {/* Dynamic Location Hierarchy based on Project Type */}
             <div className="space-y-2">
               <Label className="font-medium">Location Hierarchy</Label>
-              <p className="text-xs text-slate-500 mb-2">Select location details (optional fields marked with *)</p>
-              
+              <p className="text-xs text-slate-500 mb-2">
+                Select location details (optional fields marked with *)
+              </p>
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {/* Assembly - Show for Assembly, State projects */}
-                {["Assembly Project", "State Project"].includes(selectedProjectType) && (
+                {["Assembly Project", "State Project"].includes(
+                  selectedProjectType,
+                ) && (
                   <div className="space-y-1">
                     <Label className="text-xs text-slate-500">
                       Assembly <span className="text-red-500">*</span>
@@ -2343,15 +2649,29 @@ export default function DevelopmentProjectsPage() {
                       value={formData.assembly_id || ""}
                       onValueChange={(value) => {
                         console.log("Assembly selected:", value);
-                        setFormData({ ...formData, assembly_id: value, block_id: "" });
+                        setFormData({
+                          ...formData,
+                          assembly_id: value ?? "",
+                          block_id: "",
+                        });
                         if (formErrors.assembly_id) {
                           setFormErrors({ ...formErrors, assembly_id: "" });
                         }
                       }}
                     >
-                      <SelectTrigger className={formErrors.assembly_id ? "border-red-500" : ""}>
+                      <SelectTrigger
+                        className={
+                          formErrors.assembly_id ? "border-red-500" : ""
+                        }
+                      >
                         <SelectValue placeholder="-- Select Assembly --">
-                          {formData.assembly_id ? getDisplayName(formData.assembly_id, hierarchyData.assemblies, "-- Select Assembly --") : "-- Select Assembly --"}
+                          {formData.assembly_id
+                            ? getDisplayName(
+                                formData.assembly_id,
+                                hierarchyData.assemblies,
+                                "-- Select Assembly --",
+                              )
+                            : "-- Select Assembly --"}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
@@ -2364,13 +2684,20 @@ export default function DevelopmentProjectsPage() {
                       </SelectContent>
                     </Select>
                     {formErrors.assembly_id && (
-                      <p className="text-xs text-red-500">{formErrors.assembly_id}</p>
+                      <p className="text-xs text-red-500">
+                        {formErrors.assembly_id}
+                      </p>
                     )}
                   </div>
                 )}
 
                 {/* Block - Show for Assembly, State, Country, General projects */}
-                {["Assembly Project", "State Project", "Country Project", "General Project"].includes(selectedProjectType) && (
+                {[
+                  "Assembly Project",
+                  "State Project",
+                  "Country Project",
+                  "General Project",
+                ].includes(selectedProjectType) && (
                   <div className="space-y-1">
                     <Label className="text-xs text-slate-500">
                       Block <span className="text-red-500">*</span>
@@ -2379,16 +2706,29 @@ export default function DevelopmentProjectsPage() {
                       value={formData.block_id || ""}
                       onValueChange={(value) => {
                         console.log("Block selected:", value);
-                        setFormData({ ...formData, block_id: value });
+                        setFormData({ ...formData, block_id: value ?? "" });
                         if (formErrors.block_id) {
                           setFormErrors({ ...formErrors, block_id: "" });
                         }
                       }}
-                      disabled={!formData.assembly_id && !["Country Project", "General Project"].includes(selectedProjectType)}
+                      disabled={
+                        !formData.assembly_id &&
+                        !["Country Project", "General Project"].includes(
+                          selectedProjectType,
+                        )
+                      }
                     >
-                      <SelectTrigger className={formErrors.block_id ? "border-red-500" : ""}>
+                      <SelectTrigger
+                        className={formErrors.block_id ? "border-red-500" : ""}
+                      >
                         <SelectValue placeholder="-- Select Block --">
-                          {formData.block_id ? getDisplayName(formData.block_id, hierarchyData.blocks, "-- Select Block --") : "-- Select Block --"}
+                          {formData.block_id
+                            ? getDisplayName(
+                                formData.block_id,
+                                hierarchyData.blocks,
+                                "-- Select Block --",
+                              )
+                            : "-- Select Block --"}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
@@ -2401,32 +2741,55 @@ export default function DevelopmentProjectsPage() {
                       </SelectContent>
                     </Select>
                     {formErrors.block_id && (
-                      <p className="text-xs text-red-500">{formErrors.block_id}</p>
+                      <p className="text-xs text-red-500">
+                        {formErrors.block_id}
+                      </p>
                     )}
-                    {!formData.assembly_id && !["Country Project", "General Project"].includes(selectedProjectType) && (
-                      <p className="text-xs text-amber-500">Please select Assembly first</p>
-                    )}
+                    {!formData.assembly_id &&
+                      !["Country Project", "General Project"].includes(
+                        selectedProjectType,
+                      ) && (
+                        <p className="text-xs text-amber-500">
+                          Please select Assembly first
+                        </p>
+                      )}
                   </div>
                 )}
 
                 {/* Panchayat Ward - Show for Assembly, General projects */}
-                {["Assembly Project", "General Project"].includes(selectedProjectType) && (
+                {["Assembly Project", "General Project"].includes(
+                  selectedProjectType,
+                ) && (
                   <div className="space-y-1">
-                    <Label className="text-xs text-slate-500">Panchayat/Ward <span className="text-slate-400">(Optional)</span></Label>
+                    <Label className="text-xs text-slate-500">
+                      Panchayat/Ward{" "}
+                      <span className="text-slate-400">(Optional)</span>
+                    </Label>
                     <Select
                       value={formData.panchayat_ward_id || ""}
                       onValueChange={(value) => {
-                        setFormData({ ...formData, panchayat_ward_id: value });
+                        setFormData({
+                          ...formData,
+                          panchayat_ward_id: value ?? "",
+                        });
                       }}
                       disabled={!formData.block_id}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="-- Select Panchayat Ward --">
-                          {formData.panchayat_ward_id ? getDisplayName(formData.panchayat_ward_id, hierarchyData.panchayatWards, "-- Select Panchayat Ward --") : "-- Select Panchayat Ward --"}
+                          {formData.panchayat_ward_id
+                            ? getDisplayName(
+                                formData.panchayat_ward_id,
+                                hierarchyData.panchayatWards,
+                                "-- Select Panchayat Ward --",
+                              )
+                            : "-- Select Panchayat Ward --"}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">-- Select Panchayat Ward --</SelectItem>
+                        <SelectItem value="">
+                          -- Select Panchayat Ward --
+                        </SelectItem>
                         {hierarchyData.panchayatWards.map((item) => (
                           <SelectItem key={item.id} value={item.id}>
                             {item.name}
@@ -2435,29 +2798,47 @@ export default function DevelopmentProjectsPage() {
                       </SelectContent>
                     </Select>
                     {!formData.block_id && (
-                      <p className="text-xs text-amber-500">Please select Block first</p>
+                      <p className="text-xs text-amber-500">
+                        Please select Block first
+                      </p>
                     )}
                   </div>
                 )}
 
                 {/* Polling Booth - Show for Assembly, General projects */}
-                {["Assembly Project", "General Project"].includes(selectedProjectType) && (
+                {["Assembly Project", "General Project"].includes(
+                  selectedProjectType,
+                ) && (
                   <div className="space-y-1">
-                    <Label className="text-xs text-slate-500">Polling Booth <span className="text-slate-400">(Optional)</span></Label>
+                    <Label className="text-xs text-slate-500">
+                      Polling Booth{" "}
+                      <span className="text-slate-400">(Optional)</span>
+                    </Label>
                     <Select
                       value={formData.polling_booth_id || ""}
                       onValueChange={(value) => {
-                        setFormData({ ...formData, polling_booth_id: value });
+                        setFormData({
+                          ...formData,
+                          polling_booth_id: value ?? "",
+                        });
                       }}
                       disabled={!formData.panchayat_ward_id}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="-- Select Polling Booth --">
-                          {formData.polling_booth_id ? getDisplayName(formData.polling_booth_id, hierarchyData.pollingBooths, "-- Select Polling Booth --") : "-- Select Polling Booth --"}
+                          {formData.polling_booth_id
+                            ? getDisplayName(
+                                formData.polling_booth_id,
+                                hierarchyData.pollingBooths,
+                                "-- Select Polling Booth --",
+                              )
+                            : "-- Select Polling Booth --"}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">-- Select Polling Booth --</SelectItem>
+                        <SelectItem value="">
+                          -- Select Polling Booth --
+                        </SelectItem>
                         {hierarchyData.pollingBooths.map((item) => (
                           <SelectItem key={item.id} value={item.id}>
                             {item.name}
@@ -2466,7 +2847,9 @@ export default function DevelopmentProjectsPage() {
                       </SelectContent>
                     </Select>
                     {!formData.panchayat_ward_id && (
-                      <p className="text-xs text-amber-500">Please select Panchayat Ward first</p>
+                      <p className="text-xs text-amber-500">
+                        Please select Panchayat Ward first
+                      </p>
                     )}
                   </div>
                 )}
@@ -2543,7 +2926,10 @@ export default function DevelopmentProjectsPage() {
                   type="date"
                   value={formData.expected_completion || ""}
                   onChange={(e) =>
-                    setFormData({ ...formData, expected_completion: e.target.value })
+                    setFormData({
+                      ...formData,
+                      expected_completion: e.target.value,
+                    })
                   }
                 />
               </div>
@@ -2556,7 +2942,10 @@ export default function DevelopmentProjectsPage() {
                 type="date"
                 value={formData.actual_completion || ""}
                 onChange={(e) =>
-                  setFormData({ ...formData, actual_completion: e.target.value })
+                  setFormData({
+                    ...formData,
+                    actual_completion: e.target.value,
+                  })
                 }
               />
             </div>
@@ -2582,9 +2971,9 @@ export default function DevelopmentProjectsPage() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>Location</Label>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   onClick={() => setIsLocationPickerOpen(true)}
                 >
@@ -2601,7 +2990,10 @@ export default function DevelopmentProjectsPage() {
                     placeholder="Enter latitude"
                     value={formData.latitude || ""}
                     onChange={(e) =>
-                      setFormData({ ...formData, latitude: parseFloat(e.target.value) || undefined })
+                      setFormData({
+                        ...formData,
+                        latitude: parseFloat(e.target.value) || undefined,
+                      })
                     }
                     className="font-mono"
                   />
@@ -2614,7 +3006,10 @@ export default function DevelopmentProjectsPage() {
                     placeholder="Enter longitude"
                     value={formData.longitude || ""}
                     onChange={(e) =>
-                      setFormData({ ...formData, longitude: parseFloat(e.target.value) || undefined })
+                      setFormData({
+                        ...formData,
+                        longitude: parseFloat(e.target.value) || undefined,
+                      })
                     }
                     className="font-mono"
                   />
@@ -2623,7 +3018,10 @@ export default function DevelopmentProjectsPage() {
               {formData.latitude && formData.longitude && (
                 <div className="flex items-center gap-2 text-xs text-green-600">
                   <MapPin className="h-3 w-3" />
-                  <span>Location set: {formData.latitude.toFixed(6)}, {formData.longitude.toFixed(6)}</span>
+                  <span>
+                    Location set: {formData.latitude.toFixed(6)},{" "}
+                    {formData.longitude.toFixed(6)}
+                  </span>
                 </div>
               )}
             </div>
@@ -2662,11 +3060,15 @@ export default function DevelopmentProjectsPage() {
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={closeDialog} disabled={submitting}>
+            <Button
+              variant="outline"
+              onClick={closeDialog}
+              disabled={submitting}
+            >
               Cancel
             </Button>
-            <Button 
-              onClick={handleSubmit} 
+            <Button
+              onClick={handleSubmit}
               disabled={submitting}
               className="bg-blue-600 hover:bg-blue-700 text-white"
             >
@@ -2678,12 +3080,16 @@ export default function DevelopmentProjectsPage() {
       </Dialog>
 
       {/* Location Picker Dialog */}
-      <Dialog open={isLocationPickerOpen} onOpenChange={setIsLocationPickerOpen}>
+      <Dialog
+        open={isLocationPickerOpen}
+        onOpenChange={setIsLocationPickerOpen}
+      >
         <DialogContent className="sm:max-w-[700px]">
           <DialogHeader>
             <DialogTitle>Pick Location</DialogTitle>
             <DialogDescription>
-              Search for a location, click on the map, or drag the marker to select coordinates.
+              Search for a location, click on the map, or drag the marker to
+              select coordinates.
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
@@ -2694,7 +3100,10 @@ export default function DevelopmentProjectsPage() {
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsLocationPickerOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsLocationPickerOpen(false)}
+            >
               Cancel
             </Button>
             <Button onClick={() => setIsLocationPickerOpen(false)}>
@@ -2709,7 +3118,9 @@ export default function DevelopmentProjectsPage() {
       <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle className="text-xl">{viewingItem?.project_name}</DialogTitle>
+            <DialogTitle className="text-xl">
+              {viewingItem?.project_name}
+            </DialogTitle>
             <DialogDescription className="flex items-center gap-2 flex-wrap">
               <span className="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
                 {viewingItem?.project_code}
@@ -2721,52 +3132,81 @@ export default function DevelopmentProjectsPage() {
           <div className="space-y-4 py-2">
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Type</p>
-                <p className="font-medium mt-0.5">{viewingItem?.project_type || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Type
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingItem?.project_type || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Category</p>
-                <p className="font-medium mt-0.5">{viewingItem?.project_category || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Category
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingItem?.project_category || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Progress</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Progress
+                </p>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <ProgressBar value={viewingItem?.progress_percentage || 0} className="flex-1" />
+                  <ProgressBar
+                    value={viewingItem?.progress_percentage || 0}
+                    className="flex-1"
+                  />
                   <span className="font-medium text-sm">
                     {viewingItem?.progress_percentage || 0}%
                   </span>
                 </div>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Budget</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Budget
+                </p>
                 <p className="font-medium font-mono mt-0.5">
                   ₹{viewingItem?.budget?.toLocaleString()}
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Allocated</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Allocated
+                </p>
                 <p className="font-medium font-mono mt-0.5">
                   ₹{viewingItem?.allocated_amount?.toLocaleString() || "N/A"}
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Fund Source</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Fund Source
+                </p>
                 <p className="font-medium mt-0.5">
                   <FundSourceBadge source={viewingItem?.fund_source} />
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Start Date</p>
-                <p className="font-medium mt-0.5">{viewingItem?.start_date || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Start Date
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingItem?.start_date || "N/A"}
+                </p>
               </div>
               <div className="col-span-2">
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Expected Completion</p>
-                <p className="font-medium mt-0.5">{viewingItem?.expected_completion || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Expected Completion
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingItem?.expected_completion || "N/A"}
+                </p>
               </div>
             </div>
 
             <div className="border-t pt-4">
-              <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">Location</p>
+              <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">
+                Location
+              </p>
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
                   <span className="text-slate-500">District:</span>
@@ -2788,26 +3228,33 @@ export default function DevelopmentProjectsPage() {
                 </div>
                 <div>
                   <span className="text-slate-500">Village:</span>
-                  <span className="ml-1 font-medium">{viewingItem?.village || "N/A"}</span>
+                  <span className="ml-1 font-medium">
+                    {viewingItem?.village || "N/A"}
+                  </span>
                 </div>
                 {viewingItem?.latitude && viewingItem?.longitude && (
                   <div className="col-span-2">
                     <span className="text-slate-500">Coordinates:</span>
                     <span className="ml-1 font-mono text-xs">
-                      {viewingItem.latitude.toFixed(6)}, {viewingItem.longitude.toFixed(6)}
+                      {viewingItem.latitude.toFixed(6)},{" "}
+                      {viewingItem.longitude.toFixed(6)}
                     </span>
                   </div>
                 )}
                 {viewingItem?.panchayat_ward_id && (
                   <div className="col-span-2">
                     <span className="text-slate-500">Panchayat/Ward:</span>
-                    <span className="ml-1 font-medium">{getPanchayatWardName(viewingItem.panchayat_ward_id)}</span>
+                    <span className="ml-1 font-medium">
+                      {getPanchayatWardName(viewingItem.panchayat_ward_id)}
+                    </span>
                   </div>
                 )}
                 {viewingItem?.polling_booth_id && (
                   <div className="col-span-2">
                     <span className="text-slate-500">Polling Booth:</span>
-                    <span className="ml-1 font-medium">{getPollingBoothName(viewingItem.polling_booth_id)}</span>
+                    <span className="ml-1 font-medium">
+                      {getPollingBoothName(viewingItem.polling_booth_id)}
+                    </span>
                   </div>
                 )}
               </div>
@@ -2815,13 +3262,18 @@ export default function DevelopmentProjectsPage() {
 
             {viewingItem?.description && (
               <div className="border-t pt-4">
-                <p className="text-slate-500 text-xs uppercase tracking-wider mb-1">Description</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider mb-1">
+                  Description
+                </p>
                 <p className="text-sm">{viewingItem.description}</p>
               </div>
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsViewDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsViewDialogOpen(false)}
+            >
               Close
             </Button>
             {viewingItem?.id && (
@@ -2845,12 +3297,15 @@ export default function DevelopmentProjectsPage() {
           <DialogHeader>
             <DialogTitle>Delete Project</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete this development project? This action cannot be
-              undone.
+              Are you sure you want to delete this development project? This
+              action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsDeleteDialogOpen(false)}
+            >
               Cancel
             </Button>
             <Button variant="destructive" onClick={handleDelete}>

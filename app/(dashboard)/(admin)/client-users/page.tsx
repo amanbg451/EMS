@@ -81,9 +81,8 @@ interface ClientUser {
   full_name: string;
   email: string;
   phone: string;
-  designation: string;
   is_active: boolean;
-  permissions: Permission[];
+  permissions: Permission[] | string[];
 }
 
 // ============================================
@@ -117,7 +116,6 @@ export default function ClientUsersManagement() {
     full_name: "",
     email: "",
     phone: "",
-    designation: "",
     password: "",
     permissions: [] as Permission[],
   });
@@ -152,12 +150,33 @@ export default function ClientUsersManagement() {
     if (!selectedClientId) return;
     try {
       setLoading(true);
-      const response = await clientUsersAPI.getAll(
-        selectedClientId,
-        (currentPage - 1) * itemsPerPage,
-        itemsPerPage
-      );
-      setUsers(response.items || []);
+      const response = await clientUsersAPI.getAll({
+        client_id: selectedClientId,
+        skip: (currentPage - 1) * itemsPerPage,
+        limit: itemsPerPage
+      });
+      
+      // Transform permissions if needed
+      const transformedUsers = response.items.map((user: any) => {
+        // If permissions is an array of strings, convert to Permission objects
+        if (user.permissions && user.permissions.length > 0 && typeof user.permissions[0] === 'string') {
+          return {
+            ...user,
+            permissions: user.permissions.map((perm: string) => ({
+              service_id: perm,
+              service_name: perm,
+              service_code: perm,
+              can_create: false,
+              can_read: true,
+              can_update: false,
+              can_delete: false
+            }))
+          };
+        }
+        return user;
+      });
+      
+      setUsers(transformedUsers);
       setTotalItems(response.total || 0);
     } catch (error) {
       console.error("Error fetching client users:", error);
@@ -200,31 +219,21 @@ export default function ClientUsersManagement() {
     if (!validateForm()) return;
 
     try {
-      const permissions = formData.permissions.map((p) => ({
-        service_id: p.service_id,
-        can_create: p.can_create || false,
-        can_read: p.can_read || false,
-        can_update: p.can_update || false,
-        can_delete: p.can_delete || false,
-      }));
-
       if (editingUser) {
+        // Update - only include fields that exist in the API
         await clientUsersAPI.update(editingUser.id, {
           full_name: formData.full_name,
           email: formData.email,
           phone: formData.phone,
-          designation: formData.designation,
-          permissions,
         });
       } else {
+        // Create - only include fields that exist in the API
         await clientUsersAPI.create({
           client_id: formData.client_id,
           full_name: formData.full_name,
           email: formData.email,
           phone: formData.phone,
           password: formData.password,
-          designation: formData.designation,
-          permissions,
         });
       }
       await fetchUsers();
@@ -237,7 +246,7 @@ export default function ClientUsersManagement() {
   const handleDeactivate = async () => {
     if (!selectedUserId) return;
     try {
-      await clientUsersAPI.deactivate(selectedUserId);
+      await clientUsersAPI.delete(selectedUserId);
       await fetchUsers();
       setIsDeleteDialogOpen(false);
       setSelectedUserId(null);
@@ -307,7 +316,6 @@ export default function ClientUsersManagement() {
       full_name: "",
       email: "",
       phone: "",
-      designation: "",
       password: "",
       permissions: [],
     });
@@ -317,14 +325,31 @@ export default function ClientUsersManagement() {
 
   const openEditDialog = (user: ClientUser) => {
     setEditingUser(user);
+    // Convert permissions to Permission[] if needed
+    let permissions: Permission[] = [];
+    if (Array.isArray(user.permissions)) {
+      if (user.permissions.length > 0 && typeof user.permissions[0] === 'string') {
+        permissions = (user.permissions as string[]).map((perm: string) => ({
+          service_id: perm,
+          service_name: perm,
+          service_code: perm,
+          can_create: false,
+          can_read: true,
+          can_update: false,
+          can_delete: false
+        }));
+      } else {
+        permissions = user.permissions as Permission[];
+      }
+    }
+    
     setFormData({
       client_id: user.client_id,
       full_name: user.full_name,
       email: user.email,
       phone: user.phone || "",
-      designation: user.designation || "",
       password: "",
-      permissions: user.permissions || [],
+      permissions: permissions,
     });
     setFormErrors({});
     setIsDialogOpen(true);
@@ -338,7 +363,6 @@ export default function ClientUsersManagement() {
       full_name: "",
       email: "",
       phone: "",
-      designation: "",
       password: "",
       permissions: [],
     });
@@ -463,93 +487,85 @@ export default function ClientUsersManagement() {
                 <TableHead className="w-16">#</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Email</TableHead>
-                <TableHead>Designation</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Services</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-slate-500">
+                  <TableCell colSpan={6} className="text-center py-8 text-slate-500">
                     Loading...
                   </TableCell>
                 </TableRow>
               ) : filteredUsers.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-slate-500">
+                  <TableCell colSpan={6} className="text-center py-8 text-slate-500">
                     No users found. Click "Add User" to create one.
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredUsers.map((user, index) => (
-                  <TableRow key={user.id}>
-                    <TableCell>
-                      {(currentPage - 1) * itemsPerPage + index + 1}
-                    </TableCell>
-                    <TableCell className="font-medium">{user.full_name}</TableCell>
-                    <TableCell>{user.email}</TableCell>
-                    <TableCell>{user.designation || "-"}</TableCell>
-                    <TableCell>
-                      <Badge
-                        className={
-                          user.is_active
-                            ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-                            : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-                        }
-                      >
-                        {user.is_active ? "Active" : "Inactive"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap gap-1">
-                        {user.permissions?.slice(0, 2).map((p) => (
-                          <Badge key={p.service_id} variant="outline" className="text-xs">
-                            {p.service_name}
-                          </Badge>
-                        ))}
-                        {user.permissions?.length > 2 && (
-                          <Badge variant="outline" className="text-xs">
-                            +{user.permissions.length - 2}
-                          </Badge>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => openEditDialog(user)}
-                        className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
+                filteredUsers.map((user, index) => {
+                  // Safely display permissions
+                  const displayPermissions = Array.isArray(user.permissions) 
+                    ? user.permissions.map(p => 
+                        typeof p === 'string' ? { service_name: p } : p
+                      )
+                    : [];
+                  
+                  return (
+                    <TableRow key={user.id}>
+                      <TableCell>
+                        {(currentPage - 1) * itemsPerPage + index + 1}
+                      </TableCell>
+                      <TableCell className="font-medium">{user.full_name}</TableCell>
+                      <TableCell>{user.email}</TableCell>
+                      <TableCell>
+                        <Badge
+                          className={
+                            user.is_active
+                              ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+                              : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
+                          }
+                        >
+                          {user.is_active ? "Active" : "Inactive"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => openEditDialog(user)}
+                          className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
 
-                      {user.is_active ? (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => openDeleteDialog(user.id)}
-                          className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-50"
-                          title="Deactivate"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => openRestoreDialog(user.id)}
-                          className="h-8 w-8 text-green-600 hover:text-green-700 hover:bg-green-50"
-                          title="Restore"
-                        >
-                          <RotateCcw className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))
+                        {user.is_active ? (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => openDeleteDialog(user.id)}
+                            className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-50"
+                            title="Deactivate"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => openRestoreDialog(user.id)}
+                            className="h-8 w-8 text-green-600 hover:text-green-700 hover:bg-green-50"
+                            title="Restore"
+                          >
+                            <RotateCcw className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
               )}
             </TableBody>
           </Table>
@@ -651,17 +667,6 @@ export default function ClientUsersManagement() {
               />
             </div>
 
-            {/* Designation */}
-            <div className="space-y-2">
-              <Label htmlFor="designation">Designation</Label>
-              <Input
-                id="designation"
-                placeholder="e.g., Developer"
-                value={formData.designation}
-                onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
-              />
-            </div>
-
             {/* Password */}
             {!editingUser && (
               <div className="space-y-2">
@@ -688,63 +693,6 @@ export default function ClientUsersManagement() {
                 )}
               </div>
             )}
-
-            {/* Permissions */}
-            <div className="space-y-2">
-              <Label className="text-sm font-semibold">Permissions</Label>
-              <div className="border rounded-lg p-3 space-y-2">
-                {services.map((service) => (
-                  <div key={service.id} className="border-b last:border-0 pb-2 last:pb-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Shield className="h-4 w-4 text-slate-400" />
-                      <span className="font-medium text-sm">{service.service_name}</span>
-                    </div>
-                    <div className="grid grid-cols-4 gap-2 pl-6">
-                      <div className="flex items-center gap-1">
-                        <Checkbox
-                          id={`${service.id}-create`}
-                          checked={getPermissionValue(service.id, "can_create")}
-                          onCheckedChange={() => togglePermission(service.id, "can_create")}
-                        />
-                        <Label htmlFor={`${service.id}-create`} className="text-xs cursor-pointer">
-                          Create
-                        </Label>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Checkbox
-                          id={`${service.id}-read`}
-                          checked={getPermissionValue(service.id, "can_read")}
-                          onCheckedChange={() => togglePermission(service.id, "can_read")}
-                        />
-                        <Label htmlFor={`${service.id}-read`} className="text-xs cursor-pointer">
-                          Read
-                        </Label>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Checkbox
-                          id={`${service.id}-update`}
-                          checked={getPermissionValue(service.id, "can_update")}
-                          onCheckedChange={() => togglePermission(service.id, "can_update")}
-                        />
-                        <Label htmlFor={`${service.id}-update`} className="text-xs cursor-pointer">
-                          Update
-                        </Label>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Checkbox
-                          id={`${service.id}-delete`}
-                          checked={getPermissionValue(service.id, "can_delete")}
-                          onCheckedChange={() => togglePermission(service.id, "can_delete")}
-                        />
-                        <Label htmlFor={`${service.id}-delete`} className="text-xs cursor-pointer">
-                          Delete
-                        </Label>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={closeDialog}>

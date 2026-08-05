@@ -1729,7 +1729,6 @@ export default {
   servicesAPI,
   clientRoleAPI,
   developmentProjectsAPI,
-  clientUsersAPI,
   voterAPI,
   boothPresidentAPI,
   boothCommitteeAPI,

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useMapEvents } from 'react-leaflet';
 import dynamic from "next/dynamic";
 import {
   ArrowLeft,
@@ -80,23 +81,22 @@ const MapContainer = dynamic(
     loading: () => (
       <div className="h-full w-full bg-slate-100 dark:bg-slate-800 animate-pulse rounded-md" />
     ),
-  }
+  },
 );
 
 const TileLayer = dynamic(
   () => import("react-leaflet").then((mod) => mod.TileLayer),
-  { ssr: false }
+  { ssr: false },
 );
 
 const Marker = dynamic(
   () => import("react-leaflet").then((mod) => mod.Marker),
-  { ssr: false }
+  { ssr: false },
 );
 
-const Popup = dynamic(
-  () => import("react-leaflet").then((mod) => mod.Popup),
-  { ssr: false }
-);
+const Popup = dynamic(() => import("react-leaflet").then((mod) => mod.Popup), {
+  ssr: false,
+});
 
 // Types for site visits
 interface TeamMember {
@@ -193,8 +193,7 @@ const StatusBadge = ({ status }: { status?: string }) => {
     },
     Delayed: {
       label: "Delayed",
-      className:
-        "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
+      className: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
     },
     "On Hold": {
       label: "On Hold",
@@ -218,8 +217,7 @@ const StatusBadge = ({ status }: { status?: string }) => {
     },
     Failed: {
       label: "Failed",
-      className:
-        "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
+      className: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
     },
     Skipped: {
       label: "Skipped",
@@ -252,10 +250,10 @@ const ProgressBar = ({
     percentage >= 80
       ? "bg-green-500"
       : percentage >= 50
-      ? "bg-yellow-500"
-      : percentage >= 30
-      ? "bg-orange-500"
-      : "bg-red-500";
+        ? "bg-yellow-500"
+        : percentage >= 30
+          ? "bg-orange-500"
+          : "bg-red-500";
 
   return (
     <div className="space-y-1">
@@ -290,7 +288,9 @@ const DetailRow = ({
     <div className="flex items-start gap-3 py-2 border-b border-slate-100 dark:border-slate-800 last:border-0">
       {Icon && <Icon className="h-4 w-4 text-slate-400 mt-0.5 flex-shrink-0" />}
       <div className="flex-1">
-        <p className="text-xs text-slate-500 uppercase tracking-wider">{label}</p>
+        <p className="text-xs text-slate-500 uppercase tracking-wider">
+          {label}
+        </p>
         <p className="text-sm font-medium text-slate-900 dark:text-white mt-0.5">
           {value}
         </p>
@@ -380,7 +380,7 @@ const EditProjectModal = ({
             is_primary: img.is_primary || false,
             file: null,
             is_existing: true,
-          }))
+          })),
         );
       }
     } catch (error) {
@@ -483,14 +483,14 @@ const EditProjectModal = ({
         prev.map((img) => ({
           ...img,
           is_primary: img.id === id,
-        }))
+        })),
       );
     } else {
       setNewImages((prev) =>
         prev.map((img) => ({
           ...img,
           is_primary: img.id === id,
-        }))
+        })),
       );
     }
   };
@@ -498,15 +498,15 @@ const EditProjectModal = ({
   const handleUpdateCaption = (
     id: string,
     caption: string,
-    isExisting: boolean
+    isExisting: boolean,
   ) => {
     if (isExisting) {
       setExistingImages((prev) =>
-        prev.map((img) => (img.id === id ? { ...img, caption } : img))
+        prev.map((img) => (img.id === id ? { ...img, caption } : img)),
       );
     } else {
       setNewImages((prev) =>
-        prev.map((img) => (img.id === id ? { ...img, caption } : img))
+        prev.map((img) => (img.id === id ? { ...img, caption } : img)),
       );
     }
   };
@@ -530,7 +530,8 @@ const EditProjectModal = ({
     const errors: Record<string, string> = {};
     if (!formData.project_name?.trim())
       errors.project_name = "Project Name is required";
-    if (!formData.project_type) errors.project_type = "Project Type is required";
+    if (!formData.project_type)
+      errors.project_type = "Project Type is required";
     if (!formData.district_id) errors.district_id = "Please select a District";
     if (!formData.assembly_id) errors.assembly_id = "Please select an Assembly";
     if (!formData.block_id) errors.block_id = "Please select a Block";
@@ -606,10 +607,13 @@ const EditProjectModal = ({
         formDataObj.append("budget", String(formData.budget));
         fieldsToUpdate.push("budget");
       }
-      if (formData.allocated_amount !== undefined && formData.allocated_amount !== null) {
+      if (
+        formData.allocated_amount !== undefined &&
+        formData.allocated_amount !== null
+      ) {
         formDataObj.append(
           "allocated_amount",
-          String(formData.allocated_amount || 0)
+          String(formData.allocated_amount || 0),
         );
         fieldsToUpdate.push("allocated_amount");
       }
@@ -618,10 +622,7 @@ const EditProjectModal = ({
         fieldsToUpdate.push("start_date");
       }
       if (formData.expected_completion) {
-        formDataObj.append(
-          "expected_completion",
-          formData.expected_completion
-        );
+        formDataObj.append("expected_completion", formData.expected_completion);
         fieldsToUpdate.push("expected_completion");
       }
       if (
@@ -630,17 +631,17 @@ const EditProjectModal = ({
       ) {
         formDataObj.append(
           "progress_percentage",
-          String(formData.progress_percentage)
+          String(formData.progress_percentage),
         );
         fieldsToUpdate.push("progress_percentage");
         if (formData.progress_percentage > 0) {
           formDataObj.append(
             "update_title",
-            `Progress updated to ${formData.progress_percentage}%`
+            `Progress updated to ${formData.progress_percentage}%`,
           );
           formDataObj.append(
             "update_description",
-            `Project progress updated to ${formData.progress_percentage}%`
+            `Project progress updated to ${formData.progress_percentage}%`,
           );
         }
       }
@@ -667,7 +668,7 @@ const EditProjectModal = ({
 
       const response = await developmentProjectsAPI.patchProjectWithImages(
         project.id!,
-        formDataObj
+        formDataObj,
       );
 
       onUpdate();
@@ -692,6 +693,20 @@ const EditProjectModal = ({
     const [currentLng, setCurrentLng] = useState(longitude || 77.5946);
     const [tempLat, setTempLat] = useState(latitude || 12.9716);
     const [tempLng, setTempLng] = useState(longitude || 77.5946);
+
+    // Add the MapClickHandler component inside LocationPicker
+    const MapClickHandler = ({
+      onMapClick,
+    }: {
+      onMapClick: (e: any) => void;
+    }) => {
+      const map = useMapEvents({
+        click: (e) => {
+          onMapClick(e);
+        },
+      });
+      return null;
+    };
 
     useEffect(() => {
       const initLeaflet = async () => {
@@ -738,8 +753,8 @@ const EditProjectModal = ({
       try {
         const response = await fetch(
           `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
-            searchQuery
-          )}&limit=1`
+            searchQuery,
+          )}&limit=1`,
         );
         const data = await response.json();
         if (data && data.length > 0) {
@@ -779,9 +794,9 @@ const EditProjectModal = ({
         (error) => {
           console.error("Error getting location:", error);
           alert(
-            "Unable to get your location. Please check your browser permissions."
+            "Unable to get your location. Please check your browser permissions.",
           );
-        }
+        },
       );
     };
 
@@ -831,12 +846,12 @@ const EditProjectModal = ({
               center={[currentLat, currentLng]}
               zoom={13}
               style={{ height: "100%", width: "100%" }}
-              onClick={handleMapClick}
             >
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
+              <MapClickHandler onMapClick={handleMapClick} />
               <Marker
                 position={[currentLat, currentLng]}
                 draggable={true}
@@ -1093,9 +1108,7 @@ const EditProjectModal = ({
                   </SelectContent>
                 </Select>
                 {formErrors.block_id && (
-                  <p className="text-xs text-red-500">
-                    {formErrors.block_id}
-                  </p>
+                  <p className="text-xs text-red-500">{formErrors.block_id}</p>
                 )}
               </div>
             </div>
@@ -1114,7 +1127,7 @@ const EditProjectModal = ({
                 <SelectTrigger>
                   <SelectValue placeholder="Select Panchayat Ward">
                     {getFormPanchayatWardDisplayName(
-                      formData.panchayat_ward_id || ""
+                      formData.panchayat_ward_id || "",
                     )}
                   </SelectValue>
                 </SelectTrigger>
@@ -1139,7 +1152,7 @@ const EditProjectModal = ({
                 <SelectTrigger>
                   <SelectValue placeholder="Select Polling Booth">
                     {getFormPollingBoothDisplayName(
-                      formData.polling_booth_id || ""
+                      formData.polling_booth_id || "",
                     )}
                   </SelectValue>
                 </SelectTrigger>
@@ -1185,7 +1198,9 @@ const EditProjectModal = ({
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit_allocated_amount">Allocated Amount (₹)</Label>
+              <Label htmlFor="edit_allocated_amount">
+                Allocated Amount (₹)
+              </Label>
               <Input
                 id="edit_allocated_amount"
                 type="number"
@@ -1194,7 +1209,7 @@ const EditProjectModal = ({
                 onChange={(e) =>
                   handleInputChange(
                     "allocated_amount",
-                    parseFloat(e.target.value) || 0
+                    parseFloat(e.target.value) || 0,
                   )
                 }
               />
@@ -1242,7 +1257,7 @@ const EditProjectModal = ({
               onChange={(e) =>
                 handleInputChange(
                   "progress_percentage",
-                  parseFloat(e.target.value) || 0
+                  parseFloat(e.target.value) || 0,
                 )
               }
             />
@@ -1273,7 +1288,7 @@ const EditProjectModal = ({
                   onChange={(e) =>
                     handleInputChange(
                       "latitude",
-                      parseFloat(e.target.value) || undefined
+                      parseFloat(e.target.value) || undefined,
                     )
                   }
                   className="font-mono"
@@ -1289,7 +1304,7 @@ const EditProjectModal = ({
                   onChange={(e) =>
                     handleInputChange(
                       "longitude",
-                      parseFloat(e.target.value) || undefined
+                      parseFloat(e.target.value) || undefined,
                     )
                   }
                   className="font-mono"
@@ -1446,11 +1461,7 @@ const EditProjectModal = ({
                       <Input
                         value={image.caption}
                         onChange={(e) =>
-                          handleUpdateCaption(
-                            image.id,
-                            e.target.value,
-                            false
-                          )
+                          handleUpdateCaption(image.id, e.target.value, false)
                         }
                         placeholder="Add caption..."
                         className="h-7 text-xs"
@@ -1476,16 +1487,17 @@ const EditProjectModal = ({
             Cancel
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
-            {submitting && (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            )}
+            {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Update Project
           </Button>
         </DialogFooter>
       </DialogContent>
 
       {/* Location Picker Dialog */}
-      <Dialog open={isLocationPickerOpen} onOpenChange={setIsLocationPickerOpen}>
+      <Dialog
+        open={isLocationPickerOpen}
+        onOpenChange={setIsLocationPickerOpen}
+      >
         <DialogContent className="sm:max-w-[700px]">
           <DialogHeader>
             <DialogTitle>Pick Location</DialogTitle>
@@ -1534,9 +1546,9 @@ export default function ProjectDetailsPage() {
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<
-    "overview" | "visits" | "images"
-  >("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "visits" | "images">(
+    "overview",
+  );
 
   const [isVisitDialogOpen, setIsVisitDialogOpen] = useState(false);
   const [isVisitViewDialogOpen, setIsVisitViewDialogOpen] = useState(false);
@@ -1760,7 +1772,11 @@ export default function ProjectDetailsPage() {
   };
 
   // ✅ Handle checkpoint status update
-  const handleUpdateCheckpointStatus = async (checkpointId: string, status: string, remarks?: string) => {
+  const handleUpdateCheckpointStatus = async (
+    checkpointId: string,
+    status: string,
+    remarks?: string,
+  ) => {
     if (!selectedVisit) {
       console.error("No selected visit");
       return;
@@ -1775,10 +1791,12 @@ export default function ProjectDetailsPage() {
       await developmentProjectsAPI.updateCheckpointStatus(
         checkpointId,
         status,
-        remarks || ""
+        remarks || "",
       );
       // Refresh the visit details to show updated status
-      const updatedVisit = await developmentProjectsAPI.getVisit(selectedVisit.id);
+      const updatedVisit = await developmentProjectsAPI.getVisit(
+        selectedVisit.id,
+      );
       console.log("Updated visit data:", updatedVisit);
       setSelectedVisit(updatedVisit);
       // Also refresh the visits list
@@ -1795,13 +1813,13 @@ export default function ProjectDetailsPage() {
       alert("No visit selected");
       return;
     }
-    
+
     // Validate required fields
     if (!newCheckpoint.checkpoint_name.trim()) {
       alert("Please enter a checkpoint name");
       return;
     }
-    
+
     try {
       // Prepare the checkpoint data - match the API schema
       const checkpointData = {
@@ -1811,23 +1829,29 @@ export default function ProjectDetailsPage() {
         description: newCheckpoint.description || "",
         checkpoint_status: newCheckpoint.checkpoint_status || "Pending",
       };
-      
-      console.log("Adding checkpoint to visit:", selectedVisit.id, checkpointData);
-      
+
+      console.log(
+        "Adding checkpoint to visit:",
+        selectedVisit.id,
+        checkpointData,
+      );
+
       const result = await developmentProjectsAPI.addCheckpoint(
         selectedVisit.id,
-        checkpointData
+        checkpointData,
       );
-      
+
       console.log("Checkpoint added:", result);
-      
+
       // Refresh the visit details to show the new checkpoint
-      const updatedVisit = await developmentProjectsAPI.getVisit(selectedVisit.id);
+      const updatedVisit = await developmentProjectsAPI.getVisit(
+        selectedVisit.id,
+      );
       setSelectedVisit(updatedVisit);
-      
+
       // Also refresh the visits list
       await fetchVisits();
-      
+
       // Close the dialog and reset the form
       setIsCheckpointDialogOpen(false);
       setNewCheckpoint({
@@ -1837,7 +1861,6 @@ export default function ProjectDetailsPage() {
         description: "",
         checkpoint_status: "Pending",
       });
-      
     } catch (error) {
       console.error("Error adding checkpoint:", error);
       alert("Failed to add checkpoint. Please try again.");
@@ -1907,7 +1930,9 @@ export default function ProjectDetailsPage() {
           error.response.data?.detail ||
           error.response.data?.message ||
           "Failed to create visit. Please try again.";
-        alert(typeof errorMsg === "string" ? errorMsg : JSON.stringify(errorMsg));
+        alert(
+          typeof errorMsg === "string" ? errorMsg : JSON.stringify(errorMsg),
+        );
       } else {
         alert("Failed to create visit. Please try again.");
       }
@@ -1924,16 +1949,22 @@ export default function ProjectDetailsPage() {
       console.log("Checkpoints:", visit?.checkpoints);
       console.log("Team Members:", visit?.team_members);
       if (visit && visit.team_members) {
-        console.log("Team Members details:", visit.team_members.map(m => ({
-          name: m.user_details?.full_name || m.visitor_name || 'Unknown',
-          type: m.member_type,
-          role: m.role,
-          user_id: m.user_id,
-          user_details: m.user_details
-        })));
+        console.log(
+          "Team Members details:",
+          visit.team_members.map((m: TeamMember) => ({
+            name: m.user_details?.full_name || m.visitor_name || "Unknown",
+            type: m.member_type,
+            role: m.role,
+            user_id: m.user_id,
+            user_details: m.user_details,
+          })),
+        );
       }
       if (visit && visit.checkpoints) {
-        console.log("Checkpoint IDs:", visit.checkpoints.map(c => c.id));
+        console.log(
+          "Checkpoint IDs:",
+          visit.checkpoints.map((c: Checkpoint) => c.id),
+        );
       }
       setSelectedVisit(visit);
       setIsVisitViewDialogOpen(true);
@@ -1945,54 +1976,63 @@ export default function ProjectDetailsPage() {
 
   const handleAddTeamMember = async () => {
     if (!selectedVisit) return;
-    
+
     // Validate that we have either a user_id or visitor_name
     if (newTeamMember.member_type === "internal" && !newTeamMember.user_id) {
       alert("Please select a user");
       return;
     }
-    if (newTeamMember.member_type === "external" && !newTeamMember.visitor_name?.trim()) {
+    if (
+      newTeamMember.member_type === "external" &&
+      !newTeamMember.visitor_name?.trim()
+    ) {
       alert("Please enter a visitor name");
       return;
     }
-    
+
     try {
       const memberData = {
-        internal_members: newTeamMember.member_type === "internal" && newTeamMember.user_id 
-          ? [newTeamMember.user_id] 
-          : [],
-        external_members: newTeamMember.member_type === "external"
-          ? [{
-              visitor_name: newTeamMember.visitor_name || "",
-              visitor_email: newTeamMember.visitor_email || "",
-              visitor_phone: newTeamMember.visitor_phone || "",
-              visitor_designation: newTeamMember.visitor_designation || "",
-              visitor_department: newTeamMember.visitor_department || "",
-              visitor_organization: newTeamMember.visitor_organization || "",
-              role: newTeamMember.role || "",
-              is_lead: newTeamMember.is_lead || false,
-            }]
-          : [],
+        internal_members:
+          newTeamMember.member_type === "internal" && newTeamMember.user_id
+            ? [newTeamMember.user_id]
+            : [],
+        external_members:
+          newTeamMember.member_type === "external"
+            ? [
+                {
+                  visitor_name: newTeamMember.visitor_name || "",
+                  visitor_email: newTeamMember.visitor_email || "",
+                  visitor_phone: newTeamMember.visitor_phone || "",
+                  visitor_designation: newTeamMember.visitor_designation || "",
+                  visitor_department: newTeamMember.visitor_department || "",
+                  visitor_organization:
+                    newTeamMember.visitor_organization || "",
+                  role: newTeamMember.role || "",
+                  is_lead: newTeamMember.is_lead || false,
+                },
+              ]
+            : [],
       };
-      
+
       console.log("Adding team member:", memberData);
-      
+
       await developmentProjectsAPI.addTeamMembers(selectedVisit.id, memberData);
-      
+
       // Refresh the visit details
-      const updatedVisit = await developmentProjectsAPI.getVisit(selectedVisit.id);
+      const updatedVisit = await developmentProjectsAPI.getVisit(
+        selectedVisit.id,
+      );
       setSelectedVisit(updatedVisit);
       await fetchVisits();
-      
+
       setIsTeamMemberDialogOpen(false);
-      setNewTeamMember({ 
-        member_type: "internal", 
-        role: "", 
-        is_lead: false, 
-        user_id: "", 
-        visitor_name: "" 
+      setNewTeamMember({
+        member_type: "internal",
+        role: "",
+        is_lead: false,
+        user_id: "",
+        visitor_name: "",
       });
-      
     } catch (error) {
       console.error("Error adding team member:", error);
       alert("Failed to add team member. Please try again.");
@@ -2092,7 +2132,12 @@ export default function ProjectDetailsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div className="flex items-start gap-4">
-          <Button variant="ghost" size="icon" onClick={handleBack} className="mt-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleBack}
+            className="mt-1"
+          >
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
@@ -2287,13 +2332,13 @@ export default function ProjectDetailsPage() {
                       <DetailRow
                         label="Panchayat/Ward"
                         value={getPanchayatWardName(
-                          project.panchayat_ward_id || ""
+                          project.panchayat_ward_id || "",
                         )}
                       />
                       <DetailRow
                         label="Polling Booth"
                         value={getPollingBoothName(
-                          project.polling_booth_id || ""
+                          project.polling_booth_id || "",
                         )}
                       />
                       {project.village && (
@@ -2341,10 +2386,7 @@ export default function ProjectDetailsPage() {
                             <div className="mt-3 relative">
                               <div className="h-[250px] w-full rounded-md overflow-hidden border border-slate-200 dark:border-slate-700">
                                 <MapContainer
-                                  center={[
-                                    project.latitude,
-                                    project.longitude,
-                                  ]}
+                                  center={[project.latitude, project.longitude]}
                                   zoom={15}
                                   style={{ height: "100%", width: "100%" }}
                                   zoomControl={false}
@@ -2392,7 +2434,7 @@ export default function ProjectDetailsPage() {
                                   onClick={() =>
                                     window.open(
                                       `https://www.google.com/maps?q=${project.latitude},${project.longitude}`,
-                                      "_blank"
+                                      "_blank",
                                     )
                                   }
                                 >
@@ -2405,7 +2447,7 @@ export default function ProjectDetailsPage() {
                                   onClick={() =>
                                     window.open(
                                       `https://www.openstreetmap.org/?mlat=${project.latitude}&mlon=${project.longitude}&zoom=15`,
-                                      "_blank"
+                                      "_blank",
                                     )
                                   }
                                 >
@@ -2467,7 +2509,9 @@ export default function ProjectDetailsPage() {
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-                      <span className="text-sm text-slate-500">Total Budget</span>
+                      <span className="text-sm text-slate-500">
+                        Total Budget
+                      </span>
                       <span className="text-sm font-medium">
                         ₹{project.budget?.toLocaleString() || 0}
                       </span>
@@ -2483,7 +2527,9 @@ export default function ProjectDetailsPage() {
                     <div className="flex items-center justify-between py-2">
                       <span className="text-sm text-slate-500">Remaining</span>
                       <span className="text-sm font-medium">
-                        ₹{(project.budget || 0) - (project.allocated_amount || 0)}
+                        ₹
+                        {(project.budget || 0) -
+                          (project.allocated_amount || 0)}
                       </span>
                     </div>
                   </CardContent>
@@ -2498,13 +2544,17 @@ export default function ProjectDetailsPage() {
                     <div className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
                       <span className="text-slate-500">Created</span>
                       <span>
-                        {new Date(project.created_at || "").toLocaleDateString()}
+                        {new Date(
+                          project.created_at || "",
+                        ).toLocaleDateString()}
                       </span>
                     </div>
                     <div className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
                       <span className="text-slate-500">Last Updated</span>
                       <span>
-                        {new Date(project.updated_at || "").toLocaleDateString()}
+                        {new Date(
+                          project.updated_at || "",
+                        ).toLocaleDateString()}
                       </span>
                     </div>
                     <div className="flex items-center justify-between py-2">
@@ -2564,7 +2614,9 @@ export default function ProjectDetailsPage() {
                             </h3>
                             <StatusBadge status={visit.visit_status} />
                             {visit.visit_type && (
-                              <Badge variant="outline">{visit.visit_type}</Badge>
+                              <Badge variant="outline">
+                                {visit.visit_type}
+                              </Badge>
                             )}
                           </div>
                           <p className="text-sm text-slate-500 flex items-center gap-2">
@@ -2728,7 +2780,7 @@ export default function ProjectDetailsPage() {
                 <Select
                   value={visitForm.visit_type}
                   onValueChange={(value) =>
-                    setVisitForm({ ...visitForm, visit_type: value })
+                    setVisitForm({ ...visitForm, visit_type: value ?? "" })
                   }
                 >
                   <SelectTrigger>
@@ -2746,7 +2798,7 @@ export default function ProjectDetailsPage() {
                 <Select
                   value={visitForm.visit_status}
                   onValueChange={(value) =>
-                    setVisitForm({ ...visitForm, visit_status: value })
+                    setVisitForm({ ...visitForm, visit_status: value ?? "" })
                   }
                 >
                   <SelectTrigger>
@@ -2784,7 +2836,7 @@ export default function ProjectDetailsPage() {
                     onValueChange={(value) =>
                       setNewTeamMember({
                         ...newTeamMember,
-                        member_type: value,
+                        member_type: value ?? "",
                         user_id: "",
                         visitor_name: "",
                       })
@@ -2805,7 +2857,10 @@ export default function ProjectDetailsPage() {
                     <Select
                       value={newTeamMember.user_id || ""}
                       onValueChange={(value) =>
-                        setNewTeamMember({ ...newTeamMember, user_id: value })
+                        setNewTeamMember({
+                          ...newTeamMember,
+                          user_id: value ?? "",
+                        })
                       }
                     >
                       <SelectTrigger className="w-full">
@@ -2883,7 +2938,7 @@ export default function ProjectDetailsPage() {
                     if (hasValue) {
                       if (newTeamMember.member_type === "internal") {
                         const selectedUser = availableUsers.find(
-                          (u) => u.id === newTeamMember.user_id
+                          (u) => u.id === newTeamMember.user_id,
                         );
                         setTeamMembers([
                           ...teamMembers,
@@ -2901,10 +2956,7 @@ export default function ProjectDetailsPage() {
                           },
                         ]);
                       } else {
-                        setTeamMembers([
-                          ...teamMembers,
-                          { ...newTeamMember },
-                        ]);
+                        setTeamMembers([...teamMembers, { ...newTeamMember }]);
                       }
                       setNewTeamMember({
                         member_type: "internal",
@@ -2945,7 +2997,7 @@ export default function ProjectDetailsPage() {
                       <button
                         onClick={() => {
                           setTeamMembers(
-                            teamMembers.filter((_, i) => i !== index)
+                            teamMembers.filter((_, i) => i !== index),
                           );
                         }}
                         className="ml-1 hover:text-red-500"
@@ -2978,7 +3030,7 @@ export default function ProjectDetailsPage() {
                   onValueChange={(value) =>
                     setNewCheckpoint({
                       ...newCheckpoint,
-                      checkpoint_status: value,
+                      checkpoint_status: value ?? "",
                     })
                   }
                 >
@@ -3028,8 +3080,8 @@ export default function ProjectDetailsPage() {
                               checkpoint.checkpoint_status === "Completed"
                                 ? "text-green-500"
                                 : checkpoint.checkpoint_status === "Failed"
-                                ? "text-red-500"
-                                : "text-yellow-500"
+                                  ? "text-red-500"
+                                  : "text-yellow-500"
                             }`}
                           >
                             ({checkpoint.checkpoint_status})
@@ -3038,7 +3090,7 @@ export default function ProjectDetailsPage() {
                       <button
                         onClick={() => {
                           setCheckpoints(
-                            checkpoints.filter((_, i) => i !== index)
+                            checkpoints.filter((_, i) => i !== index),
                           );
                         }}
                         className="ml-1 hover:text-red-500"
@@ -3056,9 +3108,7 @@ export default function ProjectDetailsPage() {
               Cancel
             </Button>
             <Button onClick={handleCreateVisit} disabled={submitting}>
-              {submitting && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              )}
+              {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Schedule Visit
             </Button>
           </DialogFooter>
@@ -3066,7 +3116,10 @@ export default function ProjectDetailsPage() {
       </Dialog>
 
       {/* View Visit Dialog with Checkpoint Status Update */}
-      <Dialog open={isVisitViewDialogOpen} onOpenChange={setIsVisitViewDialogOpen}>
+      <Dialog
+        open={isVisitViewDialogOpen}
+        onOpenChange={setIsVisitViewDialogOpen}
+      >
         <DialogContent className="sm:max-w-[650px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{selectedVisit?.visit_title}</DialogTitle>
@@ -3102,7 +3155,7 @@ export default function ProjectDetailsPage() {
                 </div>
               )}
               <div className="border-t border-slate-200 dark:border-slate-700 pt-4" />
-              
+
               {/* Team Members - FIXED */}
               <div>
                 <div className="flex items-center justify-between">
@@ -3117,30 +3170,47 @@ export default function ProjectDetailsPage() {
                   </Button>
                 </div>
                 <div className="mt-2 space-y-2">
-                  {!selectedVisit.team_members || selectedVisit.team_members.length === 0 ? (
-                    <p className="text-sm text-slate-400">No team members added</p>
+                  {!selectedVisit.team_members ||
+                  selectedVisit.team_members.length === 0 ? (
+                    <p className="text-sm text-slate-400">
+                      No team members added
+                    </p>
                   ) : (
                     selectedVisit.team_members.map((member, index) => {
                       // Determine the display name
                       let displayName = "Unknown";
                       let displayRole = "";
-                      
-                      if (member.member_type === "internal" && member.user_details) {
-                        displayName = member.user_details.full_name || member.user_id || "Internal User";
-                        displayRole = member.user_details.designation || member.role || "";
+
+                      if (
+                        member.member_type === "internal" &&
+                        member.user_details
+                      ) {
+                        displayName =
+                          member.user_details.full_name ||
+                          member.user_id ||
+                          "Internal User";
+                        displayRole =
+                          member.user_details.designation || member.role || "";
                       } else if (member.member_type === "external") {
                         displayName = member.visitor_name || "External Visitor";
-                        displayRole = member.visitor_designation || member.role || "";
+                        displayRole =
+                          member.visitor_designation || member.role || "";
                       } else if (member.user_id) {
                         // Fallback: if user_id exists but user_details is missing
                         displayName = member.user_id;
                       }
-                      
+
                       // If no name is found, use a fallback
-                      if (displayName === "Unknown" || displayName === "External Visitor") {
-                        displayName = member.visitor_name || member.user_id || "Team Member";
+                      if (
+                        displayName === "Unknown" ||
+                        displayName === "External Visitor"
+                      ) {
+                        displayName =
+                          member.visitor_name ||
+                          member.user_id ||
+                          "Team Member";
                       }
-                      
+
                       return (
                         <div
                           key={member.id || index}
@@ -3149,16 +3219,23 @@ export default function ProjectDetailsPage() {
                           <div>
                             <span className="font-medium">{displayName}</span>
                             {member.is_lead && (
-                              <Badge variant="secondary" className="ml-2 text-xs">
+                              <Badge
+                                variant="secondary"
+                                className="ml-2 text-xs"
+                              >
                                 Lead
                               </Badge>
                             )}
                             {displayRole && (
-                              <span className="text-slate-500 ml-2">{displayRole}</span>
+                              <span className="text-slate-500 ml-2">
+                                {displayRole}
+                              </span>
                             )}
                           </div>
                           <span className="text-xs text-slate-400">
-                            {member.member_type === "internal" ? "Internal" : "External"}
+                            {member.member_type === "internal"
+                              ? "Internal"
+                              : "External"}
                           </span>
                         </div>
                       );
@@ -3166,9 +3243,9 @@ export default function ProjectDetailsPage() {
                   )}
                 </div>
               </div>
-              
+
               <div className="border-t border-slate-200 dark:border-slate-700 pt-4" />
-              
+
               {/* Checkpoints with Status Update and Add Checkpoint */}
               <div>
                 <div className="flex items-center justify-between">
@@ -3185,8 +3262,11 @@ export default function ProjectDetailsPage() {
                   </div>
                 </div>
                 <div className="mt-2 space-y-2">
-                  {!selectedVisit.checkpoints || selectedVisit.checkpoints.length === 0 ? (
-                    <p className="text-sm text-slate-400">No checkpoints added</p>
+                  {!selectedVisit.checkpoints ||
+                  selectedVisit.checkpoints.length === 0 ? (
+                    <p className="text-sm text-slate-400">
+                      No checkpoints added
+                    </p>
                   ) : (
                     selectedVisit.checkpoints.map((checkpoint, index) => {
                       return (
@@ -3196,8 +3276,12 @@ export default function ProjectDetailsPage() {
                         >
                           <div className="flex-1">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-medium">{checkpoint.checkpoint_name || "Unnamed"}</span>
-                              <StatusBadge status={checkpoint.checkpoint_status} />
+                              <span className="font-medium">
+                                {checkpoint.checkpoint_name || "Unnamed"}
+                              </span>
+                              <StatusBadge
+                                status={checkpoint.checkpoint_status}
+                              />
                               {checkpoint.location && (
                                 <span className="text-slate-500 text-xs">
                                   📍 {checkpoint.location}
@@ -3215,7 +3299,7 @@ export default function ProjectDetailsPage() {
                               </p>
                             )}
                           </div>
-                          
+
                           {/* Status Update Buttons */}
                           <div className="flex items-center gap-1 ml-4">
                             {checkpoint.checkpoint_status !== "Completed" && (
@@ -3224,11 +3308,13 @@ export default function ProjectDetailsPage() {
                                 size="sm"
                                 className="h-7 px-2 text-green-600 hover:text-green-700 hover:bg-green-50"
                                 onClick={() => {
-                                  const remarks = prompt("Enter remarks for completing this checkpoint (optional):");
+                                  const remarks = prompt(
+                                    "Enter remarks for completing this checkpoint (optional):",
+                                  );
                                   handleUpdateCheckpointStatus(
                                     checkpoint.id!,
                                     "Completed",
-                                    remarks || undefined
+                                    remarks || undefined,
                                   );
                                 }}
                                 title="Mark as Completed"
@@ -3236,26 +3322,29 @@ export default function ProjectDetailsPage() {
                                 <Check className="h-4 w-4" />
                               </Button>
                             )}
-                            {checkpoint.checkpoint_status !== "Failed" && checkpoint.checkpoint_status !== "Completed" && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-7 px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
-                                onClick={() => {
-                                  const remarks = prompt("Enter reason for failing this checkpoint:");
-                                  if (remarks !== null) {
-                                    handleUpdateCheckpointStatus(
-                                      checkpoint.id!,
-                                      "Failed",
-                                      remarks || "Failed"
+                            {checkpoint.checkpoint_status !== "Failed" &&
+                              checkpoint.checkpoint_status !== "Completed" && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-7 px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                  onClick={() => {
+                                    const remarks = prompt(
+                                      "Enter reason for failing this checkpoint:",
                                     );
-                                  }
-                                }}
-                                title="Mark as Failed"
-                              >
-                                <XCircle className="h-4 w-4" />
-                              </Button>
-                            )}
+                                    if (remarks !== null) {
+                                      handleUpdateCheckpointStatus(
+                                        checkpoint.id!,
+                                        "Failed",
+                                        remarks || "Failed",
+                                      );
+                                    }
+                                  }}
+                                  title="Mark as Failed"
+                                >
+                                  <XCircle className="h-4 w-4" />
+                                </Button>
+                              )}
                             {checkpoint.checkpoint_status === "Pending" && (
                               <Button
                                 variant="ghost"
@@ -3265,7 +3354,7 @@ export default function ProjectDetailsPage() {
                                   handleUpdateCheckpointStatus(
                                     checkpoint.id!,
                                     "In Progress",
-                                    "Started working on this checkpoint"
+                                    "Started working on this checkpoint",
                                   );
                                 }}
                                 title="Start Progress"
@@ -3273,26 +3362,29 @@ export default function ProjectDetailsPage() {
                                 <Clock className="h-4 w-4" />
                               </Button>
                             )}
-                            {checkpoint.checkpoint_status !== "Skipped" && checkpoint.checkpoint_status !== "Completed" && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-7 px-2 text-gray-600 hover:text-gray-700 hover:bg-gray-50"
-                                onClick={() => {
-                                  const remarks = prompt("Enter reason for skipping this checkpoint:");
-                                  if (remarks !== null) {
-                                    handleUpdateCheckpointStatus(
-                                      checkpoint.id!,
-                                      "Skipped",
-                                      remarks || "Skipped"
+                            {checkpoint.checkpoint_status !== "Skipped" &&
+                              checkpoint.checkpoint_status !== "Completed" && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-7 px-2 text-gray-600 hover:text-gray-700 hover:bg-gray-50"
+                                  onClick={() => {
+                                    const remarks = prompt(
+                                      "Enter reason for skipping this checkpoint:",
                                     );
-                                  }
-                                }}
-                                title="Skip"
-                              >
-                                <X className="h-4 w-4" />
-                              </Button>
-                            )}
+                                    if (remarks !== null) {
+                                      handleUpdateCheckpointStatus(
+                                        checkpoint.id!,
+                                        "Skipped",
+                                        remarks || "Skipped",
+                                      );
+                                    }
+                                  }}
+                                  title="Skip"
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              )}
                           </div>
                         </div>
                       );
@@ -3314,7 +3406,10 @@ export default function ProjectDetailsPage() {
       </Dialog>
 
       {/* Add Checkpoint Dialog */}
-      <Dialog open={isCheckpointDialogOpen} onOpenChange={setIsCheckpointDialogOpen}>
+      <Dialog
+        open={isCheckpointDialogOpen}
+        onOpenChange={setIsCheckpointDialogOpen}
+      >
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Add Checkpoint</DialogTitle>
@@ -3383,7 +3478,7 @@ export default function ProjectDetailsPage() {
                 onValueChange={(value) =>
                   setNewCheckpoint({
                     ...newCheckpoint,
-                    checkpoint_status: value,
+                    checkpoint_status: value ?? "",
                   })
                 }
               >
@@ -3416,7 +3511,10 @@ export default function ProjectDetailsPage() {
       </Dialog>
 
       {/* Add Team Member Dialog */}
-      <Dialog open={isTeamMemberDialogOpen} onOpenChange={setIsTeamMemberDialogOpen}>
+      <Dialog
+        open={isTeamMemberDialogOpen}
+        onOpenChange={setIsTeamMemberDialogOpen}
+      >
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Add Team Member</DialogTitle>
@@ -3430,7 +3528,10 @@ export default function ProjectDetailsPage() {
               <Select
                 value={newTeamMember.member_type || "internal"}
                 onValueChange={(value) =>
-                  setNewTeamMember({ ...newTeamMember, member_type: value })
+                  setNewTeamMember({
+                    ...newTeamMember,
+                    member_type: value ?? "",
+                  })
                 }
               >
                 <SelectTrigger>
@@ -3449,7 +3550,10 @@ export default function ProjectDetailsPage() {
                   placeholder="Enter user ID"
                   value={newTeamMember.user_id || ""}
                   onChange={(e) =>
-                    setNewTeamMember({ ...newTeamMember, user_id: e.target.value })
+                    setNewTeamMember({
+                      ...newTeamMember,
+                      user_id: e.target.value,
+                    })
                   }
                 />
               </div>
