@@ -2069,6 +2069,40 @@ export const issuesAPI = {
 };
 
 // ============================================
+// HIERARCHY MASTER API
+// ============================================
+
+export const hierarchyMasterAPI = {
+  // Get complete hierarchy tree
+  getTree: async (countryId?: string, isActive: boolean = true) => {
+    const queryParams = new URLSearchParams();
+    queryParams.append('is_active', String(isActive));
+    if (countryId) queryParams.append('country_id', countryId);
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/hierarchy/master/tree?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get flat hierarchy
+  getFlat: async (isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/hierarchy/master/flat?is_active=${isActive}`
+    );
+    return response.data;
+  },
+
+  // Get country hierarchy tree
+  getCountryTree: async (countryId: string, isActive: boolean = true) => {
+    const response = await platformUsersClient.get(
+      `/api/v1/hierarchy/master/country/${countryId}/tree?is_active=${isActive}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
 // EXPORT ALL APIS
 // ============================================
 
@@ -2095,6 +2129,7 @@ export default {
   socialMediaAPI,
   hierarchyImportAPI,
   issuesAPI,
+  hierarchyMasterAPI,
   platformUsersClient,
   apiClient,
 };
