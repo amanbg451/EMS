@@ -1714,21 +1714,373 @@ export const boothDashboardAPI = {
 };
 
 // ============================================
+// NEWS API
+// ============================================
+
+export const newsAPI = {
+  // Get all news with filters
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    client_code?: string;
+    status?: string;
+    category?: string;
+    is_featured?: boolean;
+    is_breaking?: boolean;
+    is_active?: boolean;
+    search?: string;
+    from_date?: string;
+    to_date?: string;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.client_code) queryParams.append('client_code', params.client_code);
+    if (params?.status) queryParams.append('status', params.status);
+    if (params?.category) queryParams.append('category', params.category);
+    if (params?.is_featured !== undefined) queryParams.append('is_featured', String(params.is_featured));
+    if (params?.is_breaking !== undefined) queryParams.append('is_breaking', String(params.is_breaking));
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    if (params?.search) queryParams.append('search', params.search);
+    if (params?.from_date) queryParams.append('from_date', params.from_date);
+    if (params?.to_date) queryParams.append('to_date', params.to_date);
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/news/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get news by ID
+  getById: async (newsId: string) => {
+    const response = await platformUsersClient.get(`/api/v1/news/${newsId}`);
+    return response.data;
+  },
+
+  // Get news by client
+  getByClient: async (clientId?: string, clientCode?: string, status?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    if (clientCode) queryParams.append('client_code', clientCode);
+    if (status) queryParams.append('status', status);
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/news/client?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Create news
+  create: async (data: any) => {
+    const response = await platformUsersClient.post('/api/v1/news/', data);
+    return response.data;
+  },
+
+  // Update news
+  update: async (newsId: string, data: any) => {
+    const response = await platformUsersClient.put(`/api/v1/news/${newsId}`, data);
+    return response.data;
+  },
+
+  // Delete news (soft delete)
+  delete: async (newsId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/news/${newsId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Increment view count
+  incrementView: async (newsId: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/news/${newsId}/increment-view`
+    );
+    return response.data;
+  },
+
+  // Get summary statistics
+  getStats: async () => {
+    const response = await platformUsersClient.get('/api/v1/news/summary/stats');
+    return response.data;
+  },
+};
+
+// ============================================
+// SOCIAL MEDIA API
+// ============================================
+
+export const socialMediaAPI = {
+  // Get all social media
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    client_code?: string;
+    is_active?: boolean;
+    has_facebook?: boolean;
+    has_twitter?: boolean;
+    has_instagram?: boolean;
+    has_youtube?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.client_code) queryParams.append('client_code', params.client_code);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    if (params?.has_facebook !== undefined) queryParams.append('has_facebook', String(params.has_facebook));
+    if (params?.has_twitter !== undefined) queryParams.append('has_twitter', String(params.has_twitter));
+    if (params?.has_instagram !== undefined) queryParams.append('has_instagram', String(params.has_instagram));
+    if (params?.has_youtube !== undefined) queryParams.append('has_youtube', String(params.has_youtube));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/social-media/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get by ID
+  getById: async (id: string) => {
+    const response = await platformUsersClient.get(`/api/v1/social-media/${id}`);
+    return response.data;
+  },
+
+  // Get by client
+  getByClient: async (clientId?: string, clientCode?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    if (clientCode) queryParams.append('client_code', clientCode);
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/social-media/client?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Create social media
+  create: async (data: any) => {
+    const response = await platformUsersClient.post('/api/v1/social-media/', data);
+    return response.data;
+  },
+
+  // Update social media
+  update: async (id: string, data: any) => {
+    const response = await platformUsersClient.put(`/api/v1/social-media/${id}`, data);
+    return response.data;
+  },
+
+  // Upsert (create or update)
+  upsert: async (clientId: string, data: any) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/social-media/client/${clientId}/upsert`,
+      data
+    );
+    return response.data;
+  },
+
+  // Delete (soft delete)
+  delete: async (id: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/social-media/${id}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Delete by client
+  deleteByClient: async (clientId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/social-media/client/${clientId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Get summary stats
+  getStats: async () => {
+    const response = await platformUsersClient.get('/api/v1/social-media/summary/stats');
+    return response.data;
+  },
+};
+
+// ============================================
+// HIERARCHY IMPORT API
+// ============================================
+
+export const hierarchyImportAPI = {
+  // Import Excel file
+  importExcel: async (file: File, updateMode: boolean = false) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await platformUsersClient.post(
+      `/api/v1/hierarchy/import/assembly-blocks?update_mode=${updateMode}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Import CSV file
+  importCSV: async (file: File, updateMode: boolean = false) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await platformUsersClient.post(
+      `/api/v1/hierarchy/import/assembly-blocks/csv?update_mode=${updateMode}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Download template
+  downloadTemplate: async () => {
+    const response = await platformUsersClient.get(
+      '/api/v1/hierarchy/import/assembly-blocks/template',
+      {
+        responseType: 'blob',
+      }
+    );
+    return response.data;
+  },
+
+  // Get import status
+  getStatus: async () => {
+    const response = await platformUsersClient.get('/api/v1/hierarchy/import/status');
+    return response.data;
+  },
+};
+
+// ============================================
+// ISSUES API
+// ============================================
+
+export const issuesAPI = {
+  // Get all issues with filters
+  getAll: async (params?: {
+    skip?: number;
+    limit?: number;
+    client_id?: string;
+    status?: string;
+    category?: string;
+    priority?: string;
+    assigned_to?: string;
+    created_by?: string;
+    search?: string;
+    from_date?: string;
+    to_date?: string;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.status) queryParams.append('status', params.status);
+    if (params?.category) queryParams.append('category', params.category);
+    if (params?.priority) queryParams.append('priority', params.priority);
+    if (params?.assigned_to) queryParams.append('assigned_to', params.assigned_to);
+    if (params?.created_by) queryParams.append('created_by', params.created_by);
+    if (params?.search) queryParams.append('search', params.search);
+    if (params?.from_date) queryParams.append('from_date', params.from_date);
+    if (params?.to_date) queryParams.append('to_date', params.to_date);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    
+    const response = await platformUsersClient.get(
+      `/api/v1/issues/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get issue by ID
+  getById: async (issueId: string) => {
+    const response = await platformUsersClient.get(`/api/v1/issues/${issueId}`);
+    return response.data;
+  },
+
+  // Create issue
+  create: async (data: any) => {
+    const response = await platformUsersClient.post('/api/v1/issues/', data);
+    return response.data;
+  },
+
+  // Update issue
+  update: async (issueId: string, data: any) => {
+    const response = await platformUsersClient.put(`/api/v1/issues/${issueId}`, data);
+    return response.data;
+  },
+
+  // Delete issue (soft delete)
+  delete: async (issueId: string, softDelete: boolean = true) => {
+    const response = await platformUsersClient.delete(
+      `/api/v1/issues/${issueId}?soft_delete=${softDelete}`
+    );
+    return response.data;
+  },
+
+  // Assign issue
+  assign: async (issueId: string, assignedTo: string, notes?: string) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/issues/${issueId}/assign`,
+      { assigned_to: assignedTo, notes }
+    );
+    return response.data;
+  },
+
+  // Resolve issue
+  resolve: async (issueId: string, resolvedNotes: string, feedback?: string, feedbackRating?: number) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/issues/${issueId}/resolve`,
+      { resolved_notes: resolvedNotes, feedback, feedback_rating: feedbackRating }
+    );
+    return response.data;
+  },
+
+  // Add feedback
+  addFeedback: async (issueId: string, feedback: string, rating: number) => {
+    const response = await platformUsersClient.post(
+      `/api/v1/issues/${issueId}/feedback`,
+      { feedback, feedback_rating: rating }
+    );
+    return response.data;
+  },
+
+  // Get issue timeline
+  getTimeline: async (issueId: string) => {
+    const response = await platformUsersClient.get(`/api/v1/issues/${issueId}/timeline`);
+    return response.data;
+  },
+
+  // Get issue statistics
+  getStats: async (clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/v1/issues/statistics/summary?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
 // EXPORT ALL APIS
 // ============================================
 
 export default {
   authAPI,
   hierarchyAPI,
-  flatHierarchyAPI,
   platformAdminAPI,
   platformUsersAPI,
   clientsAPI,
   clientAdminsAPI,
-  clientUsersAPI,
   servicesAPI,
-  clientRoleAPI,
-  developmentProjectsAPI,
+  clientUsersAPI,
   voterAPI,
   boothPresidentAPI,
   boothCommitteeAPI,
@@ -1739,6 +2091,10 @@ export default {
   pollingAgentAPI,
   countingAgentAPI,
   boothDashboardAPI,
+  newsAPI,
+  socialMediaAPI,
+  hierarchyImportAPI,
+  issuesAPI,
   platformUsersClient,
   apiClient,
 };
