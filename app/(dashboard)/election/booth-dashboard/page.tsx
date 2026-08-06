@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   RefreshCw,
   Users,
@@ -16,6 +16,8 @@ import {
   AlertCircle,
   CheckCircle,
   XCircle,
+  Loader2,
+  WifiOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -55,10 +57,9 @@ import {
   boothDashboardAPI,
   hierarchyAPI,
 } from "@/app/services/api";
-
-// ============================================
-// 📋 TYPE DEFINITIONS
-// ============================================
+import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface Client {
   id: string;
@@ -102,12 +103,54 @@ interface Voter {
   booth_no: string;
 }
 
-// ============================================
-// 🖥️ MAIN COMPONENT
-// ============================================
+const StatsSkeleton = () => {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      {[...Array(6)].map((_, i) => (
+        <Card key={i} className="border-0 shadow-sm">
+          <CardContent className="p-4">
+            <div className="h-8 w-16 bg-slate-200 dark:bg-slate-700 rounded mx-auto animate-pulse" />
+            <div className="h-4 w-20 bg-slate-200 dark:bg-slate-700 rounded mx-auto mt-2 animate-pulse" />
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+};
+
+const TableSkeleton = ({ rows = 5 }: { rows?: number }) => {
+  return (
+    <TableBody>
+      {Array.from({ length: rows }).map((_, index) => (
+        <TableRow key={index}>
+          <TableCell>
+            <div className="h-4 w-6 bg-slate-200 dark:bg-slate-700 rounded animate-pulse" />
+          </TableCell>
+          <TableCell>
+            <div className="h-4 w-24 bg-slate-200 dark:bg-slate-700 rounded animate-pulse" />
+          </TableCell>
+          <TableCell>
+            <div className="h-4 w-32 bg-slate-200 dark:bg-slate-700 rounded animate-pulse" />
+          </TableCell>
+          <TableCell>
+            <div className="h-4 w-12 bg-slate-200 dark:bg-slate-700 rounded animate-pulse" />
+          </TableCell>
+          <TableCell>
+            <div className="h-4 w-8 bg-slate-200 dark:bg-slate-700 rounded animate-pulse" />
+          </TableCell>
+          <TableCell>
+            <div className="h-4 w-12 bg-slate-200 dark:bg-slate-700 rounded animate-pulse" />
+          </TableCell>
+          <TableCell>
+            <div className="h-4 w-12 bg-slate-200 dark:bg-slate-700 rounded animate-pulse" />
+          </TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+  );
+};
 
 export default function BoothDashboard() {
-  // ========== STATE ==========
   const [clients, setClients] = useState<Client[]>([]);
   const [booths, setBooths] = useState<Booth[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<string>("");
@@ -115,11 +158,11 @@ export default function BoothDashboard() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [voters, setVoters] = useState<Voter[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
-  // ========== API CALLS ==========
-
-  const fetchClients = async () => {
+  const fetchClients = useCallback(async () => {
     try {
       const response = await clientsAPI.getAll(0, 100);
       setClients(response.items || []);
@@ -128,41 +171,71 @@ export default function BoothDashboard() {
       }
     } catch (error) {
       console.error("Error fetching clients:", error);
+      toast.error("Failed to Load Clients", {
+        description: "Could not load clients list.",
+      });
     }
-  };
+  }, [selectedClientId]);
 
-  const fetchBooths = async () => {
+  const fetchBooths = useCallback(async () => {
     if (!selectedClientId) return;
     try {
-      // Fetch polling booths from hierarchy
       const response = await hierarchyAPI.pollingBooths.getAll();
-      // Filter by client if needed, or use all
       setBooths(response || []);
       if (response?.length > 0 && !selectedBoothId) {
         setSelectedBoothId(response[0].id);
       }
     } catch (error) {
       console.error("Error fetching booths:", error);
+      toast.error("Failed to Load Booths", {
+        description: "Could not load booths list.",
+      });
     }
-  };
+  }, [selectedClientId, selectedBoothId]);
 
-  const fetchDashboard = async () => {
+  const fetchDashboard = useCallback(async () => {
     if (!selectedClientId || !selectedBoothId) return;
     try {
       setLoading(true);
+      setError(null);
       const response = await boothDashboardAPI.getDashboard(
         selectedClientId,
         selectedBoothId,
       );
       setDashboard(response);
-    } catch (error) {
+      setRetryCount(0);
+    } catch (error: any) {
       console.error("Error fetching dashboard:", error);
+
+      if (error.code === "ERR_NETWORK" || error.message === "Network Error") {
+        setError(
+          "🚨 Cannot connect to server. Please check if the backend server is running."
+        );
+        toast.error("Network Error", {
+          description: "Cannot connect to server. Please check your network.",
+        });
+      } else if (error.response?.status === 401) {
+        setError("🔒 Session expired. Please login again.");
+        toast.error("Session Expired", {
+          description: "Please login again to continue.",
+        });
+      } else if (error.response?.status === 500) {
+        setError("⚠️ Server error. Please try again later.");
+        toast.error("Server Error", {
+          description: "Please try again later.",
+        });
+      } else {
+        setError("❌ Failed to load dashboard data. Please try again.");
+        toast.error("Failed to Load", {
+          description: "Could not load dashboard data. Please refresh.",
+        });
+      }
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedClientId, selectedBoothId]);
 
-  const fetchVoters = async () => {
+  const fetchVoters = useCallback(async () => {
     if (!selectedClientId || !selectedBoothId) return;
     try {
       const response = await boothDashboardAPI.getWithVoters(
@@ -171,11 +244,13 @@ export default function BoothDashboard() {
         0,
         100,
       );
-      setVoters(response?.voters || []);
+      // ✅ FIX: voters.items is the actual array
+      setVoters(response?.voters?.items || []);
     } catch (error) {
       console.error("Error fetching voters:", error);
+      setVoters([]);
     }
-  };
+  }, [selectedClientId, selectedBoothId]);
 
   const handleRefresh = async () => {
     if (!selectedClientId || !selectedBoothId) return;
@@ -185,10 +260,16 @@ export default function BoothDashboard() {
         selectedClientId,
         selectedBoothId,
       );
+      toast.success("Dashboard Refreshed", {
+        description: "Data has been updated successfully.",
+      });
       await fetchDashboard();
       await fetchVoters();
     } catch (error) {
       console.error("Error refreshing dashboard:", error);
+      toast.error("Refresh Failed", {
+        description: "Could not refresh dashboard data. Please try again.",
+      });
     } finally {
       setRefreshing(false);
     }
@@ -196,22 +277,30 @@ export default function BoothDashboard() {
 
   useEffect(() => {
     fetchClients();
-  }, []);
+  }, [fetchClients]);
 
   useEffect(() => {
     if (selectedClientId) {
       fetchBooths();
     }
-  }, [selectedClientId]);
+  }, [selectedClientId, fetchBooths]);
 
   useEffect(() => {
     if (selectedClientId && selectedBoothId) {
       fetchDashboard();
       fetchVoters();
     }
-  }, [selectedClientId, selectedBoothId]);
+  }, [selectedClientId, selectedBoothId, fetchDashboard, fetchVoters]);
 
-  // ========== CHART DATA ==========
+  useEffect(() => {
+    if (error && retryCount < 3) {
+      const timer = setTimeout(() => {
+        setRetryCount((prev) => prev + 1);
+        fetchDashboard();
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [error, retryCount, fetchDashboard]);
 
   const genderData = dashboard
     ? [
@@ -233,29 +322,32 @@ export default function BoothDashboard() {
 
   const STRENGTH_COLORS = ["#22c55e", "#3b82f6", "#ef4444"];
 
-  // ========== RENDER ==========
-
   const selectedClient = clients.find((c) => c.id === selectedClientId);
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-6"
+    >
       {/* ===== PAGE HEADER ===== */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
             Booth Dashboard
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             View booth performance and voter statistics
           </p>
         </div>
         <Button
           onClick={handleRefresh}
           disabled={refreshing || !selectedClientId || !selectedBoothId}
-          className="h-10"
+          className="h-10 bg-red-600 hover:bg-red-700 cursor-pointer"
         >
           <RefreshCw
-            className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`}
+            className={cn("h-4 w-4 mr-2", refreshing && "animate-spin")}
           />
           {refreshing ? "Refreshing..." : "Refresh Data"}
         </Button>
@@ -266,7 +358,7 @@ export default function BoothDashboard() {
         <CardContent className="p-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="client" className="text-sm font-medium">
+              <Label htmlFor="client" className="text-sm font-medium cursor-pointer">
                 Select Client
               </Label>
               <Select
@@ -278,12 +370,12 @@ export default function BoothDashboard() {
                   }
                 }}
               >
-                <SelectTrigger className="h-10 mt-1">
+                <SelectTrigger className="h-10 mt-1 cursor-pointer">
                   <SelectValue placeholder="Select a client" />
                 </SelectTrigger>
                 <SelectContent>
                   {clients.map((client) => (
-                    <SelectItem key={client.id} value={client.id}>
+                    <SelectItem key={client.id} value={client.id} className="cursor-pointer">
                       {client.client_name} ({client.client_code})
                     </SelectItem>
                   ))}
@@ -291,7 +383,7 @@ export default function BoothDashboard() {
               </Select>
             </div>
             <div>
-              <Label htmlFor="booth" className="text-sm font-medium">
+              <Label htmlFor="booth" className="text-sm font-medium cursor-pointer">
                 Select Booth
               </Label>
               <Select
@@ -301,12 +393,12 @@ export default function BoothDashboard() {
                 }}
                 disabled={!selectedClientId}
               >
-                <SelectTrigger className="h-10 mt-1">
+                <SelectTrigger className="h-10 mt-1 cursor-pointer">
                   <SelectValue placeholder="Select a booth" />
                 </SelectTrigger>
                 <SelectContent>
                   {booths.map((booth) => (
-                    <SelectItem key={booth.id} value={booth.id}>
+                    <SelectItem key={booth.id} value={booth.id} className="cursor-pointer">
                       {booth.name || booth.code}
                     </SelectItem>
                   ))}
@@ -317,12 +409,42 @@ export default function BoothDashboard() {
         </CardContent>
       </Card>
 
+      {/* ===== ERROR BANNER ===== */}
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="p-4 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 flex items-start gap-3"
+          >
+            <WifiOff className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+              {retryCount < 3 && (
+                <p className="text-xs text-red-500/70 mt-1">
+                  Retrying in {3 - retryCount} seconds...
+                </p>
+              )}
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => fetchDashboard()}
+              className="border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
+            >
+              Retry Now
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* ===== CLIENT INFO ===== */}
-      {selectedClient && (
-        <Card className="border-0 shadow-sm bg-primary/5">
+      {selectedClient && !error && (
+        <Card className="border-0 shadow-sm bg-red-50/50 dark:bg-red-950/20">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <Building className="h-5 w-5 text-primary" />
+              <Building className="h-5 w-5 text-red-600" />
               <div>
                 <p className="font-semibold text-slate-900 dark:text-white">
                   {selectedClient.client_name}
@@ -341,16 +463,7 @@ export default function BoothDashboard() {
 
       {/* ===== STATS CARDS ===== */}
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {[...Array(6)].map((_, i) => (
-            <Card key={i} className="border-0 shadow-sm">
-              <CardContent className="p-4">
-                <Skeleton className="h-8 w-16 mx-auto" />
-                <Skeleton className="h-4 w-20 mx-auto mt-2" />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <StatsSkeleton />
       ) : dashboard ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <Card className="border-0 shadow-sm">
@@ -402,15 +515,7 @@ export default function BoothDashboard() {
             </CardContent>
           </Card>
         </div>
-      ) : (
-        <Card className="border-0 shadow-sm">
-          <CardContent className="p-8 text-center text-slate-500">
-            <AlertCircle className="h-12 w-12 mx-auto text-slate-300" />
-            <p className="mt-2">No dashboard data available.</p>
-            <p className="text-sm">Select a client and booth to view data.</p>
-          </CardContent>
-        </Card>
-      )}
+      ) : null}
 
       {/* ===== CHARTS ===== */}
       {dashboard && (
@@ -584,27 +689,34 @@ export default function BoothDashboard() {
         <CardContent className="p-0 overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>#</TableHead>
-                <TableHead>Voter ID</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Gender</TableHead>
-                <TableHead>Age</TableHead>
-                <TableHead>AC</TableHead>
-                <TableHead>Booth</TableHead>
+              <TableRow className="bg-slate-50 dark:bg-slate-800/50">
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  #
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Voter ID
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Name
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Gender
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Age
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  AC
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Booth
+                </TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={7}
-                    className="text-center py-8 text-slate-500"
-                  >
-                    Loading...
-                  </TableCell>
-                </TableRow>
-              ) : voters.length === 0 ? (
+            {loading ? (
+              <TableSkeleton rows={5} />
+            ) : voters.length === 0 ? (
+              <TableBody>
                 <TableRow>
                   <TableCell
                     colSpan={7}
@@ -613,27 +725,48 @@ export default function BoothDashboard() {
                     No voters found for this booth.
                   </TableCell>
                 </TableRow>
-              ) : (
-                voters.map((voter, index) => (
-                  <TableRow key={voter.id}>
-                    <TableCell>{index + 1}</TableCell>
-                    <TableCell className="font-mono text-sm">
-                      {voter.voter_id}
-                    </TableCell>
-                    <TableCell className="font-medium">
-                      {voter.name_english}
-                    </TableCell>
-                    <TableCell>{voter.gender}</TableCell>
-                    <TableCell>{voter.age}</TableCell>
-                    <TableCell>{voter.ac_no}</TableCell>
-                    <TableCell>{voter.booth_no}</TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
+              </TableBody>
+            ) : (
+              <TableBody>
+                <AnimatePresence>
+                  {voters.map((voter, index) => (
+                    <motion.tr
+                      key={voter.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.2, delay: index * 0.02 }}
+                      className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                    >
+                      <TableCell className="text-sm text-slate-500">
+                        {index + 1}
+                      </TableCell>
+                      <TableCell className="font-mono text-sm text-slate-600 dark:text-slate-300">
+                        {voter.voter_id}
+                      </TableCell>
+                      <TableCell className="font-medium text-slate-900 dark:text-white">
+                        {voter.name_english}
+                      </TableCell>
+                      <TableCell className="text-slate-600 dark:text-slate-300">
+                        {voter.gender}
+                      </TableCell>
+                      <TableCell className="text-slate-600 dark:text-slate-300">
+                        {voter.age}
+                      </TableCell>
+                      <TableCell className="text-slate-600 dark:text-slate-300">
+                        {voter.ac_no}
+                      </TableCell>
+                      <TableCell className="text-slate-600 dark:text-slate-300">
+                        {voter.booth_no}
+                      </TableCell>
+                    </motion.tr>
+                  ))}
+                </AnimatePresence>
+              </TableBody>
+            )}
           </Table>
         </CardContent>
       </Card>
-    </div>
+    </motion.div>
   );
 }

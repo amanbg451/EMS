@@ -1,9 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { 
+import {
   LayoutDashboard,
   LogOut,
   Users,
@@ -29,97 +26,145 @@ import {
   User,
   ShieldCheck,
   Grid3x3,
-  Briefcase
+  Briefcase,
+  GitBranch,
+  Import,
+  AlertCircle,
+  TrendingUp,
+  Calendar,
+  Handshake,
+  UserCheck,
+  ClipboardList,
+  BarChart3,
+  Settings,
+  HelpCircle,
 } from "lucide-react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { usePathname, useRouter } from "next/navigation";
 
 interface SidebarProps {
   open: boolean;
   setOpen: (open: boolean) => void;
 }
 
-// ============================================
-// 📋 MENU DEFINITIONS
-// ============================================
-
-// ✅ ADMINISTRATION MENU
 const adminMenu = [
   { name: "Platform Admins", href: "/platform-admins", icon: ShieldCheck },
   { name: "Platform Users", href: "/platform-users", icon: Users },
   { name: "Clients", href: "/clients", icon: Building },
   { name: "Client Admins", href: "/client-admins", icon: Briefcase },
+  { name: "Client Users", href: "/client-users", icon: UserCheck },
   { name: "Services", href: "/services", icon: Grid3x3 },
 ];
 
-// ✅ HIERARCHY MENU
 const hierarchyMenu = [
   { name: "Countries", href: "/election/hierarchy/countries", icon: Globe },
   { name: "States", href: "/election/hierarchy/states", icon: Map },
-  { name: "PC Districts", href: "/election/hierarchy/pc-districts", icon: MapPin },
-  { name: "Assemblies", href: "/election/hierarchy/assemblies", icon: Building },
+  {
+    name: "PC Districts",
+    href: "/election/hierarchy/pc-districts",
+    icon: MapPin,
+  },
+  {
+    name: "Assemblies",
+    href: "/election/hierarchy/assemblies",
+    icon: Building,
+  },
   { name: "Blocks", href: "/election/hierarchy/blocks", icon: Layers },
-  { name: "Panchayat Wards", href: "/election/hierarchy/panchayat-wards", icon: Home },
-  { name: "Polling Booths", href: "/election/hierarchy/polling-booths", icon: Vote },
+  {
+    name: "Panchayat Wards",
+    href: "/election/hierarchy/panchayat-wards",
+    icon: Home,
+  },
+  {
+    name: "Polling Booths",
+    href: "/election/hierarchy/polling-booths",
+    icon: Vote,
+  },
+  {
+    name: "Hierarchy Master",
+    href: "/election/hierarchy/master",
+    icon: GitBranch,
+  },
+  {
+    name: "Hierarchy Import",
+    href: "/election/hierarchy/import",
+    icon: Import,
+  },
 ];
 
-// ✅ ELECTION MENU
 const electionMenu = [
   { name: "Voter", href: "/election/voter", icon: Users },
   { name: "Booth Management", href: "/election/booth", icon: MapPin },
+  { name: "Booth President", href: "/election/booth-president", icon: User },
+  { name: "Booth Committee", href: "/election/booth-committee", icon: Users },
+  { name: "Booth Agent", href: "/election/booth-agent", icon: UserCog },
+  {
+    name: "Booth Volunteer",
+    href: "/election/booth-volunteer",
+    icon: Handshake,
+  },
+  { name: "Booth Captain", href: "/election/booth-captain", icon: ShieldCheck },
+  { name: "Page Pramukh", href: "/election/page-pramukh", icon: ClipboardList },
+  { name: "Polling Agent", href: "/election/polling-agent", icon: UserCheck },
+  { name: "Counting Agent", href: "/election/counting-agent", icon: BarChart3 },
+  {
+    name: "Booth Dashboard",
+    href: "/election/booth-dashboard",
+    icon: TrendingUp,
+  },
   { name: "Party Worker", href: "/election/party-worker", icon: UserCog },
   { name: "MLA Management", href: "/election/mla", icon: User },
 ];
 
-// ✅ OPERATIONS MENU
 const operationsMenu = [
   { name: "Campaign Management", href: "/election/campaign", icon: Megaphone },
-  { name: "Issue / Complaints", href: "/election/complaint", icon: MessageSquare },
+  {
+    name: "Issue / Complaints",
+    href: "/election/complaint",
+    icon: MessageSquare,
+  },
   { name: "Development", href: "/election/development", icon: Building },
   { name: "Social Media", href: "/election/social-media", icon: Share2 },
   { name: "Suveksha Anuadan", href: "/election/suveksha", icon: Award },
 ];
 
-// ✅ FINANCIAL MENU
 const financialMenu = [
   { name: "MLA LAD Fund", href: "/election/mla-fund", icon: IndianRupee },
   { name: "MP LAD Fund", href: "/election/mp-fund", icon: Wallet },
   { name: "Schemes", href: "/election/schemes", icon: Landmark },
 ];
 
-// ✅ CONTENT MENU
 const contentMenu = [
   { name: "News", href: "/election/news", icon: Newspaper },
   { name: "Reports", href: "/election/reports", icon: FileText },
 ];
 
-// ✅ ALL MODULES COMBINED
-const allModules = [
-  { group: "Administration", items: adminMenu },
-  { group: "Hierarchy", items: hierarchyMenu },
-  { group: "Master Data", items: electionMenu },
-  { group: "Operations", items: operationsMenu },
-  { group: "Financial", items: financialMenu },
-  { group: "Content", items: contentMenu },
+const allMenus = [
+  {
+    name: "Dashboard",
+    href: "/election/dashboard",
+    icon: LayoutDashboard,
+    group: "Main",
+  },
+  ...adminMenu.map((item) => ({ ...item, group: "Administration" })),
+  ...hierarchyMenu.map((item) => ({ ...item, group: "Hierarchy" })),
+  ...electionMenu.map((item) => ({ ...item, group: "Election" })),
+  ...operationsMenu.map((item) => ({ ...item, group: "Operations" })),
+  ...financialMenu.map((item) => ({ ...item, group: "Financial" })),
+  ...contentMenu.map((item) => ({ ...item, group: "Content" })),
 ];
-
-// ============================================
-// 🖥️ SIDEBAR COMPONENT
-// ============================================
 
 export function Sidebar({ open, setOpen }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const [user, setUser] = useState<{ full_name?: string; email?: string; user_type?: string } | null>(null);
+  const [user, setUser] = useState<{
+    full_name?: string;
+    email?: string;
+    user_type?: string;
+  } | null>(null);
 
   useEffect(() => {
     const userData = localStorage.getItem("user");
@@ -138,13 +183,6 @@ export function Sidebar({ open, setOpen }: SidebarProps) {
     return pathname?.startsWith(href);
   };
 
-  const getInitials = (fullName: string) => {
-    if (!fullName) return "U";
-    const nameParts = fullName.trim().split(" ");
-    if (nameParts.length === 1) return nameParts[0].charAt(0).toUpperCase();
-    return (nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase();
-  };
-
   const handleLogout = () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("user");
@@ -156,7 +194,7 @@ export function Sidebar({ open, setOpen }: SidebarProps) {
     <>
       {/* Mobile Overlay */}
       {open && (
-        <div 
+        <div
           className="fixed inset-0 z-40 bg-black/50 lg:hidden"
           onClick={() => setOpen(false)}
         />
@@ -166,13 +204,13 @@ export function Sidebar({ open, setOpen }: SidebarProps) {
       <aside
         className={cn(
           "fixed left-0 top-0 z-50 h-full bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transition-all duration-300 flex flex-col",
-          open ? "w-64" : "w-20"
+          open ? "w-64" : "w-20",
         )}
       >
         {/* ===== HEADER / LOGO ===== */}
         <div className="flex h-16 items-center justify-between px-4 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
           <Link href="/election/dashboard" className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-sm">
+            <div className="h-8 w-8 rounded-lg bg-red-600 flex items-center justify-center text-white font-bold text-sm">
               ES
             </div>
             {open && (
@@ -192,66 +230,47 @@ export function Sidebar({ open, setOpen }: SidebarProps) {
         </div>
 
         {/* ===== NAVIGATION ===== */}
-        <nav className="flex-1 overflow-y-auto p-4 space-y-6">
-          {/* Dashboard - Always first */}
-          <div>
-            <ul className="space-y-1">
-              <li>
-                <Link
-                  href="/election/dashboard"
-                  className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
-                    pathname === "/election/dashboard"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                  )}
-                >
-                  <LayoutDashboard className="h-5 w-5 flex-shrink-0" />
-                  {open && <span>Dashboard</span>}
-                </Link>
-              </li>
-            </ul>
-          </div>
+        <nav className="flex-1 overflow-y-auto p-3">
+          <ul className="space-y-0.5">
+            {allMenus.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item.href);
 
-          {/* All Modules with Groups */}
-          {allModules.map((group) => (
-            <div key={group.group}>
-              {open && (
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                  {group.group}
-                </p>
-              )}
-              <ul className="space-y-1">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(item.href);
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        className={cn(
-                          "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
-                          active
-                            ? "bg-primary text-primary-foreground"
-                            : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                        )}
-                      >
-                        <Icon className="h-5 w-5 flex-shrink-0" />
-                        {open && <span>{item.name}</span>}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className={cn(
+                      "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors relative",
+                      active
+                        ? "bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 font-medium"
+                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800",
+                    )}
+                  >
+                    {active && (
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-0.5 rounded-r-full bg-red-600" />
+                    )}
+                    <Icon
+                      className={cn(
+                        "h-5 w-5 flex-shrink-0",
+                        active
+                          ? "text-red-600 dark:text-red-400"
+                          : "text-slate-500 dark:text-slate-400",
+                      )}
+                    />
+                    {open && <span>{item.name}</span>}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
 
         {/* ===== FOOTER / LOGOUT ===== */}
-        <div className="border-t border-slate-200 dark:border-slate-800 p-4 flex-shrink-0">
+        <div className="border-t border-slate-200 dark:border-slate-800 p-3 flex-shrink-0">
           <button
             className={cn(
-              "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950 transition-all cursor-pointer"
+              "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer",
             )}
             onClick={handleLogout}
           >

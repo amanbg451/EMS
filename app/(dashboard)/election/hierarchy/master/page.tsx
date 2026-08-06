@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   ChevronRight,
   ChevronDown,
@@ -14,6 +14,9 @@ import {
   Vote,
   Users,
   ChevronLeft,
+  X,
+  Loader2,
+  WifiOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,10 +25,9 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { hierarchyMasterAPI } from "@/app/services/api";
-
-// ============================================
-// 📋 TYPE DEFINITIONS
-// ============================================
+import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface HierarchyNode {
   id: string;
@@ -73,47 +75,127 @@ interface FlatResponse {
   polling_booths: HierarchyNode[];
 }
 
-// ============================================
-// 🖥️ MAIN COMPONENT
-// ============================================
+const StatsSkeleton = () => {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+      {[...Array(7)].map((_, i) => (
+        <Card key={i} className="border-0 shadow-sm">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-center">
+              <Skeleton className="h-8 w-12" />
+            </div>
+            <Skeleton className="h-4 w-16 mx-auto mt-2" />
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+};
+
+const TreeSkeleton = () => {
+  return (
+    <div className="space-y-2">
+      {[...Array(5)].map((_, i) => (
+        <Skeleton key={i} className="h-10 w-full" />
+      ))}
+    </div>
+  );
+};
+
+const FlatSkeleton = () => {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {[...Array(3)].map((_, i) => (
+        <Card key={i} className="border-0 shadow-sm">
+          <CardHeader className="pb-2">
+            <Skeleton className="h-6 w-32" />
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {[...Array(4)].map((_, j) => (
+                <Skeleton key={j} className="h-4 w-full" />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+};
 
 export default function HierarchyMaster() {
-  // ========== STATE ==========
   const [treeData, setTreeData] = useState<TreeResponse | null>(null);
   const [flatData, setFlatData] = useState<FlatResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState("tree");
+  const [retryCount, setRetryCount] = useState(0);
 
-  // ========== API CALLS ==========
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const [tree, flat] = await Promise.all([
         hierarchyMasterAPI.getTree(),
         hierarchyMasterAPI.getFlat(),
       ]);
       setTreeData(tree);
       setFlatData(flat);
-      
-      // Auto-expand first level
+
       const firstLevelIds = new Set<string>();
       tree.countries?.forEach((c: CountryNode) => firstLevelIds.add(c.id));
       setExpandedNodes(firstLevelIds);
-    } catch (error) {
+      setRetryCount(0);
+    } catch (error: any) {
       console.error("Error fetching hierarchy data:", error);
+
+      if (error.code === "ERR_NETWORK" || error.message === "Network Error") {
+        setError(
+          "🚨 Cannot connect to server. Please check if the backend server is running.",
+        );
+        toast.error("Network Error", {
+          description: "Cannot connect to server. Please check your network.",
+        });
+      } else if (error.response?.status === 401) {
+        setError("🔒 Session expired. Please login again.");
+        toast.error("Session Expired", {
+          description: "Please login again to continue.",
+        });
+      } else if (error.response?.status === 500) {
+        setError("⚠️ Server error. Please try again later.");
+        toast.error("Server Error", {
+          description: "Please try again later.",
+        });
+      } else {
+        setError("❌ Failed to load hierarchy data. Please try again.");
+        toast.error("Failed to Load", {
+          description: "Could not load hierarchy data. Please refresh.",
+        });
+      }
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
-  // ========== HANDLERS ==========
+  useEffect(() => {
+    if (error && retryCount < 3) {
+      const timer = setTimeout(() => {
+        setRetryCount((prev) => prev + 1);
+        fetchData();
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [error, retryCount, fetchData]);
+
+  const clearSearch = () => {
+    setSearchTerm("");
+  };
 
   const toggleNode = (id: string) => {
     setExpandedNodes((prev) => {
@@ -125,26 +207,6 @@ export default function HierarchyMaster() {
       }
       return newSet;
     });
-  };
-
-  const getNodeCount = (node: any, level: string): number => {
-    if (!node) return 0;
-    switch (level) {
-      case "states":
-        return node.states?.length || 0;
-      case "pc_districts":
-        return node.pc_districts?.length || 0;
-      case "assemblies":
-        return node.assemblies?.length || 0;
-      case "blocks":
-        return node.blocks?.length || 0;
-      case "panchayat_wards":
-        return node.panchayat_wards?.length || 0;
-      case "polling_booths":
-        return node.polling_booths?.length || 0;
-      default:
-        return 0;
-    }
   };
 
   const getLevelIcon = (level: string) => {
@@ -187,41 +249,65 @@ export default function HierarchyMaster() {
     return labels[level] || level;
   };
 
-  // ========== RENDER TREE NODE ==========
-
-  const renderTreeNode = (node: any, level: string, path: string[] = []) => {
+  const renderTreeNode = (node: any, level: string) => {
     const isExpanded = expandedNodes.has(node.id);
-    const hasChildren = level === "country" && node.states?.length > 0 ||
-      level === "state" && node.pc_districts?.length > 0 ||
-      level === "pc_district" && node.assemblies?.length > 0 ||
-      level === "assembly" && node.blocks?.length > 0 ||
-      level === "block" && node.panchayat_wards?.length > 0 ||
-      level === "panchayat_ward" && node.polling_booths?.length > 0;
+    const hasChildren =
+      (level === "country" && node.states?.length > 0) ||
+      (level === "state" && node.pc_districts?.length > 0) ||
+      (level === "pc_district" && node.assemblies?.length > 0) ||
+      (level === "assembly" && node.blocks?.length > 0) ||
+      (level === "block" && node.panchayat_wards?.length > 0) ||
+      (level === "panchayat_ward" && node.polling_booths?.length > 0);
 
-    const childLevel = level === "country" ? "state" :
-      level === "state" ? "pc_district" :
-      level === "pc_district" ? "assembly" :
-      level === "assembly" ? "block" :
-      level === "block" ? "panchayat_ward" :
-      level === "panchayat_ward" ? "polling_booth" : "";
+    const childLevel =
+      level === "country"
+        ? "state"
+        : level === "state"
+          ? "pc_district"
+          : level === "pc_district"
+            ? "assembly"
+            : level === "assembly"
+              ? "block"
+              : level === "block"
+                ? "panchayat_ward"
+                : level === "panchayat_ward"
+                  ? "polling_booth"
+                  : "";
 
-    const children = level === "country" ? node.states :
-      level === "state" ? node.pc_districts :
-      level === "pc_district" ? node.assemblies :
-      level === "assembly" ? node.blocks :
-      level === "block" ? node.panchayat_wards :
-      level === "panchayat_ward" ? node.polling_booths : [];
+    const children =
+      level === "country"
+        ? node.states
+        : level === "state"
+          ? node.pc_districts
+          : level === "pc_district"
+            ? node.assemblies
+            : level === "assembly"
+              ? node.blocks
+              : level === "block"
+                ? node.panchayat_wards
+                : level === "panchayat_ward"
+                  ? node.polling_booths
+                  : [];
 
     const childCount = children?.length || 0;
+    const isHighlighted =
+      searchTerm && node.name.toLowerCase().includes(searchTerm.toLowerCase());
 
     return (
-      <div key={node.id} className="relative">
+      <motion.div
+        key={node.id}
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className="relative"
+      >
         <div
-          className={`flex items-center gap-2 py-1.5 px-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition-colors ${
-            searchTerm && node.name.toLowerCase().includes(searchTerm.toLowerCase())
-              ? "bg-primary/5 border border-primary/20"
-              : ""
-          }`}
+          className={cn(
+            "flex items-center gap-2 py-1.5 px-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition-colors",
+            isHighlighted
+              ? "bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800"
+              : "",
+          )}
           onClick={() => toggleNode(node.id)}
         >
           {hasChildren ? (
@@ -233,9 +319,7 @@ export default function HierarchyMaster() {
           ) : (
             <span className="w-4 flex-shrink-0" />
           )}
-          <span className={getLevelColor(level)}>
-            {getLevelIcon(level)}
-          </span>
+          <span className={getLevelColor(level)}>{getLevelIcon(level)}</span>
           <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
             {node.name}
           </span>
@@ -250,27 +334,66 @@ export default function HierarchyMaster() {
         </div>
 
         {isExpanded && hasChildren && (
-          <div className="ml-6 pl-2 border-l-2 border-slate-200 dark:border-slate-700 space-y-1 mt-1">
-            {children.map((child: any) => renderTreeNode(child, childLevel, [...path, node.id]))}
-          </div>
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="ml-6 pl-2 border-l-2 border-slate-200 dark:border-slate-700 space-y-1 mt-1"
+          >
+            {children.map((child: any) => renderTreeNode(child, childLevel))}
+          </motion.div>
         )}
-      </div>
+      </motion.div>
     );
   };
-
-  // ========== RENDER STATS CARDS ==========
 
   const renderStats = () => {
     if (!flatData) return null;
 
     const stats = [
-      { label: "Countries", count: flatData.countries?.length || 0, icon: Globe, color: "text-blue-600" },
-      { label: "States", count: flatData.states?.length || 0, icon: Map, color: "text-green-600" },
-      { label: "PC Districts", count: flatData.pc_districts?.length || 0, icon: Building, color: "text-purple-600" },
-      { label: "Assemblies", count: flatData.assemblies?.length || 0, icon: Building, color: "text-amber-600" },
-      { label: "Blocks", count: flatData.blocks?.length || 0, icon: Layers, color: "text-cyan-600" },
-      { label: "Panchayat Wards", count: flatData.panchayat_wards?.length || 0, icon: Home, color: "text-pink-600" },
-      { label: "Polling Booths", count: flatData.polling_booths?.length || 0, icon: Vote, color: "text-red-600" },
+      {
+        label: "Countries",
+        count: flatData.countries?.length || 0,
+        icon: Globe,
+        color: "text-blue-600",
+      },
+      {
+        label: "States",
+        count: flatData.states?.length || 0,
+        icon: Map,
+        color: "text-green-600",
+      },
+      {
+        label: "PC Districts",
+        count: flatData.pc_districts?.length || 0,
+        icon: Building,
+        color: "text-purple-600",
+      },
+      {
+        label: "Assemblies",
+        count: flatData.assemblies?.length || 0,
+        icon: Building,
+        color: "text-amber-600",
+      },
+      {
+        label: "Blocks",
+        count: flatData.blocks?.length || 0,
+        icon: Layers,
+        color: "text-cyan-600",
+      },
+      {
+        label: "Panchayat Wards",
+        count: flatData.panchayat_wards?.length || 0,
+        icon: Home,
+        color: "text-pink-600",
+      },
+      {
+        label: "Polling Booths",
+        count: flatData.polling_booths?.length || 0,
+        icon: Vote,
+        color: "text-red-600",
+      },
     ];
 
     return (
@@ -278,12 +401,22 @@ export default function HierarchyMaster() {
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <Card key={stat.label} className="border-0 shadow-sm">
+            <Card
+              key={stat.label}
+              className="border-0 shadow-sm hover:shadow-md transition-shadow"
+            >
               <CardContent className="p-4 text-center">
-                <div className="flex items-center justify-center gap-1">
+                <motion.div
+                  initial={{ scale: 0.8 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 300 }}
+                  className="flex items-center justify-center gap-1"
+                >
                   <Icon className={`h-4 w-4 ${stat.color}`} />
-                  <p className="text-xl font-bold text-slate-900 dark:text-white">{stat.count}</p>
-                </div>
+                  <p className="text-xl font-bold text-slate-900 dark:text-white">
+                    {stat.count}
+                  </p>
+                </motion.div>
                 <p className="text-xs text-slate-500 mt-1">{stat.label}</p>
               </CardContent>
             </Card>
@@ -293,29 +426,56 @@ export default function HierarchyMaster() {
     );
   };
 
-  // ========== RENDER FLAT LIST ==========
-
   const renderFlatList = () => {
     if (!flatData) return null;
 
     const allItems = [
-      { key: "countries", label: "Countries", items: flatData.countries, icon: Globe },
+      {
+        key: "countries",
+        label: "Countries",
+        items: flatData.countries,
+        icon: Globe,
+      },
       { key: "states", label: "States", items: flatData.states, icon: Map },
-      { key: "pc_districts", label: "PC Districts", items: flatData.pc_districts, icon: Building },
-      { key: "assemblies", label: "Assemblies", items: flatData.assemblies, icon: Building },
+      {
+        key: "pc_districts",
+        label: "PC Districts",
+        items: flatData.pc_districts,
+        icon: Building,
+      },
+      {
+        key: "assemblies",
+        label: "Assemblies",
+        items: flatData.assemblies,
+        icon: Building,
+      },
       { key: "blocks", label: "Blocks", items: flatData.blocks, icon: Layers },
-      { key: "panchayat_wards", label: "Panchayat Wards", items: flatData.panchayat_wards, icon: Home },
-      { key: "polling_booths", label: "Polling Booths", items: flatData.polling_booths, icon: Vote },
+      {
+        key: "panchayat_wards",
+        label: "Panchayat Wards",
+        items: flatData.panchayat_wards,
+        icon: Home,
+      },
+      {
+        key: "polling_booths",
+        label: "Polling Booths",
+        items: flatData.polling_booths,
+        icon: Vote,
+      },
     ];
 
     const filteredItems = allItems.map((group) => ({
       ...group,
-      items: group.items?.filter((item: HierarchyNode) =>
-        item.name.toLowerCase().includes(searchTerm.toLowerCase())
-      ) || [],
+      items:
+        group.items?.filter((item: HierarchyNode) =>
+          item.name.toLowerCase().includes(searchTerm.toLowerCase()),
+        ) || [],
     }));
 
-    const totalFiltered = filteredItems.reduce((sum, g) => sum + g.items.length, 0);
+    const totalFiltered = filteredItems.reduce(
+      (sum, g) => sum + g.items.length,
+      0,
+    );
 
     if (totalFiltered === 0 && searchTerm) {
       return (
@@ -331,10 +491,13 @@ export default function HierarchyMaster() {
         {filteredItems.map((group) => {
           const Icon = group.icon;
           return (
-            <Card key={group.key} className="border-0 shadow-sm">
+            <Card
+              key={group.key}
+              className="border-0 shadow-sm hover:shadow-md transition-shadow"
+            >
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                  <Icon className="h-4 w-4 text-primary" />
+                  <Icon className="h-4 w-4 text-red-600" />
                   {group.label}
                   <Badge variant="outline" className="ml-auto">
                     {group.items.length}
@@ -345,21 +508,25 @@ export default function HierarchyMaster() {
                 {group.items.length === 0 ? (
                   <p className="text-xs text-slate-400">No items</p>
                 ) : (
-                  <ul className="space-y-1 max-h-60 overflow-y-auto">
+                  <ul className="space-y-1 max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700">
                     {group.items.slice(0, 20).map((item: HierarchyNode) => (
-                      <li
+                      <motion.li
                         key={item.id}
-                        className="text-sm text-slate-600 dark:text-slate-400 hover:text-primary cursor-pointer truncate"
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="text-sm text-slate-600 dark:text-slate-400 hover:text-red-600 cursor-pointer truncate px-2 py-1 rounded hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors"
                         onClick={() => {
-                          // Navigate to the specific level page
                           const routes: Record<string, string> = {
                             countries: "/election/hierarchy/countries",
                             states: "/election/hierarchy/states",
                             pc_districts: "/election/hierarchy/pc-districts",
                             assemblies: "/election/hierarchy/assemblies",
                             blocks: "/election/hierarchy/blocks",
-                            panchayat_wards: "/election/hierarchy/panchayat-wards",
-                            polling_booths: "/election/hierarchy/polling-booths",
+                            panchayat_wards:
+                              "/election/hierarchy/panchayat-wards",
+                            polling_booths:
+                              "/election/hierarchy/polling-booths",
                           };
                           if (routes[group.key]) {
                             window.location.href = routes[group.key];
@@ -367,10 +534,12 @@ export default function HierarchyMaster() {
                         }}
                       >
                         {item.name}
-                      </li>
+                      </motion.li>
                     ))}
                     {group.items.length > 20 && (
-                      <li className="text-xs text-slate-400">+{group.items.length - 20} more</li>
+                      <li className="text-xs text-slate-400">
+                        +{group.items.length - 20} more
+                      </li>
                     )}
                   </ul>
                 )}
@@ -382,62 +551,103 @@ export default function HierarchyMaster() {
     );
   };
 
-  // ========== RENDER ==========
-
   return (
-    <div className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-6"
+    >
       {/* ===== PAGE HEADER ===== */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
             Hierarchy Master
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             Complete view of all hierarchy levels
           </p>
         </div>
-        <Button variant="outline" onClick={fetchData} className="h-10">
-          <RefreshCw className="h-4 w-4 mr-2" />
+        <Button
+          variant="outline"
+          onClick={() => fetchData()}
+          className="h-10 cursor-pointer"
+          disabled={loading}
+        >
+          <RefreshCw
+            className={cn("h-4 w-4 mr-2", loading && "animate-spin")}
+          />
           Refresh
         </Button>
       </div>
 
       {/* ===== STATS ===== */}
-      {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-          {[...Array(7)].map((_, i) => (
-            <Card key={i} className="border-0 shadow-sm">
-              <CardContent className="p-4">
-                <Skeleton className="h-8 w-12 mx-auto" />
-                <Skeleton className="h-4 w-16 mx-auto mt-2" />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        renderStats()
-      )}
+      {loading ? <StatsSkeleton /> : renderStats()}
 
       {/* ===== SEARCH ===== */}
-      <Card className="border-0 shadow-sm">
-        <CardContent className="p-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-            <Input
-              placeholder="Search by name..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-9 h-10"
-            />
-          </div>
-        </CardContent>
-      </Card>
+      {/* <Card className="border-0 shadow-sm"> */}
+      <CardContent className="p-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Input
+            placeholder="Search by name..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-9 pr-10 h-10"
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={clearSearch}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors cursor-pointer p-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-label="Clear search"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      </CardContent>
+      {/* </Card> */}
+
+      {/* ===== ERROR BANNER ===== */}
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="p-4 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 flex items-start gap-3"
+          >
+            <WifiOff className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+              {retryCount < 3 && (
+                <p className="text-xs text-red-500/70 mt-1">
+                  Retrying in {3 - retryCount} seconds...
+                </p>
+              )}
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => fetchData()}
+              className="border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
+            >
+              Retry Now
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ===== TABS ===== */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="tree">Tree View</TabsTrigger>
-          <TabsTrigger value="flat">Flat View</TabsTrigger>
+          <TabsTrigger value="tree" className="cursor-pointer">
+            Tree View
+          </TabsTrigger>
+          <TabsTrigger value="flat" className="cursor-pointer">
+            Flat View
+          </TabsTrigger>
         </TabsList>
 
         {/* Tree View */}
@@ -445,11 +655,7 @@ export default function HierarchyMaster() {
           <Card className="border-0 shadow-sm">
             <CardContent className="p-4">
               {loading ? (
-                <div className="space-y-2">
-                  {[...Array(5)].map((_, i) => (
-                    <Skeleton key={i} className="h-10 w-full" />
-                  ))}
-                </div>
+                <TreeSkeleton />
               ) : treeData?.countries?.length === 0 ? (
                 <div className="text-center py-12 text-slate-500">
                   <Globe className="h-12 w-12 mx-auto text-slate-300" />
@@ -457,7 +663,9 @@ export default function HierarchyMaster() {
                 </div>
               ) : (
                 <div className="space-y-1">
-                  {treeData?.countries?.map((country) => renderTreeNode(country, "country"))}
+                  {treeData?.countries?.map((country) =>
+                    renderTreeNode(country, "country"),
+                  )}
                 </div>
               )}
             </CardContent>
@@ -466,28 +674,9 @@ export default function HierarchyMaster() {
 
         {/* Flat View */}
         <TabsContent value="flat" className="pt-4">
-          {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[...Array(3)].map((_, i) => (
-                <Card key={i} className="border-0 shadow-sm">
-                  <CardHeader className="pb-2">
-                    <Skeleton className="h-6 w-32" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      {[...Array(4)].map((_, j) => (
-                        <Skeleton key={j} className="h-4 w-full" />
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            renderFlatList()
-          )}
+          {loading ? <FlatSkeleton /> : renderFlatList()}
         </TabsContent>
       </Tabs>
-    </div>
+    </motion.div>
   );
 }
