@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useMapEvents } from "react-leaflet";
 import dynamic from "next/dynamic";
@@ -26,6 +26,7 @@ import {
   Crosshair,
   Users,
   Briefcase,
+  WifiOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -66,6 +67,9 @@ import type {
   ProjectStats,
   FlatHierarchyItem,
 } from "@/app/services/api";
+import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 // Import Leaflet CSS
 import "leaflet/dist/leaflet.css";
@@ -196,6 +200,127 @@ const TAB_TO_PROJECT_TYPES: Record<string, string[]> = {
   "Country Projects": ["Country Project"],
   "Party Projects": ["Party Project"],
   "General Projects": ["General Project"],
+};
+
+// ============================================================
+// 🦴 SKELETON LOADING
+// ============================================================
+
+const StatsSkeleton = () => {
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      {[...Array(5)].map((_, i) => (
+        <Card key={i} className="border-0 shadow-sm">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="h-4 w-20 bg-slate-200 dark:bg-slate-700 rounded animate-pulse" />
+                <div className="h-8 w-16 bg-slate-200 dark:bg-slate-700 rounded mt-1 animate-pulse" />
+              </div>
+              <div className="h-8 w-8 bg-slate-200 dark:bg-slate-700 rounded animate-pulse" />
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+};
+
+const TableSkeleton = ({ rows = 5 }: { rows?: number }) => {
+  return (
+    <TableBody>
+      {Array.from({ length: rows }).map((_, index) => (
+        <TableRow key={index}>
+          <TableCell>
+            <motion.div
+              animate={{ opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+              className="h-4 w-6 bg-slate-200 dark:bg-slate-700 rounded"
+            />
+          </TableCell>
+          <TableCell>
+            <motion.div
+              animate={{ opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 1.5, repeat: Infinity, delay: 0.1 }}
+              className="h-4 w-20 bg-slate-200 dark:bg-slate-700 rounded"
+            />
+          </TableCell>
+          <TableCell>
+            <motion.div
+              animate={{ opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 1.5, repeat: Infinity, delay: 0.2 }}
+              className="h-4 w-32 bg-slate-200 dark:bg-slate-700 rounded"
+            />
+          </TableCell>
+          <TableCell>
+            <motion.div
+              animate={{ opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 1.5, repeat: Infinity, delay: 0.3 }}
+              className="h-4 w-20 bg-slate-200 dark:bg-slate-700 rounded"
+            />
+          </TableCell>
+          <TableCell>
+            <motion.div
+              animate={{ opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 1.5, repeat: Infinity, delay: 0.4 }}
+              className="h-4 w-20 bg-slate-200 dark:bg-slate-700 rounded"
+            />
+          </TableCell>
+          <TableCell>
+            <motion.div
+              animate={{ opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 1.5, repeat: Infinity, delay: 0.5 }}
+              className="h-4 w-24 bg-slate-200 dark:bg-slate-700 rounded"
+            />
+          </TableCell>
+          <TableCell>
+            <motion.div
+              animate={{ opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 1.5, repeat: Infinity, delay: 0.6 }}
+              className="h-4 w-16 bg-slate-200 dark:bg-slate-700 rounded text-right ml-auto"
+            />
+          </TableCell>
+          <TableCell>
+            <motion.div
+              animate={{ opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 1.5, repeat: Infinity, delay: 0.7 }}
+              className="h-4 w-20 bg-slate-200 dark:bg-slate-700 rounded mx-auto"
+            />
+          </TableCell>
+          <TableCell>
+            <motion.div
+              animate={{ opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 1.5, repeat: Infinity, delay: 0.8 }}
+              className="h-5 w-16 bg-slate-200 dark:bg-slate-700 rounded-full"
+            />
+          </TableCell>
+          <TableCell>
+            <motion.div
+              animate={{ opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 1.5, repeat: Infinity, delay: 0.9 }}
+              className="h-5 w-16 bg-slate-200 dark:bg-slate-700 rounded-full"
+            />
+          </TableCell>
+          <TableCell className="text-right">
+            <div className="flex justify-end gap-1">
+              {[1, 2, 3].map((i) => (
+                <motion.div
+                  key={i}
+                  animate={{ opacity: [0.5, 1, 0.5] }}
+                  transition={{
+                    duration: 1.5,
+                    repeat: Infinity,
+                    delay: 0.1 * i,
+                  }}
+                  className="h-8 w-8 bg-slate-200 dark:bg-slate-700 rounded"
+                />
+              ))}
+            </div>
+          </TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+  );
 };
 
 // ============================================================
@@ -426,7 +551,7 @@ const ImageUploadSection = ({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <Label>Project Images</Label>
+        <Label className="cursor-pointer">Project Images</Label>
         <div className="relative">
           <input
             type="file"
@@ -435,7 +560,12 @@ const ImageUploadSection = ({
             onChange={handleFileUpload}
             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           />
-          <Button variant="outline" size="sm" type="button">
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            className="cursor-pointer"
+          >
             <Upload className="h-4 w-4 mr-2" />
             Add Images
           </Button>
@@ -470,7 +600,7 @@ const ImageUploadSection = ({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-white hover:text-white hover:bg-white/20"
+                  className="h-8 w-8 text-white hover:text-white hover:bg-white/20 cursor-pointer"
                   onClick={() => onSetPrimary(image.id)}
                   title="Set as primary"
                 >
@@ -479,7 +609,7 @@ const ImageUploadSection = ({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-red-400 hover:text-red-300 hover:bg-red-500/20"
+                  className="h-8 w-8 text-red-400 hover:text-red-300 hover:bg-red-500/20 cursor-pointer"
                   onClick={() => onRemoveImage(image.id)}
                   title="Remove image"
                 >
@@ -597,11 +727,15 @@ const LocationPicker = ({
         setTempLng(lng);
         onLocationChange(lat, lng);
       } else {
-        alert("Location not found. Please try a different search term.");
+        toast.error("Location Not Found", {
+          description: "Please try a different search term.",
+        });
       }
     } catch (error) {
       console.error("Error searching location:", error);
-      alert("Error searching location. Please try again.");
+      toast.error("Search Failed", {
+        description: "Error searching location. Please try again.",
+      });
     } finally {
       setSearching(false);
     }
@@ -609,7 +743,9 @@ const LocationPicker = ({
 
   const handleUseCurrentLocation = () => {
     if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser.");
+      toast.error("Not Supported", {
+        description: "Geolocation is not supported by your browser.",
+      });
       return;
     }
 
@@ -622,12 +758,15 @@ const LocationPicker = ({
         setTempLat(lat);
         setTempLng(lng);
         onLocationChange(lat, lng);
+        toast.success("Location Found", {
+          description: "Your current location has been set.",
+        });
       },
       (error) => {
         console.error("Error getting location:", error);
-        alert(
-          "Unable to get your location. Please check your browser permissions.",
-        );
+        toast.error("Location Failed", {
+          description: "Unable to get your location. Please check permissions.",
+        });
       },
     );
   };
@@ -636,6 +775,9 @@ const LocationPicker = ({
     onLocationChange(tempLat, tempLng);
     setCurrentLat(tempLat);
     setCurrentLng(tempLng);
+    toast.success("Location Set", {
+      description: `Coordinates: ${tempLat.toFixed(6)}, ${tempLng.toFixed(6)}`,
+    });
   };
 
   return (
@@ -654,6 +796,7 @@ const LocationPicker = ({
             onClick={handleSearch}
             disabled={searching}
             size="sm"
+            className="cursor-pointer"
           >
             {searching ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -666,6 +809,7 @@ const LocationPicker = ({
             onClick={handleUseCurrentLocation}
             size="sm"
             title="Use my current location"
+            className="cursor-pointer"
           >
             <Crosshair className="h-4 w-4" />
           </Button>
@@ -717,7 +861,9 @@ const LocationPicker = ({
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1">
-          <Label className="text-xs text-slate-500">Latitude</Label>
+          <Label className="text-xs text-slate-500 cursor-pointer">
+            Latitude
+          </Label>
           <Input
             type="number"
             step="any"
@@ -727,7 +873,9 @@ const LocationPicker = ({
           />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs text-slate-500">Longitude</Label>
+          <Label className="text-xs text-slate-500 cursor-pointer">
+            Longitude
+          </Label>
           <Input
             type="number"
             step="any"
@@ -739,7 +887,12 @@ const LocationPicker = ({
       </div>
 
       <div className="flex justify-end">
-        <Button variant="default" size="sm" onClick={handleApplyCoordinates}>
+        <Button
+          variant="default"
+          size="sm"
+          onClick={handleApplyCoordinates}
+          className="cursor-pointer"
+        >
           <MapPin className="h-4 w-4 mr-2" />
           Apply Coordinates
         </Button>
@@ -765,6 +918,7 @@ export default function DevelopmentProjectsPage() {
   // ============================================================
   const [clientRole, setClientRole] = useState<ClientRoleResponse | null>(null);
   const [loadingRole, setLoadingRole] = useState(true);
+  const [roleError, setRoleError] = useState<string | null>(null);
 
   // ============================================================
   // PROJECTS STATE
@@ -772,10 +926,12 @@ export default function DevelopmentProjectsPage() {
   const [projects, setProjects] = useState<DevelopmentProject[]>([]);
   const [stats, setStats] = useState<ProjectStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
+  const [retryCount, setRetryCount] = useState(0);
 
   // Active tab based on role
   const [activeTab, setActiveTab] = useState<string>("");
@@ -891,9 +1047,10 @@ export default function DevelopmentProjectsPage() {
   // FETCH FUNCTIONS
   // ============================================================
 
-  const fetchClientRole = async () => {
+  const fetchClientRole = useCallback(async () => {
     try {
       setLoadingRole(true);
+      setRoleError(null);
       const role = await clientRoleAPI.getMyRole();
       setClientRole(role);
 
@@ -917,10 +1074,28 @@ export default function DevelopmentProjectsPage() {
       }
     } catch (error: any) {
       console.error("Error fetching client role:", error);
-      if (error.message?.includes("log in") || error.response?.status === 401) {
+
+      if (error.code === "ERR_NETWORK" || error.message === "Network Error") {
+        setRoleError(
+          "🚨 Cannot connect to server. Please check if the backend server is running.",
+        );
+        toast.error("Network Error", {
+          description: "Cannot connect to server. Please check your network.",
+        });
+      } else if (error.response?.status === 401) {
+        setRoleError("🔒 Session expired. Please login again.");
+        toast.error("Session Expired", {
+          description: "Please login again to continue.",
+        });
         router.push("/login");
         return;
+      } else {
+        setRoleError("❌ Failed to load user profile. Please try again.");
+        toast.error("Failed to Load", {
+          description: "Could not load user profile. Please refresh.",
+        });
       }
+
       const defaultRole = {
         client_id: "",
         client_name: "",
@@ -940,9 +1115,19 @@ export default function DevelopmentProjectsPage() {
     } finally {
       setLoadingRole(false);
     }
-  };
+  }, [router]);
 
-  const fetchHierarchyData = async () => {
+  useEffect(() => {
+    if (roleError && retryCount < 3) {
+      const timer = setTimeout(() => {
+        setRetryCount((prev) => prev + 1);
+        fetchClientRole();
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [roleError, retryCount, fetchClientRole]);
+
+  const fetchHierarchyData = useCallback(async () => {
     try {
       const response = await flatHierarchyAPI.getFlatHierarchy(true);
       setHierarchyData({
@@ -956,12 +1141,17 @@ export default function DevelopmentProjectsPage() {
       });
     } catch (error) {
       console.error("Error fetching hierarchy data:", error);
+      toast.error("Failed to Load Hierarchy", {
+        description: "Could not load hierarchy data.",
+      });
     }
-  };
+  }, []);
 
-  const fetchProjects = async () => {
+  const fetchProjects = useCallback(async () => {
+    if (!clientRole) return;
     try {
       setLoading(true);
+      setError(null);
       const params: any = {
         search: searchTerm || undefined,
         limit: 100,
@@ -982,54 +1172,64 @@ export default function DevelopmentProjectsPage() {
       if (filters.state_id) params.state_id = filters.state_id;
       if (filters.country_id) params.country_id = filters.country_id;
 
-      console.log("📡 Fetching projects with params:", params);
-
       const [projectsRes, statsRes] = await Promise.all([
         developmentProjectsAPI.getProjects(params),
         developmentProjectsAPI.getStats(),
       ]);
 
-      console.log("📡 Projects response:", projectsRes);
-
       if (projectsRes && typeof projectsRes === "object") {
         if (Array.isArray(projectsRes.projects)) {
           setProjects(projectsRes.projects);
-          console.log(`✅ Loaded ${projectsRes.projects.length} projects`);
-          if (projectsRes.projects.length > 0) {
-            console.log("First project:", projectsRes.projects[0]);
-            console.log("Project type:", projectsRes.projects[0].project_type);
-          }
         } else if (Array.isArray(projectsRes)) {
           setProjects(projectsRes);
-          console.log(`✅ Loaded ${projectsRes.length} projects (array)`);
         } else {
           const possibleArray = Object.values(projectsRes).find((val) =>
             Array.isArray(val),
           );
           if (possibleArray) {
             setProjects(possibleArray);
-            console.log(
-              `✅ Loaded ${possibleArray.length} projects (from object values)`,
-            );
           } else {
             setProjects([]);
-            console.log("⚠️ No projects found in response");
           }
         }
       } else {
         setProjects([]);
-        console.log("⚠️ Invalid projects response");
       }
 
       setStats(statsRes);
-      console.log("📊 Stats:", statsRes);
-    } catch (error) {
-      console.error("❌ Error fetching projects:", error);
+      setRetryCount(0);
+    } catch (error: any) {
+      console.error("Error fetching projects:", error);
+
+      if (error.code === "ERR_NETWORK" || error.message === "Network Error") {
+        setError(
+          "🚨 Cannot connect to server. Please check if the backend server is running.",
+        );
+        toast.error("Network Error", {
+          description: "Cannot connect to server. Please check your network.",
+        });
+      } else if (error.response?.status === 401) {
+        setError("🔒 Session expired. Please login again.");
+        toast.error("Session Expired", {
+          description: "Please login again to continue.",
+        });
+      } else if (error.response?.status === 500) {
+        setError("⚠️ Server error. Please try again later.");
+        toast.error("Server Error", {
+          description: "Please try again later.",
+        });
+      } else {
+        setError("❌ Failed to load projects. Please try again.");
+        toast.error("Failed to Load", {
+          description: "Could not load projects. Please refresh.",
+        });
+      }
+
       setProjects([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [clientRole, searchTerm, filters]);
 
   // ============================================================
   // EFFECTS
@@ -1038,67 +1238,55 @@ export default function DevelopmentProjectsPage() {
   useEffect(() => {
     fetchClientRole();
     fetchHierarchyData();
-  }, []);
+  }, [fetchClientRole, fetchHierarchyData]);
 
   useEffect(() => {
     if (clientRole) {
       fetchProjects();
     }
-  }, [filters, clientRole, activeTab]);
+  }, [filters, clientRole, activeTab, fetchProjects]);
 
-  // Reset to page 1 whenever the active tab or search term changes
   useEffect(() => {
     setCurrentPage(1);
   }, [activeTab, searchTerm]);
+
+  useEffect(() => {
+    if (error && retryCount < 3) {
+      const timer = setTimeout(() => {
+        setRetryCount((prev) => prev + 1);
+        fetchProjects();
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [error, retryCount, fetchProjects]);
 
   // ============================================================
   // FORM FUNCTIONS
   // ============================================================
 
   const validateForm = () => {
-    console.log("=== VALIDATING FORM ===");
-    console.log("Current form data:", formData);
-
     const errors: Record<string, string> = {};
 
-    // Required fields - always required
     if (!formData.project_code?.trim()) {
       errors.project_code = "Project Code is required";
-      console.log("❌ project_code is missing");
-    } else {
-      console.log("✅ project_code:", formData.project_code);
     }
 
     if (!formData.project_name?.trim()) {
       errors.project_name = "Project Name is required";
-      console.log("❌ project_name is missing");
-    } else {
-      console.log("✅ project_name:", formData.project_name);
     }
 
-    // Check if project_type is selected
     const projectType = formData.project_type || selectedProjectType;
     if (!projectType || projectType === "") {
       errors.project_type = "Project Type is required";
-      console.log("❌ project_type is missing");
-    } else {
-      console.log("✅ project_type:", projectType);
     }
 
-    // Project category is optional - no validation needed
-
-    // Assembly - only required for Assembly Project and State Project
     const needsAssembly = ["Assembly Project", "State Project"].includes(
       projectType,
     );
     if (needsAssembly && !formData.assembly_id) {
       errors.assembly_id = "Please select an Assembly";
-      console.log("❌ assembly_id is missing");
-    } else if (needsAssembly) {
-      console.log("✅ assembly_id:", formData.assembly_id);
     }
 
-    // Block - only required for certain project types
     const needsBlock = [
       "Assembly Project",
       "State Project",
@@ -1107,178 +1295,51 @@ export default function DevelopmentProjectsPage() {
     ].includes(projectType);
     if (needsBlock && !formData.block_id) {
       errors.block_id = "Please select a Block";
-      console.log("❌ block_id is missing");
-    } else if (needsBlock) {
-      console.log("✅ block_id:", formData.block_id);
     }
 
-    // Budget is always required
     if (!formData.budget || formData.budget <= 0) {
       errors.budget = "Budget must be greater than 0";
-      console.log("❌ budget is missing or <= 0");
-    } else {
-      console.log("✅ budget:", formData.budget);
     }
 
-    // Fund source is always required
     if (!formData.fund_source) {
       errors.fund_source = "Please select a Fund Source";
-      console.log("❌ fund_source is missing");
-    } else {
-      console.log("✅ fund_source:", formData.fund_source);
     }
 
     setFormErrors(errors);
-    console.log("Validation errors:", errors);
-    console.log("Is valid:", Object.keys(errors).length === 0);
-
-    // Show alert with specific error messages
-    if (Object.keys(errors).length > 0) {
-      const errorMessages = Object.values(errors).join("\n");
-      alert(`Please fix the following errors:\n\n${errorMessages}`);
-    }
-
     return Object.keys(errors).length === 0;
   };
 
   const handleSubmit = async () => {
-    console.log("=== SUBMIT BUTTON CLICKED ===");
-    console.log("Current form data:", formData);
-    console.log("Selected project type:", selectedProjectType);
-    console.log("Form images:", formImages);
-
-    // Step 1: Validate form
     const isValid = validateForm();
-    console.log("Form validation result:", isValid);
-
     if (!isValid) {
-      console.log("❌ Form validation failed.");
+      const errorMessages = Object.values(formErrors).join("\n");
+      toast.error("Validation Failed", {
+        description: errorMessages,
+      });
       return;
     }
 
     try {
       setSubmitting(true);
-      console.log("✅ Form validation passed. Submitting...");
 
       if (editingItem?.id) {
-        // UPDATE LOGIC
-        console.log("Updating project:", editingItem.id);
         const formDataObj = new FormData();
         const fieldsToUpdate: string[] = [];
 
-        if (formData.project_code) {
-          formDataObj.append("project_code", formData.project_code);
-          fieldsToUpdate.push("project_code");
-        }
-        if (formData.project_name) {
-          formDataObj.append("project_name", formData.project_name);
-          fieldsToUpdate.push("project_name");
-        }
-        if (formData.project_type) {
-          formDataObj.append("project_type", formData.project_type);
-          fieldsToUpdate.push("project_type");
-        }
-        if (formData.project_category) {
-          formDataObj.append("project_category", formData.project_category);
-          fieldsToUpdate.push("project_category");
-        }
-        if (formData.description) {
-          formDataObj.append("description", formData.description);
-          fieldsToUpdate.push("description");
-        }
-        if (formData.district_id) {
-          formDataObj.append("district_id", formData.district_id);
-          fieldsToUpdate.push("district_id");
-        }
-        if (formData.assembly_id) {
-          formDataObj.append("assembly_id", formData.assembly_id);
-          fieldsToUpdate.push("assembly_id");
-        }
-        if (formData.block_id) {
-          formDataObj.append("block_id", formData.block_id);
-          fieldsToUpdate.push("block_id");
-        }
-        if (formData.panchayat_ward_id) {
-          formDataObj.append("panchayat_ward_id", formData.panchayat_ward_id);
-          fieldsToUpdate.push("panchayat_ward_id");
-        }
-        if (formData.polling_booth_id) {
-          formDataObj.append("polling_booth_id", formData.polling_booth_id);
-          fieldsToUpdate.push("polling_booth_id");
-        }
-        if (formData.village) {
-          formDataObj.append("village", formData.village);
-          fieldsToUpdate.push("village");
-        }
-        if (formData.latitude !== undefined && formData.latitude !== null) {
-          formDataObj.append("latitude", String(formData.latitude));
-          fieldsToUpdate.push("latitude");
-        }
-        if (formData.longitude !== undefined && formData.longitude !== null) {
-          formDataObj.append("longitude", String(formData.longitude));
-          fieldsToUpdate.push("longitude");
-        }
-        if (formData.location_address) {
-          formDataObj.append("location_address", formData.location_address);
-          fieldsToUpdate.push("location_address");
-        }
-        if (formData.budget !== undefined && formData.budget !== null) {
-          formDataObj.append("budget", String(formData.budget));
-          fieldsToUpdate.push("budget");
-        }
-        if (
-          formData.allocated_amount !== undefined &&
-          formData.allocated_amount !== null
-        ) {
-          formDataObj.append(
-            "allocated_amount",
-            String(formData.allocated_amount || 0),
-          );
-          fieldsToUpdate.push("allocated_amount");
-        }
-        if (formData.start_date) {
-          formDataObj.append("start_date", formData.start_date);
-          fieldsToUpdate.push("start_date");
-        }
-        if (formData.expected_completion) {
-          formDataObj.append(
-            "expected_completion",
-            formData.expected_completion,
-          );
-          fieldsToUpdate.push("expected_completion");
-        }
-        if (formData.actual_completion) {
-          formDataObj.append("actual_completion", formData.actual_completion);
-          fieldsToUpdate.push("actual_completion");
-        }
-        if (
-          formData.progress_percentage !== undefined &&
-          formData.progress_percentage !== null
-        ) {
-          formDataObj.append(
-            "progress_percentage",
-            String(formData.progress_percentage),
-          );
-          fieldsToUpdate.push("progress_percentage");
-          if (formData.progress_percentage > 0) {
-            formDataObj.append(
-              "update_title",
-              `Progress updated to ${formData.progress_percentage}%`,
-            );
-            formDataObj.append(
-              "update_description",
-              `Project progress updated to ${formData.progress_percentage}%`,
-            );
+        Object.entries(formData).forEach(([key, value]) => {
+          if (value !== undefined && value !== null && value !== "") {
+            if (
+              key === "budget" ||
+              key === "allocated_amount" ||
+              key === "progress_percentage"
+            ) {
+              formDataObj.append(key, String(value));
+            } else {
+              formDataObj.append(key, String(value));
+            }
+            fieldsToUpdate.push(key);
           }
-        }
-        if (formData.project_status) {
-          formDataObj.append("project_status", formData.project_status);
-          fieldsToUpdate.push("project_status");
-        }
-        if (formData.fund_source) {
-          formDataObj.append("fund_source", formData.fund_source);
-          fieldsToUpdate.push("fund_source");
-        }
+        });
 
         const hasNewImages = formImages.some((img) => img.file);
         if (hasNewImages) {
@@ -1287,28 +1348,18 @@ export default function DevelopmentProjectsPage() {
               formDataObj.append("images", image.file);
             }
           });
-          fieldsToUpdate.push("images");
         }
 
-        if (fieldsToUpdate.length === 0) {
-          alert("No fields to update. Please change at least one field.");
-          setSubmitting(false);
-          return;
-        }
-
-        console.log("Updating project with fields:", fieldsToUpdate);
         await developmentProjectsAPI.patchProjectWithImages(
           editingItem.id,
           formDataObj,
         );
-        console.log("✅ Project updated successfully!");
+        toast.success("Updated Successfully", {
+          description: "Project has been updated.",
+        });
       } else {
-        // CREATE NEW PROJECT
-        console.log("Creating new project...");
         const formDataObj = new FormData();
 
-        // Required fields
-        console.log("Adding required fields...");
         const projectCode = formData.project_code || "";
         const projectName = formData.project_name || "";
         const projectType =
@@ -1318,39 +1369,25 @@ export default function DevelopmentProjectsPage() {
         formDataObj.append("project_name", projectName);
         formDataObj.append("project_type", projectType);
 
-        // Project category - optional
         if (formData.project_category) {
           formDataObj.append("project_category", formData.project_category);
-          console.log(`Project Category: ${formData.project_category}`);
         }
-
-        console.log(`Project Code: ${projectCode}`);
-        console.log(`Project Name: ${projectName}`);
-        console.log(`Project Type: ${projectType}`);
-
-        // Optional fields - district is now optional
         if (formData.district_id) {
           formDataObj.append("district_id", formData.district_id);
-          console.log(`District: ${formData.district_id}`);
         }
         if (formData.assembly_id) {
           formDataObj.append("assembly_id", formData.assembly_id);
-          console.log(`Assembly: ${formData.assembly_id}`);
         }
         if (formData.block_id) {
           formDataObj.append("block_id", formData.block_id);
-          console.log(`Block: ${formData.block_id}`);
         }
         if (formData.budget) {
           formDataObj.append("budget", String(formData.budget));
-          console.log(`Budget: ${formData.budget}`);
         }
         if (formData.fund_source) {
           formDataObj.append("fund_source", formData.fund_source);
-          console.log(`Fund Source: ${formData.fund_source}`);
         }
 
-        // Optional fields
         if (formData.description)
           formDataObj.append("description", formData.description);
         if (formData.panchayat_ward_id)
@@ -1390,54 +1427,29 @@ export default function DevelopmentProjectsPage() {
         if (formData.project_status)
           formDataObj.append("project_status", formData.project_status);
 
-        // Append images
         if (formImages.length > 0) {
-          console.log(`Adding ${formImages.length} images...`);
           formImages.forEach((image) => {
             if (image.file) {
-              console.log(`  - ${image.file.name} (${image.file.size} bytes)`);
               formDataObj.append("images", image.file);
             }
           });
         }
 
-        // Log FormData contents
-        console.log("=== FormData Contents ===");
-        for (let pair of formDataObj.entries()) {
-          if (pair[1] instanceof File) {
-            console.log(`${pair[0]}: ${pair[1].name} (${pair[1].size} bytes)`);
-          } else {
-            console.log(`${pair[0]}: ${pair[1]}`);
-          }
-        }
-        console.log("=== End FormData ===");
-
-        // Call the API
-        console.log("📡 Calling API: POST /api/development/projects");
-        const response =
-          await developmentProjectsAPI.createProjectWithImages(formDataObj);
-        console.log("✅ API Response:", response);
-        alert("Project created successfully!");
+        await developmentProjectsAPI.createProjectWithImages(formDataObj);
+        toast.success("Created Successfully", {
+          description: "Project has been created.",
+        });
       }
 
       await fetchProjects();
       closeDialog();
     } catch (error: any) {
-      console.error("❌ Error saving project:", error);
-      if (error.response) {
-        console.error("Response data:", error.response.data);
-        console.error("Response status:", error.response.status);
-        console.error("Response headers:", error.response.headers);
-      }
-      const errorMsg =
-        error.response?.data?.detail ||
-        error.response?.data?.message ||
-        error.message ||
-        "Failed to save project. Please try again.";
-      alert(typeof errorMsg === "string" ? errorMsg : JSON.stringify(errorMsg));
+      console.error("Error saving project:", error);
+      toast.error("Operation Failed", {
+        description: error.response?.data?.detail || "Could not save project.",
+      });
     } finally {
       setSubmitting(false);
-      console.log("=== SUBMIT COMPLETE ===");
     }
   };
 
@@ -1445,11 +1457,17 @@ export default function DevelopmentProjectsPage() {
     if (!deletingId) return;
     try {
       await developmentProjectsAPI.deleteProject(deletingId);
+      toast.success("Deleted Successfully", {
+        description: "Project has been deleted.",
+      });
       await fetchProjects();
       setIsDeleteDialogOpen(false);
       setDeletingId(null);
     } catch (error) {
       console.error("Error deleting project:", error);
+      toast.error("Delete Failed", {
+        description: "Could not delete project. Please try again.",
+      });
     }
   };
 
@@ -1458,7 +1476,6 @@ export default function DevelopmentProjectsPage() {
   // ============================================================
 
   const openCreateDialog = () => {
-    console.log("📝 Opening create dialog");
     setEditingItem(null);
     setFormData({
       project_code: "",
@@ -1525,6 +1542,24 @@ export default function DevelopmentProjectsPage() {
     });
     setFormImages([]);
     setFormErrors({});
+  };
+
+  const clearFilters = () => {
+    setFilters({
+      district_id: "",
+      assembly_id: "",
+      block_id: "",
+      panchayat_ward_id: "",
+      polling_booth_id: "",
+      status: "",
+      project_type: "",
+      project_category: "",
+      fund_source: "",
+      state_id: "",
+      country_id: "",
+    });
+    setSearchTerm("");
+    setCurrentPage(1);
   };
 
   // ============================================================
@@ -1628,7 +1663,7 @@ export default function DevelopmentProjectsPage() {
   };
 
   // ============================================================
-  // RENDER HIERARCHY FILTERS
+  // RENDER HIERARCHY FILTERS - FIXED
   // ============================================================
 
   const renderHierarchyFilters = () => {
@@ -1676,15 +1711,21 @@ export default function DevelopmentProjectsPage() {
           }}
           disabled={disabled}
         >
-          <SelectTrigger className="h-9 text-xs">
+          <SelectTrigger className="h-9 text-xs w-full cursor-pointer">
             <span className="flex-1 text-left text-sm truncate">
               {displayValue}
             </span>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">{placeholder}</SelectItem>
+            <SelectItem value="" className="cursor-pointer">
+              {placeholder}
+            </SelectItem>
             {items.map((item) => (
-              <SelectItem key={item.id} value={item.id}>
+              <SelectItem
+                key={item.id}
+                value={item.id}
+                className="cursor-pointer"
+              >
                 {item.name}
               </SelectItem>
             ))}
@@ -1697,21 +1738,35 @@ export default function DevelopmentProjectsPage() {
     const statusSelect = (
       <Select
         value={filters.status || ""}
-        onValueChange={(value) =>
+        onValueChange={(value: string | null) =>
           setFilters((prev) => ({ ...prev, status: value ?? "" }))
         }
       >
-        <SelectTrigger className="h-9 text-xs">
+        <SelectTrigger className="h-9 text-xs w-full cursor-pointer">
           <SelectValue placeholder="All Status" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">All Status</SelectItem>
-          <SelectItem value="Planning">Planning</SelectItem>
-          <SelectItem value="In Progress">In Progress</SelectItem>
-          <SelectItem value="Completed">Completed</SelectItem>
-          <SelectItem value="Delayed">Delayed</SelectItem>
-          <SelectItem value="On Hold">On Hold</SelectItem>
-          <SelectItem value="Cancelled">Cancelled</SelectItem>
+          <SelectItem value="" className="cursor-pointer">
+            All Status
+          </SelectItem>
+          <SelectItem value="Planning" className="cursor-pointer">
+            Planning
+          </SelectItem>
+          <SelectItem value="In Progress" className="cursor-pointer">
+            In Progress
+          </SelectItem>
+          <SelectItem value="Completed" className="cursor-pointer">
+            Completed
+          </SelectItem>
+          <SelectItem value="Delayed" className="cursor-pointer">
+            Delayed
+          </SelectItem>
+          <SelectItem value="On Hold" className="cursor-pointer">
+            On Hold
+          </SelectItem>
+          <SelectItem value="Cancelled" className="cursor-pointer">
+            Cancelled
+          </SelectItem>
         </SelectContent>
       </Select>
     );
@@ -1719,17 +1774,19 @@ export default function DevelopmentProjectsPage() {
     const projectTypeSelect = (
       <Select
         value={filters.project_type || ""}
-        onValueChange={(value) =>
+        onValueChange={(value: string | null) =>
           setFilters((prev) => ({ ...prev, project_type: value ?? "" }))
         }
       >
-        <SelectTrigger className="h-9 text-xs">
+        <SelectTrigger className="h-9 text-xs w-full cursor-pointer">
           <SelectValue placeholder="All Types" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">All Types</SelectItem>
+          <SelectItem value="" className="cursor-pointer">
+            All Types
+          </SelectItem>
           {availableProjectTypes.map((type) => (
-            <SelectItem key={type} value={type}>
+            <SelectItem key={type} value={type} className="cursor-pointer">
               {type}
             </SelectItem>
           ))}
@@ -1740,17 +1797,23 @@ export default function DevelopmentProjectsPage() {
     const projectCategorySelect = (
       <Select
         value={filters.project_category || ""}
-        onValueChange={(value) =>
+        onValueChange={(value: string | null) =>
           setFilters((prev) => ({ ...prev, project_category: value ?? "" }))
         }
       >
-        <SelectTrigger className="h-9 text-xs">
+        <SelectTrigger className="h-9 text-xs w-full cursor-pointer">
           <SelectValue placeholder="All Categories" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">All Categories</SelectItem>
+          <SelectItem value="" className="cursor-pointer">
+            All Categories
+          </SelectItem>
           {PROJECT_CATEGORIES.map((category) => (
-            <SelectItem key={category} value={category}>
+            <SelectItem
+              key={category}
+              value={category}
+              className="cursor-pointer"
+            >
               {category}
             </SelectItem>
           ))}
@@ -1761,17 +1824,19 @@ export default function DevelopmentProjectsPage() {
     const fundSourceSelect = (
       <Select
         value={filters.fund_source || ""}
-        onValueChange={(value) =>
+        onValueChange={(value: string | null) =>
           setFilters((prev) => ({ ...prev, fund_source: value ?? "" }))
         }
       >
-        <SelectTrigger className="h-9 text-xs">
+        <SelectTrigger className="h-9 text-xs w-full cursor-pointer">
           <SelectValue placeholder="All Fund Sources" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">All Fund Sources</SelectItem>
+          <SelectItem value="" className="cursor-pointer">
+            All Fund Sources
+          </SelectItem>
           {fundSources.map((source) => (
-            <SelectItem key={source} value={source}>
+            <SelectItem key={source} value={source} className="cursor-pointer">
               {source}
             </SelectItem>
           ))}
@@ -1779,9 +1844,10 @@ export default function DevelopmentProjectsPage() {
       </Select>
     );
 
+    // MLA Role
     if (role === "MLA") {
       return (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-8 gap-3 mt-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 mt-4">
           {renderSelect(
             filters.assembly_id,
             (value) =>
@@ -1825,6 +1891,7 @@ export default function DevelopmentProjectsPage() {
       );
     }
 
+    // MLA_MINISTER Role
     if (role === "MLA_MINISTER") {
       const showState = [
         "State Project",
@@ -1848,7 +1915,7 @@ export default function DevelopmentProjectsPage() {
       ].includes(projectType);
 
       return (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-8 gap-3 mt-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 mt-4">
           {showState &&
             renderSelect(
               filters.state_id,
@@ -1907,9 +1974,10 @@ export default function DevelopmentProjectsPage() {
       );
     }
 
+    // MP Role
     if (role === "MP") {
       return (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 mt-4">
           {renderSelect(
             filters.district_id,
             (value) => setFilters((prev) => ({ ...prev, district_id: value })),
@@ -1925,6 +1993,7 @@ export default function DevelopmentProjectsPage() {
       );
     }
 
+    // MP_MINISTER Role
     if (role === "MP_MINISTER") {
       const showCountry = ["Country Project", "Party Project"].includes(
         projectType,
@@ -1948,7 +2017,7 @@ export default function DevelopmentProjectsPage() {
       ].includes(projectType);
 
       return (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-8 gap-3 mt-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 mt-4">
           {showCountry &&
             renderSelect(
               filters.country_id,
@@ -2005,7 +2074,7 @@ export default function DevelopmentProjectsPage() {
 
     // Default/OTHER role
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-3 mt-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 mt-4">
         {renderSelect(
           filters.district_id,
           (value) =>
@@ -2064,10 +2133,6 @@ export default function DevelopmentProjectsPage() {
     );
   };
 
-  // ============================================================
-  // RENDER TABS
-  // ============================================================
-
   const renderTabs = () => {
     if (!clientRole) return null;
 
@@ -2093,9 +2158,9 @@ export default function DevelopmentProjectsPage() {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`py-2 px-4 text-sm font-medium border-b-2 transition-colors ${
+              className={`py-2 px-4 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
                 activeTab === tab
-                  ? "border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400"
+                  ? "border-red-600 text-red-600 dark:text-red-400 dark:border-red-400"
                   : "border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300"
               }`}
             >
@@ -2119,7 +2184,7 @@ export default function DevelopmentProjectsPage() {
   };
 
   // ============================================================
-  // RENDER PROJECTS TABLE
+  // RENDER PROJECTS TABLE - FIXED
   // ============================================================
 
   const renderProjectsTable = (
@@ -2127,8 +2192,47 @@ export default function DevelopmentProjectsPage() {
   ) => {
     if (loading) {
       return (
-        <div className="text-center py-8 text-slate-500">
-          Loading projects...
+        <div className="rounded-md border">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-slate-50 dark:bg-slate-800/50">
+                <TableHead className="w-12 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  S.No.
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Code
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Project Name
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Type
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Category
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  District
+                </TableHead>
+                <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Budget
+                </TableHead>
+                <TableHead className="text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Progress
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Status
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Fund Source
+                </TableHead>
+                <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-8">
+                  Actions
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableSkeleton rows={5} />
+          </Table>
         </div>
       );
     }
@@ -2146,7 +2250,9 @@ export default function DevelopmentProjectsPage() {
     if (filteredItems.length === 0) {
       return (
         <div className="text-center py-8 text-slate-500">
-          No projects found in this category. Click "Create Project" to add one.
+          {error
+            ? "Unable to load data"
+            : "No projects found in this category. Click 'Create Project' to add one."}
         </div>
       );
     }
@@ -2163,109 +2269,142 @@ export default function DevelopmentProjectsPage() {
         <div className="rounded-md border">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead className="w-12">#</TableHead>
-                <TableHead>Code</TableHead>
-                <TableHead>Project Name</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>District</TableHead>
-                <TableHead className="text-right">Budget</TableHead>
-                <TableHead className="text-center">Progress</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Fund Source</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+              <TableRow className="bg-slate-50 dark:bg-slate-800/50">
+                <TableHead className="w-12 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  S.No.
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Code
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Project Name
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Type
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Category
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  District
+                </TableHead>
+                <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Budget
+                </TableHead>
+                <TableHead className="text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Progress
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Status
+                </TableHead>
+                <TableHead className="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  Fund Source
+                </TableHead>
+                <TableHead className="text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-8">
+                  Actions
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedItems.map((item, index) => (
-                <TableRow
-                  key={item.id || index}
-                  className="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer group"
-                  onClick={() => handleRowClick(item.id!)}
-                >
-                  <TableCell className="text-sm text-slate-500">
-                    {(safePage - 1) * itemsPerPage + index + 1}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs text-slate-600">
-                    {item.project_code}
-                  </TableCell>
-                  <TableCell>
-                    <span className="font-medium text-slate-900 dark:text-white group-hover:text-blue-600 group-hover:underline transition-colors">
-                      {item.project_name}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className="text-xs font-normal">
-                      {item.project_type || "N/A"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className="text-xs font-normal">
-                      {item.project_category || "N/A"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-sm">
-                    {getDistrictName(item.district_id)}
-                  </TableCell>
-                  <TableCell className="text-right font-mono text-sm">
-                    ₹{item.budget?.toLocaleString()}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-center gap-2">
-                      <ProgressBar
-                        value={item.progress_percentage || 0}
-                        className="w-16"
-                      />
-                      <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
-                        {item.progress_percentage || 0}%
+              <AnimatePresence>
+                {paginatedItems.map((item, index) => (
+                  <motion.tr
+                    key={item.id || index}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.2, delay: index * 0.02 }}
+                    className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer group"
+                    onClick={() => handleRowClick(item.id!)}
+                  >
+                    <TableCell className="text-sm text-slate-500">
+                      {(safePage - 1) * itemsPerPage + index + 1}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-slate-600 dark:text-slate-300">
+                      {item.project_code}
+                    </TableCell>
+                    <TableCell>
+                      <span className="font-medium text-slate-900 dark:text-white group-hover:text-red-600 group-hover:underline transition-colors">
+                        {item.project_name}
                       </span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={item.project_status} />
-                  </TableCell>
-                  <TableCell>
-                    <FundSourceBadge source={item.fund_source} />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openViewDialog(item);
-                      }}
-                      className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950/30"
-                    >
-                      <Eye className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openEditDialog(item);
-                      }}
-                      className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950/30"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setDeletingId(item.id!);
-                        setIsDeleteDialogOpen(true);
-                      }}
-                      className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="text-xs font-normal">
+                        {item.project_type || "N/A"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant="secondary"
+                        className="text-xs font-normal"
+                      >
+                        {item.project_category || "N/A"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-sm text-slate-600 dark:text-slate-300">
+                      {getDistrictName(item.district_id)}
+                    </TableCell>
+                    <TableCell className="text-right font-mono text-sm text-slate-600 dark:text-slate-300">
+                      ₹{item.budget?.toLocaleString()}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center justify-center gap-2">
+                        <ProgressBar
+                          value={item.progress_percentage || 0}
+                          className="w-16"
+                        />
+                        <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                          {item.progress_percentage || 0}%
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={item.project_status} />
+                    </TableCell>
+                    <TableCell>
+                      <FundSourceBadge source={item.fund_source} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openViewDialog(item);
+                          }}
+                          className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950/30 cursor-pointer"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openEditDialog(item);
+                          }}
+                          className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950/30 cursor-pointer"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDeletingId(item.id!);
+                            setIsDeleteDialogOpen(true);
+                          }}
+                          className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </motion.tr>
+                ))}
+              </AnimatePresence>
             </TableBody>
           </Table>
         </div>
@@ -2283,6 +2422,7 @@ export default function DevelopmentProjectsPage() {
                 size="sm"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={safePage === 1}
+                className="cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
@@ -2293,6 +2433,7 @@ export default function DevelopmentProjectsPage() {
                   setCurrentPage((p) => Math.min(totalPages, p + 1))
                 }
                 disabled={safePage === totalPages}
+                className="cursor-pointer"
               >
                 <ChevronRight className="h-4 w-4" />
               </Button>
@@ -2303,21 +2444,52 @@ export default function DevelopmentProjectsPage() {
     );
   };
 
-  // ============================================================
-  // RENDER
-  // ============================================================
-
   if (loadingRole) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-red-500" />
         <span className="ml-3 text-slate-500">Loading user profile...</span>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-6"
+    >
+      {/* ===== ERROR BANNER ===== */}
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="p-4 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 flex items-start gap-3"
+          >
+            <WifiOff className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+              {retryCount < 3 && (
+                <p className="text-xs text-red-500/70 mt-1">
+                  Retrying in {3 - retryCount} seconds...
+                </p>
+              )}
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => fetchProjects()}
+              className="border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
+            >
+              Retry Now
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -2327,7 +2499,7 @@ export default function DevelopmentProjectsPage() {
             </h1>
             {clientRole && <RoleBadge role={clientRole.role} />}
           </div>
-          <p className="text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2">
             <span>{clientRole?.client_name || "Client"}</span>
             {clientRole?.constituency && (
               <>
@@ -2343,14 +2515,19 @@ export default function DevelopmentProjectsPage() {
             )}
           </p>
         </div>
-        <Button onClick={openCreateDialog} className="h-10">
+        <Button
+          onClick={openCreateDialog}
+          className="h-10 bg-red-600 hover:bg-red-700 cursor-pointer"
+        >
           <Plus className="h-4 w-4 mr-2" />
           Create Project
         </Button>
       </div>
 
       {/* Stats */}
-      {stats && (
+      {loading ? (
+        <StatsSkeleton />
+      ) : stats ? (
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           <Card className="border-0 shadow-sm">
             <CardContent className="p-4">
@@ -2418,7 +2595,7 @@ export default function DevelopmentProjectsPage() {
             </CardContent>
           </Card>
         </div>
-      )}
+      ) : null}
 
       {/* Search and Filters */}
       <Card className="border-0 shadow-sm">
@@ -2430,11 +2607,31 @@ export default function DevelopmentProjectsPage() {
                 placeholder="Search projects..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 h-10"
+                className="pl-9 pr-10 h-10"
               />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setCurrentPage(1);
+                  }}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors cursor-pointer p-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"
+                  aria-label="Clear search"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
             </div>
-            <Button variant="outline" onClick={fetchProjects} className="h-10">
-              <RefreshCw className="h-4 w-4 mr-2" />
+            <Button
+              variant="outline"
+              onClick={() => fetchProjects()}
+              className="h-10 cursor-pointer"
+              disabled={loading}
+            >
+              <RefreshCw
+                className={cn("h-4 w-4 mr-2", loading && "animate-spin")}
+              />
               Refresh
             </Button>
           </div>
@@ -2453,7 +2650,6 @@ export default function DevelopmentProjectsPage() {
       <Dialog
         open={isDialogOpen}
         onOpenChange={(open) => {
-          console.log("Dialog open state changed:", open);
           if (!open && !submitting) {
             closeDialog();
           }
@@ -2472,10 +2668,14 @@ export default function DevelopmentProjectsPage() {
                 : "Fill in the details to create a new development project."}
             </DialogDescription>
           </DialogHeader>
+          {/* ===== MAIN FORM - COMPACT & BALANCED ===== */}
           <div className="space-y-4 py-4">
+            {/* Row 1: Project Code & Name */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="project_code">Project Code *</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="project_code" className="text-xs font-medium">
+                  Project Code <span className="text-red-500">*</span>
+                </Label>
                 <Input
                   id="project_code"
                   placeholder="e.g., DEV001"
@@ -2486,16 +2686,21 @@ export default function DevelopmentProjectsPage() {
                       setFormErrors({ ...formErrors, project_code: "" });
                     }
                   }}
-                  className={formErrors.project_code ? "border-red-500" : ""}
+                  className={cn(
+                    "h-9 text-sm",
+                    formErrors.project_code && "border-red-500",
+                  )}
                 />
                 {formErrors.project_code && (
-                  <p className="text-sm text-red-500">
+                  <p className="text-xs text-red-500">
                     {formErrors.project_code}
                   </p>
                 )}
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="project_name">Project Name *</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="project_name" className="text-xs font-medium">
+                  Project Name <span className="text-red-500">*</span>
+                </Label>
                 <Input
                   id="project_name"
                   placeholder="Enter project name"
@@ -2506,84 +2711,98 @@ export default function DevelopmentProjectsPage() {
                       setFormErrors({ ...formErrors, project_name: "" });
                     }
                   }}
-                  className={formErrors.project_name ? "border-red-500" : ""}
+                  className={cn(
+                    "h-9 text-sm",
+                    formErrors.project_name && "border-red-500",
+                  )}
                 />
                 {formErrors.project_name && (
-                  <p className="text-sm text-red-500">
+                  <p className="text-xs text-red-500">
                     {formErrors.project_name}
                   </p>
                 )}
               </div>
             </div>
 
-            {/* Project Type Field */}
-            <div className="space-y-2">
-              <Label htmlFor="project_type">Project Type *</Label>
-              <Select
-                value={formData.project_type || selectedProjectType}
-                onValueChange={(value) => {
-                  console.log("Project type selected:", value);
-                  setFormData({ ...formData, project_type: value ?? "" });
-                  setSelectedProjectType(value ?? "");
-                  if (formErrors.project_type) {
-                    setFormErrors({ ...formErrors, project_type: "" });
-                  }
-                }}
-              >
-                <SelectTrigger
-                  className={formErrors.project_type ? "border-red-500" : ""}
-                >
-                  <SelectValue placeholder="Select Project Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableProjectTypes.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {formErrors.project_type && (
-                <p className="text-sm text-red-500">
-                  {formErrors.project_type}
-                </p>
-              )}
-            </div>
-
-            {/* Project Category Field */}
-            <div className="space-y-2">
-              <Label htmlFor="project_category">Project Category</Label>
-              <Select
-                value={formData.project_category || ""}
-                onValueChange={(value) => {
-                  console.log("Project category selected:", value);
-                  setFormData({ ...formData, project_category: value ?? "" });
-                }}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="">Select Category</SelectItem>
-                  {PROJECT_CATEGORIES.map((category) => (
-                    <SelectItem key={category} value={category}>
-                      {category}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
+            {/* Row 2: Project Type & Category */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="project_status">Status</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="project_type" className="text-xs font-medium">
+                  Project Type <span className="text-red-500">*</span>
+                </Label>
+                <Select
+                  value={formData.project_type || selectedProjectType}
+                  onValueChange={(value: string | null) => {
+                    setFormData({ ...formData, project_type: value ?? "" });
+                    setSelectedProjectType(value ?? "");
+                    if (formErrors.project_type) {
+                      setFormErrors({ ...formErrors, project_type: "" });
+                    }
+                  }}
+                >
+                  <SelectTrigger
+                    className={cn(
+                      "h-9 text-sm",
+                      formErrors.project_type && "border-red-500",
+                    )}
+                  >
+                    <SelectValue placeholder="Select Project Type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableProjectTypes.map((type) => (
+                      <SelectItem key={type} value={type}>
+                        {type}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {formErrors.project_type && (
+                  <p className="text-xs text-red-500">
+                    {formErrors.project_type}
+                  </p>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="project_category"
+                  className="text-xs font-medium"
+                >
+                  Project Category
+                </Label>
+                <Select
+                  value={formData.project_category || ""}
+                  onValueChange={(value: string | null) => {
+                    setFormData({ ...formData, project_category: value ?? "" });
+                  }}
+                >
+                  <SelectTrigger className="h-9 text-sm">
+                    <SelectValue placeholder="Select Category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">Select Category</SelectItem>
+                    {PROJECT_CATEGORIES.map((category) => (
+                      <SelectItem key={category} value={category}>
+                        {category}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Row 3: Status & Fund Source */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="project_status" className="text-xs font-medium">
+                  Status
+                </Label>
                 <Select
                   value={formData.project_status || "Planning"}
-                  onValueChange={(value) =>
+                  onValueChange={(value: string | null) =>
                     setFormData({ ...formData, project_status: value as any })
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="h-9 text-sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -2596,281 +2815,325 @@ export default function DevelopmentProjectsPage() {
                   </SelectContent>
                 </Select>
               </div>
-            </div>
-
-            {/* Fund Source Field */}
-            <div className="space-y-2">
-              <Label htmlFor="fund_source">Fund Source *</Label>
-              <Select
-                value={formData.fund_source || "General"}
-                onValueChange={(value) => {
-                  console.log("Fund source selected:", value);
-                  setFormData({ ...formData, fund_source: value ?? "" });
-                  if (formErrors.fund_source) {
-                    setFormErrors({ ...formErrors, fund_source: "" });
-                  }
-                }}
-              >
-                <SelectTrigger
-                  className={formErrors.fund_source ? "border-red-500" : ""}
+              <div className="space-y-1.5">
+                <Label htmlFor="fund_source" className="text-xs font-medium">
+                  Fund Source <span className="text-red-500">*</span>
+                </Label>
+                <Select
+                  value={formData.fund_source || "General"}
+                  onValueChange={(value: string | null) => {
+                    setFormData({ ...formData, fund_source: value ?? "" });
+                    if (formErrors.fund_source) {
+                      setFormErrors({ ...formErrors, fund_source: "" });
+                    }
+                  }}
                 >
-                  <SelectValue placeholder="Select Fund Source" />
-                </SelectTrigger>
-                <SelectContent>
-                  {fundSources.map((source) => (
-                    <SelectItem key={source} value={source}>
-                      {source}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {formErrors.fund_source && (
-                <p className="text-sm text-red-500">{formErrors.fund_source}</p>
-              )}
-            </div>
-
-            {/* Dynamic Location Hierarchy based on Project Type */}
-            <div className="space-y-2">
-              <Label className="font-medium">Location Hierarchy</Label>
-              <p className="text-xs text-slate-500 mb-2">
-                Select location details (optional fields marked with *)
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {/* Assembly - Show for Assembly, State projects */}
-                {["Assembly Project", "State Project"].includes(
-                  selectedProjectType,
-                ) && (
-                  <div className="space-y-1">
-                    <Label className="text-xs text-slate-500">
-                      Assembly <span className="text-red-500">*</span>
-                    </Label>
-                    <Select
-                      value={formData.assembly_id || ""}
-                      onValueChange={(value) => {
-                        console.log("Assembly selected:", value);
-                        setFormData({
-                          ...formData,
-                          assembly_id: value ?? "",
-                          block_id: "",
-                        });
-                        if (formErrors.assembly_id) {
-                          setFormErrors({ ...formErrors, assembly_id: "" });
-                        }
-                      }}
-                    >
-                      <SelectTrigger
-                        className={
-                          formErrors.assembly_id ? "border-red-500" : ""
-                        }
-                      >
-                        <SelectValue placeholder="-- Select Assembly --">
-                          {formData.assembly_id
-                            ? getDisplayName(
-                                formData.assembly_id,
-                                hierarchyData.assemblies,
-                                "-- Select Assembly --",
-                              )
-                            : "-- Select Assembly --"}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="">-- Select Assembly --</SelectItem>
-                        {hierarchyData.assemblies.map((item) => (
-                          <SelectItem key={item.id} value={item.id}>
-                            {item.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {formErrors.assembly_id && (
-                      <p className="text-xs text-red-500">
-                        {formErrors.assembly_id}
-                      </p>
+                  <SelectTrigger
+                    className={cn(
+                      "h-9 text-sm",
+                      formErrors.fund_source && "border-red-500",
                     )}
-                  </div>
-                )}
-
-                {/* Block - Show for Assembly, State, Country, General projects */}
-                {[
-                  "Assembly Project",
-                  "State Project",
-                  "Country Project",
-                  "General Project",
-                ].includes(selectedProjectType) && (
-                  <div className="space-y-1">
-                    <Label className="text-xs text-slate-500">
-                      Block <span className="text-red-500">*</span>
-                    </Label>
-                    <Select
-                      value={formData.block_id || ""}
-                      onValueChange={(value) => {
-                        console.log("Block selected:", value);
-                        setFormData({ ...formData, block_id: value ?? "" });
-                        if (formErrors.block_id) {
-                          setFormErrors({ ...formErrors, block_id: "" });
-                        }
-                      }}
-                      disabled={
-                        !formData.assembly_id &&
-                        !["Country Project", "General Project"].includes(
-                          selectedProjectType,
-                        )
-                      }
-                    >
-                      <SelectTrigger
-                        className={formErrors.block_id ? "border-red-500" : ""}
-                      >
-                        <SelectValue placeholder="-- Select Block --">
-                          {formData.block_id
-                            ? getDisplayName(
-                                formData.block_id,
-                                hierarchyData.blocks,
-                                "-- Select Block --",
-                              )
-                            : "-- Select Block --"}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="">-- Select Block --</SelectItem>
-                        {hierarchyData.blocks.map((item) => (
-                          <SelectItem key={item.id} value={item.id}>
-                            {item.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {formErrors.block_id && (
-                      <p className="text-xs text-red-500">
-                        {formErrors.block_id}
-                      </p>
-                    )}
-                    {!formData.assembly_id &&
-                      !["Country Project", "General Project"].includes(
-                        selectedProjectType,
-                      ) && (
-                        <p className="text-xs text-amber-500">
-                          Please select Assembly first
-                        </p>
-                      )}
-                  </div>
-                )}
-
-                {/* Panchayat Ward - Show for Assembly, General projects */}
-                {["Assembly Project", "General Project"].includes(
-                  selectedProjectType,
-                ) && (
-                  <div className="space-y-1">
-                    <Label className="text-xs text-slate-500">
-                      Panchayat/Ward{" "}
-                      <span className="text-slate-400">(Optional)</span>
-                    </Label>
-                    <Select
-                      value={formData.panchayat_ward_id || ""}
-                      onValueChange={(value) => {
-                        setFormData({
-                          ...formData,
-                          panchayat_ward_id: value ?? "",
-                        });
-                      }}
-                      disabled={!formData.block_id}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="-- Select Panchayat Ward --">
-                          {formData.panchayat_ward_id
-                            ? getDisplayName(
-                                formData.panchayat_ward_id,
-                                hierarchyData.panchayatWards,
-                                "-- Select Panchayat Ward --",
-                              )
-                            : "-- Select Panchayat Ward --"}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="">
-                          -- Select Panchayat Ward --
-                        </SelectItem>
-                        {hierarchyData.panchayatWards.map((item) => (
-                          <SelectItem key={item.id} value={item.id}>
-                            {item.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {!formData.block_id && (
-                      <p className="text-xs text-amber-500">
-                        Please select Block first
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {/* Polling Booth - Show for Assembly, General projects */}
-                {["Assembly Project", "General Project"].includes(
-                  selectedProjectType,
-                ) && (
-                  <div className="space-y-1">
-                    <Label className="text-xs text-slate-500">
-                      Polling Booth{" "}
-                      <span className="text-slate-400">(Optional)</span>
-                    </Label>
-                    <Select
-                      value={formData.polling_booth_id || ""}
-                      onValueChange={(value) => {
-                        setFormData({
-                          ...formData,
-                          polling_booth_id: value ?? "",
-                        });
-                      }}
-                      disabled={!formData.panchayat_ward_id}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="-- Select Polling Booth --">
-                          {formData.polling_booth_id
-                            ? getDisplayName(
-                                formData.polling_booth_id,
-                                hierarchyData.pollingBooths,
-                                "-- Select Polling Booth --",
-                              )
-                            : "-- Select Polling Booth --"}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="">
-                          -- Select Polling Booth --
-                        </SelectItem>
-                        {hierarchyData.pollingBooths.map((item) => (
-                          <SelectItem key={item.id} value={item.id}>
-                            {item.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {!formData.panchayat_ward_id && (
-                      <p className="text-xs text-amber-500">
-                        Please select Panchayat Ward first
-                      </p>
-                    )}
-                  </div>
+                  >
+                    <SelectValue placeholder="Select Fund Source" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {fundSources.map((source) => (
+                      <SelectItem key={source} value={source}>
+                        {source}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {formErrors.fund_source && (
+                  <p className="text-xs text-red-500">
+                    {formErrors.fund_source}
+                  </p>
                 )}
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="village">Village</Label>
-              <Input
-                id="village"
-                placeholder="Enter village name"
-                value={formData.village || ""}
-                onChange={(e) =>
-                  setFormData({ ...formData, village: e.target.value })
-                }
-              />
+            {/* ===== LOCATION HIERARCHY ===== */}
+            <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
+              <div className="mb-3">
+                <Label className="text-sm font-semibold">
+                  Location Hierarchy
+                </Label>
+                <p className="text-xs text-slate-400">
+                  Select location details for the project
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {/* Assembly */}
+                <div className="space-y-1">
+                  <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Assembly{" "}
+                    {["Assembly Project", "State Project"].includes(
+                      selectedProjectType,
+                    ) && <span className="text-red-500">*</span>}
+                  </Label>
+                  <Select
+                    value={formData.assembly_id || ""}
+                    onValueChange={(value: string | null) => {
+                      setFormData({
+                        ...formData,
+                        assembly_id: value ?? "",
+                        block_id: "",
+                        panchayat_ward_id: "",
+                        polling_booth_id: "",
+                      });
+                      if (formErrors.assembly_id) {
+                        setFormErrors({ ...formErrors, assembly_id: "" });
+                      }
+                    }}
+                    disabled={
+                      !["Assembly Project", "State Project"].includes(
+                        selectedProjectType,
+                      )
+                    }
+                  >
+                    <SelectTrigger
+                      className={cn(
+                        "h-8 text-xs",
+                        formErrors.assembly_id && "border-red-500",
+                        !["Assembly Project", "State Project"].includes(
+                          selectedProjectType,
+                        ) &&
+                          "bg-slate-100 dark:bg-slate-800 cursor-not-allowed opacity-60",
+                      )}
+                    >
+                      <SelectValue placeholder="Select Assembly" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">Select Assembly</SelectItem>
+                      {hierarchyData.assemblies.map((item) => (
+                        <SelectItem key={item.id} value={item.id}>
+                          {item.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {formErrors.assembly_id && (
+                    <p className="text-[10px] text-red-500">
+                      {formErrors.assembly_id}
+                    </p>
+                  )}
+                </div>
+
+                {/* Block */}
+                <div className="space-y-1">
+                  <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Block{" "}
+                    {[
+                      "Assembly Project",
+                      "State Project",
+                      "Country Project",
+                      "General Project",
+                    ].includes(selectedProjectType) && (
+                      <span className="text-red-500">*</span>
+                    )}
+                  </Label>
+                  <Select
+                    value={formData.block_id || ""}
+                    onValueChange={(value: string | null) => {
+                      setFormData({
+                        ...formData,
+                        block_id: value ?? "",
+                        panchayat_ward_id: "",
+                        polling_booth_id: "",
+                      });
+                      if (formErrors.block_id) {
+                        setFormErrors({ ...formErrors, block_id: "" });
+                      }
+                    }}
+                    disabled={
+                      ![
+                        "Assembly Project",
+                        "State Project",
+                        "Country Project",
+                        "General Project",
+                      ].includes(selectedProjectType) ||
+                      (!formData.assembly_id &&
+                        !["Country Project", "General Project"].includes(
+                          selectedProjectType,
+                        ))
+                    }
+                  >
+                    <SelectTrigger
+                      className={cn(
+                        "h-8 text-xs",
+                        formErrors.block_id && "border-red-500",
+                        (![
+                          "Assembly Project",
+                          "State Project",
+                          "Country Project",
+                          "General Project",
+                        ].includes(selectedProjectType) ||
+                          (!formData.assembly_id &&
+                            !["Country Project", "General Project"].includes(
+                              selectedProjectType,
+                            ))) &&
+                          "bg-slate-100 dark:bg-slate-800 cursor-not-allowed opacity-60",
+                      )}
+                    >
+                      <SelectValue placeholder="Select Block" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">Select Block</SelectItem>
+                      {hierarchyData.blocks.map((item) => (
+                        <SelectItem key={item.id} value={item.id}>
+                          {item.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {formErrors.block_id && (
+                    <p className="text-[10px] text-red-500">
+                      {formErrors.block_id}
+                    </p>
+                  )}
+                </div>
+
+                {/* Panchayat Ward */}
+                <div className="space-y-1">
+                  <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Panchayat/Ward
+                    <span className="text-slate-400 text-[10px] font-normal ml-1">
+                      Optional
+                    </span>
+                  </Label>
+                  <Select
+                    value={formData.panchayat_ward_id || ""}
+                    onValueChange={(value: string | null) => {
+                      setFormData({
+                        ...formData,
+                        panchayat_ward_id: value ?? "",
+                        polling_booth_id: "",
+                      });
+                    }}
+                    disabled={
+                      !["Assembly Project", "General Project"].includes(
+                        selectedProjectType,
+                      ) || !formData.block_id
+                    }
+                  >
+                    <SelectTrigger
+                      className={cn(
+                        "h-8 text-xs",
+                        (!["Assembly Project", "General Project"].includes(
+                          selectedProjectType,
+                        ) ||
+                          !formData.block_id) &&
+                          "bg-slate-100 dark:bg-slate-800 cursor-not-allowed opacity-60",
+                      )}
+                    >
+                      <SelectValue placeholder="Select Panchayat Ward" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">Select Panchayat Ward</SelectItem>
+                      {hierarchyData.panchayatWards.map((item) => (
+                        <SelectItem key={item.id} value={item.id}>
+                          {item.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Polling Booth */}
+                <div className="space-y-1">
+                  <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Polling Booth
+                    <span className="text-slate-400 text-[10px] font-normal ml-1">
+                      Optional
+                    </span>
+                  </Label>
+                  <Select
+                    value={formData.polling_booth_id || ""}
+                    onValueChange={(value: string | null) => {
+                      setFormData({
+                        ...formData,
+                        polling_booth_id: value ?? "",
+                      });
+                    }}
+                    disabled={
+                      !["Assembly Project", "General Project"].includes(
+                        selectedProjectType,
+                      ) || !formData.panchayat_ward_id
+                    }
+                  >
+                    <SelectTrigger
+                      className={cn(
+                        "h-8 text-xs",
+                        (!["Assembly Project", "General Project"].includes(
+                          selectedProjectType,
+                        ) ||
+                          !formData.panchayat_ward_id) &&
+                          "bg-slate-100 dark:bg-slate-800 cursor-not-allowed opacity-60",
+                      )}
+                    >
+                      <SelectValue placeholder="Select Polling Booth" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">Select Polling Booth</SelectItem>
+                      {hierarchyData.pollingBooths.map((item) => (
+                        <SelectItem key={item.id} value={item.id}>
+                          {item.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Village */}
+                <div className="space-y-1">
+                  <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Village
+                    <span className="text-slate-400 text-[10px] font-normal ml-1">
+                      Optional
+                    </span>
+                  </Label>
+                  <Input
+                    placeholder="Enter village name"
+                    value={formData.village || ""}
+                    onChange={(e) =>
+                      setFormData({ ...formData, village: e.target.value })
+                    }
+                    className="h-8 text-xs"
+                  />
+                </div>
+
+                {/* District */}
+                <div className="space-y-1">
+                  <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    District
+                    <span className="text-slate-400 text-[10px] font-normal ml-1">
+                      Auto-detected
+                    </span>
+                  </Label>
+                  <Input
+                    value={
+                      formData.assembly_id
+                        ? getDisplayName(
+                            formData.assembly_id,
+                            hierarchyData.assemblies,
+                            "",
+                          )
+                        : "Select Assembly first"
+                    }
+                    disabled
+                    className="h-8 text-xs bg-slate-50 dark:bg-slate-800 cursor-not-allowed opacity-70"
+                  />
+                </div>
+              </div>
             </div>
 
+            {/* ===== BUDGET & DATES ===== */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="budget">Budget (₹) *</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="budget" className="text-xs font-medium">
+                  Budget (₹) <span className="text-red-500">*</span>
+                </Label>
                 <Input
                   id="budget"
                   type="number"
@@ -2878,20 +3141,27 @@ export default function DevelopmentProjectsPage() {
                   value={formData.budget || ""}
                   onChange={(e) => {
                     const val = parseFloat(e.target.value) || 0;
-                    console.log("Budget set to:", val);
                     setFormData({ ...formData, budget: val });
                     if (formErrors.budget) {
                       setFormErrors({ ...formErrors, budget: "" });
                     }
                   }}
-                  className={formErrors.budget ? "border-red-500" : ""}
+                  className={cn(
+                    "h-9 text-sm",
+                    formErrors.budget && "border-red-500",
+                  )}
                 />
                 {formErrors.budget && (
-                  <p className="text-sm text-red-500">{formErrors.budget}</p>
+                  <p className="text-xs text-red-500">{formErrors.budget}</p>
                 )}
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="allocated_amount">Allocated Amount (₹)</Label>
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="allocated_amount"
+                  className="text-xs font-medium"
+                >
+                  Allocated Amount (₹)
+                </Label>
                 <Input
                   id="allocated_amount"
                   type="number"
@@ -2903,13 +3173,17 @@ export default function DevelopmentProjectsPage() {
                       allocated_amount: parseFloat(e.target.value) || 0,
                     })
                   }
+                  className="h-9 text-sm"
                 />
               </div>
             </div>
 
+            {/* ===== DATES ===== */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="start_date">Start Date</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="start_date" className="text-xs font-medium">
+                  Start Date
+                </Label>
                 <Input
                   id="start_date"
                   type="date"
@@ -2917,10 +3191,16 @@ export default function DevelopmentProjectsPage() {
                   onChange={(e) =>
                     setFormData({ ...formData, start_date: e.target.value })
                   }
+                  className="h-9 text-sm"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="expected_completion">Expected Completion</Label>
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="expected_completion"
+                  className="text-xs font-medium"
+                >
+                  Expected Completion
+                </Label>
                 <Input
                   id="expected_completion"
                   type="date"
@@ -2931,27 +3211,19 @@ export default function DevelopmentProjectsPage() {
                       expected_completion: e.target.value,
                     })
                   }
+                  className="h-9 text-sm"
                 />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="actual_completion">Actual Completion</Label>
-              <Input
-                id="actual_completion"
-                type="date"
-                value={formData.actual_completion || ""}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    actual_completion: e.target.value,
-                  })
-                }
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="progress_percentage">Progress (%)</Label>
+            {/* ===== PROGRESS ===== */}
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="progress_percentage"
+                className="text-xs font-medium"
+              >
+                Progress (%)
+              </Label>
               <Input
                 id="progress_percentage"
                 type="number"
@@ -2965,55 +3237,52 @@ export default function DevelopmentProjectsPage() {
                     progress_percentage: parseFloat(e.target.value) || 0,
                   })
                 }
+                className="h-9 text-sm"
               />
             </div>
 
-            <div className="space-y-2">
+            {/* ===== LOCATION PICKER ===== */}
+            <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label>Location</Label>
+                <Label className="text-xs font-medium">Location</Label>
                 <Button
                   variant="outline"
                   size="sm"
                   type="button"
                   onClick={() => setIsLocationPickerOpen(true)}
+                  className="h-8 text-xs"
                 >
-                  <MapPin className="h-4 w-4 mr-2" />
+                  <MapPin className="h-3.5 w-3.5 mr-1.5" />
                   Pick Location
                 </Button>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <Label className="text-xs text-slate-500">Latitude</Label>
-                  <Input
-                    type="number"
-                    step="any"
-                    placeholder="Enter latitude"
-                    value={formData.latitude || ""}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        latitude: parseFloat(e.target.value) || undefined,
-                      })
-                    }
-                    className="font-mono"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs text-slate-500">Longitude</Label>
-                  <Input
-                    type="number"
-                    step="any"
-                    placeholder="Enter longitude"
-                    value={formData.longitude || ""}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        longitude: parseFloat(e.target.value) || undefined,
-                      })
-                    }
-                    className="font-mono"
-                  />
-                </div>
+                <Input
+                  type="number"
+                  step="any"
+                  placeholder="Latitude"
+                  value={formData.latitude || ""}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      latitude: parseFloat(e.target.value) || undefined,
+                    })
+                  }
+                  className="h-9 text-sm font-mono"
+                />
+                <Input
+                  type="number"
+                  step="any"
+                  placeholder="Longitude"
+                  value={formData.longitude || ""}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      longitude: parseFloat(e.target.value) || undefined,
+                    })
+                  }
+                  className="h-9 text-sm font-mono"
+                />
               </div>
               {formData.latitude && formData.longitude && (
                 <div className="flex items-center gap-2 text-xs text-green-600">
@@ -3026,8 +3295,11 @@ export default function DevelopmentProjectsPage() {
               )}
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="location_address">Location Address</Label>
+            {/* ===== ADDRESS ===== */}
+            <div className="space-y-1.5">
+              <Label htmlFor="location_address" className="text-xs font-medium">
+                Location Address
+              </Label>
               <Input
                 id="location_address"
                 placeholder="Enter location address"
@@ -3035,11 +3307,15 @@ export default function DevelopmentProjectsPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, location_address: e.target.value })
                 }
+                className="h-9 text-sm"
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
+            {/* ===== DESCRIPTION ===== */}
+            <div className="space-y-1.5">
+              <Label htmlFor="description" className="text-xs font-medium">
+                Description
+              </Label>
               <Textarea
                 id="description"
                 placeholder="Enter project description"
@@ -3048,9 +3324,11 @@ export default function DevelopmentProjectsPage() {
                   setFormData({ ...formData, description: e.target.value })
                 }
                 rows={3}
+                className="text-sm resize-none"
               />
             </div>
 
+            {/* ===== IMAGES ===== */}
             <ImageUploadSection
               images={formImages}
               onAddImage={handleAddImage}
@@ -3064,13 +3342,14 @@ export default function DevelopmentProjectsPage() {
               variant="outline"
               onClick={closeDialog}
               disabled={submitting}
+              className="cursor-pointer"
             >
               Cancel
             </Button>
             <Button
               onClick={handleSubmit}
               disabled={submitting}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-red-600 hover:bg-red-700 text-white cursor-pointer"
             >
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {editingItem ? "Update" : "Create"}
@@ -3103,10 +3382,14 @@ export default function DevelopmentProjectsPage() {
             <Button
               variant="outline"
               onClick={() => setIsLocationPickerOpen(false)}
+              className="cursor-pointer"
             >
               Cancel
             </Button>
-            <Button onClick={() => setIsLocationPickerOpen(false)}>
+            <Button
+              onClick={() => setIsLocationPickerOpen(false)}
+              className="cursor-pointer"
+            >
               <CheckCircle className="h-4 w-4 mr-2" />
               Confirm Location
             </Button>
@@ -3273,6 +3556,7 @@ export default function DevelopmentProjectsPage() {
             <Button
               variant="outline"
               onClick={() => setIsViewDialogOpen(false)}
+              className="cursor-pointer"
             >
               Close
             </Button>
@@ -3282,6 +3566,7 @@ export default function DevelopmentProjectsPage() {
                   setIsViewDialogOpen(false);
                   openEditDialog(viewingItem);
                 }}
+                className="cursor-pointer"
               >
                 <Pencil className="h-4 w-4 mr-2" />
                 Edit
@@ -3305,15 +3590,20 @@ export default function DevelopmentProjectsPage() {
             <Button
               variant="outline"
               onClick={() => setIsDeleteDialogOpen(false)}
+              className="cursor-pointer"
             >
               Cancel
             </Button>
-            <Button variant="destructive" onClick={handleDelete}>
+            <Button
+              variant="destructive"
+              onClick={handleDelete}
+              className="cursor-pointer"
+            >
               Delete
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </motion.div>
   );
 }

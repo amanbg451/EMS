@@ -247,17 +247,35 @@ export default function ServicesManagement() {
 
     setIsSubmitting(true);
     try {
-      await servicesAPI.assignServices(selectedClientId, selectedServices);
+      // ✅ FIX: Convert selected service IDs to service codes
+      const serviceCodes = selectedServices
+        .map((serviceId) => {
+          const service = services.find((s) => s.id === serviceId);
+          return service?.service_code;
+        })
+        .filter((code) => code !== undefined) as string[];
+
+      if (serviceCodes.length === 0) {
+        toast.error("Error", {
+          description: "No valid services selected.",
+        });
+        return;
+      }
+
+      await servicesAPI.assignServices(selectedClientId, serviceCodes);
       toast.success("Services Assigned", {
-        description: `${selectedServices.length} services assigned to ${selectedClient?.client_name}.`,
+        description: `${serviceCodes.length} services assigned to ${selectedClient?.client_name}.`,
       });
       await fetchClientServices(selectedClientId);
       setIsAssignDialogOpen(false);
       setSelectedServices([]);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error assigning services:", error);
+      const errorMsg =
+        error.response?.data?.detail ||
+        "Could not assign services. Please try again.";
       toast.error("Assignment Failed", {
-        description: "Could not assign services. Please try again.",
+        description: errorMsg,
       });
     } finally {
       setIsSubmitting(false);
@@ -290,7 +308,12 @@ export default function ServicesManagement() {
   const handleRemoveAllServices = async () => {
     if (!selectedClientId) return;
 
-    if (!confirm(`Are you sure you want to remove all services from ${selectedClient?.client_name}?`)) return;
+    if (
+      !confirm(
+        `Are you sure you want to remove all services from ${selectedClient?.client_name}?`
+      )
+    )
+      return;
 
     try {
       await servicesAPI.removeAllServices(selectedClientId);
@@ -322,9 +345,10 @@ export default function ServicesManagement() {
     setSearchTerm("");
   };
 
-  const filteredServices = services.filter((service) =>
-    service.service_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    service.service_code.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredServices = services.filter(
+    (service) =>
+      service.service_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      service.service_code.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const selectedClient = clients.find((c) => c.id === selectedClientId);

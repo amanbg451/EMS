@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { useMapEvents } from 'react-leaflet';
+import { useMapEvents } from "react-leaflet";
 import dynamic from "next/dynamic";
 import {
   ArrowLeft,
@@ -32,6 +32,8 @@ import {
   ExternalLink,
   Search,
   Maximize2,
+  RefreshCw,
+  WifiOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -69,6 +71,9 @@ import {
   type ClientUser,
 } from "@/app/services/api";
 import type { DevelopmentProject, FlatHierarchyItem } from "@/app/services/api";
+import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 // Import Leaflet CSS (this is safe on server)
 import "leaflet/dist/leaflet.css";
@@ -342,6 +347,15 @@ const EditProjectModal = ({
     pollingBooths: [],
   });
 
+  const fundSources = [
+    "General",
+    "MLA-LAD",
+    "MP-LAD",
+    "State",
+    "Central",
+    "Other",
+  ];
+
   const projectTypes = [
     "Infrastructure",
     "Water Supply",
@@ -365,6 +379,9 @@ const EditProjectModal = ({
       });
     } catch (error) {
       console.error("Error fetching hierarchy data:", error);
+      toast.error("Failed to Load Hierarchy", {
+        description: "Could not load hierarchy data.",
+      });
     }
   };
 
@@ -385,6 +402,9 @@ const EditProjectModal = ({
       }
     } catch (error) {
       console.error("Error fetching images:", error);
+      toast.error("Failed to Load Images", {
+        description: "Could not load project images.",
+      });
     }
   };
 
@@ -661,7 +681,9 @@ const EditProjectModal = ({
       }
 
       if (fieldsToUpdate.length === 0) {
-        alert("No fields to update. Please change at least one field.");
+        toast.info("No Changes", {
+          description: "No fields to update. Please change at least one field.",
+        });
         setSubmitting(false);
         return;
       }
@@ -673,13 +695,19 @@ const EditProjectModal = ({
 
       onUpdate();
       onClose();
+      toast.success("Updated Successfully", {
+        description: "Project has been updated.",
+      });
     } catch (error: any) {
       console.error("Error updating project:", error);
       const errorMsg =
         error.response?.data?.detail ||
         error.response?.data?.message ||
         "Failed to update project. Please try again.";
-      alert(typeof errorMsg === "string" ? errorMsg : JSON.stringify(errorMsg));
+      toast.error("Update Failed", {
+        description:
+          typeof errorMsg === "string" ? errorMsg : "Please try again.",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -694,7 +722,6 @@ const EditProjectModal = ({
     const [tempLat, setTempLat] = useState(latitude || 12.9716);
     const [tempLng, setTempLng] = useState(longitude || 77.5946);
 
-    // Add the MapClickHandler component inside LocationPicker
     const MapClickHandler = ({
       onMapClick,
     }: {
@@ -766,11 +793,15 @@ const EditProjectModal = ({
           setTempLng(lng);
           onLocationChange(lat, lng);
         } else {
-          alert("Location not found. Please try a different search term.");
+          toast.error("Location Not Found", {
+            description: "Please try a different search term.",
+          });
         }
       } catch (error) {
         console.error("Error searching location:", error);
-        alert("Error searching location. Please try again.");
+        toast.error("Search Failed", {
+          description: "Error searching location. Please try again.",
+        });
       } finally {
         setSearching(false);
       }
@@ -778,7 +809,9 @@ const EditProjectModal = ({
 
     const handleUseCurrentLocation = () => {
       if (!navigator.geolocation) {
-        alert("Geolocation is not supported by your browser.");
+        toast.error("Not Supported", {
+          description: "Geolocation is not supported by your browser.",
+        });
         return;
       }
       navigator.geolocation.getCurrentPosition(
@@ -790,12 +823,16 @@ const EditProjectModal = ({
           setTempLat(lat);
           setTempLng(lng);
           onLocationChange(lat, lng);
+          toast.success("Location Found", {
+            description: "Your current location has been set.",
+          });
         },
         (error) => {
           console.error("Error getting location:", error);
-          alert(
-            "Unable to get your location. Please check your browser permissions.",
-          );
+          toast.error("Location Failed", {
+            description:
+              "Unable to get your location. Please check permissions.",
+          });
         },
       );
     };
@@ -804,6 +841,9 @@ const EditProjectModal = ({
       onLocationChange(tempLat, tempLng);
       setCurrentLat(tempLat);
       setCurrentLng(tempLng);
+      toast.success("Location Set", {
+        description: `Coordinates: ${tempLat.toFixed(6)}, ${tempLng.toFixed(6)}`,
+      });
     };
 
     return (
@@ -822,6 +862,7 @@ const EditProjectModal = ({
               onClick={handleSearch}
               disabled={searching}
               size="sm"
+              className="cursor-pointer"
             >
               {searching ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -834,6 +875,7 @@ const EditProjectModal = ({
               onClick={handleUseCurrentLocation}
               size="sm"
               title="Use my current location"
+              className="cursor-pointer"
             >
               <MapPin className="h-4 w-4" />
             </Button>
@@ -889,7 +931,9 @@ const EditProjectModal = ({
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1">
-            <Label className="text-xs text-slate-500">Latitude</Label>
+            <Label className="text-xs text-slate-500 cursor-pointer">
+              Latitude
+            </Label>
             <Input
               type="number"
               step="any"
@@ -899,7 +943,9 @@ const EditProjectModal = ({
             />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-slate-500">Longitude</Label>
+            <Label className="text-xs text-slate-500 cursor-pointer">
+              Longitude
+            </Label>
             <Input
               type="number"
               step="any"
@@ -911,7 +957,12 @@ const EditProjectModal = ({
         </div>
 
         <div className="flex justify-end">
-          <Button variant="default" size="sm" onClick={handleApplyCoordinates}>
+          <Button
+            variant="default"
+            size="sm"
+            onClick={handleApplyCoordinates}
+            className="cursor-pointer"
+          >
             <MapPin className="h-4 w-4 mr-2" />
             Apply Coordinates
           </Button>
@@ -922,32 +973,40 @@ const EditProjectModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
+      // EditProjectModal - Inside DialogContent
       <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Project</DialogTitle>
           <DialogDescription>
-            Update project details - only changed fields will be updated. New
-            images will be appended to existing ones.
+            Update project details - only changed fields will be updated.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
-          {/* Project Code & Name */}
+          {/* Row 1: Project Code & Name */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="edit_project_code">Project Code</Label>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="edit_project_code"
+                className="text-xs font-medium"
+              >
+                Project Code
+              </Label>
               <Input
                 id="edit_project_code"
                 value={formData.project_code || ""}
                 disabled
-                className="bg-slate-100 dark:bg-slate-800"
+                className="h-9 text-sm bg-slate-100 dark:bg-slate-800 cursor-not-allowed opacity-70"
               />
-              <p className="text-xs text-slate-400">
-                Project code cannot be changed
-              </p>
+              <p className="text-[10px] text-slate-400">Cannot be changed</p>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="edit_project_name">Project Name *</Label>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="edit_project_name"
+                className="text-xs font-medium"
+              >
+                Project Name <span className="text-red-500">*</span>
+              </Label>
               <Input
                 id="edit_project_name"
                 placeholder="Enter project name"
@@ -955,20 +1014,28 @@ const EditProjectModal = ({
                 onChange={(e) =>
                   handleInputChange("project_name", e.target.value)
                 }
-                className={formErrors.project_name ? "border-red-500" : ""}
+                className={cn(
+                  "h-9 text-sm",
+                  formErrors.project_name && "border-red-500",
+                )}
               />
               {formErrors.project_name && (
-                <p className="text-sm text-red-500">
+                <p className="text-xs text-red-500">
                   {formErrors.project_name}
                 </p>
               )}
             </div>
           </div>
 
-          {/* Project Type & Status */}
+          {/* Row 2: Project Type & Status */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="edit_project_type">Project Type *</Label>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="edit_project_type"
+                className="text-xs font-medium"
+              >
+                Project Type <span className="text-red-500">*</span>
+              </Label>
               <Select
                 value={formData.project_type || ""}
                 onValueChange={(value) =>
@@ -976,7 +1043,10 @@ const EditProjectModal = ({
                 }
               >
                 <SelectTrigger
-                  className={formErrors.project_type ? "border-red-500" : ""}
+                  className={cn(
+                    "h-9 text-sm",
+                    formErrors.project_type && "border-red-500",
+                  )}
                 >
                   <SelectValue placeholder="Select Type" />
                 </SelectTrigger>
@@ -989,20 +1059,25 @@ const EditProjectModal = ({
                 </SelectContent>
               </Select>
               {formErrors.project_type && (
-                <p className="text-sm text-red-500">
+                <p className="text-xs text-red-500">
                   {formErrors.project_type}
                 </p>
               )}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="edit_project_status">Status</Label>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="edit_project_status"
+                className="text-xs font-medium"
+              >
+                Status
+              </Label>
               <Select
                 value={formData.project_status || "Planning"}
                 onValueChange={(value) =>
                   handleInputChange("project_status", value)
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger className="h-9 text-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1017,172 +1092,34 @@ const EditProjectModal = ({
             </div>
           </div>
 
-          {/* Location Hierarchy */}
-          <div className="space-y-2">
-            <Label>Location Hierarchy</Label>
-            <div className="grid grid-cols-3 gap-3">
-              <div className="space-y-1">
-                <Label className="text-xs text-slate-500">District *</Label>
-                <Select
-                  value={formData.district_id || ""}
-                  onValueChange={(value) => {
-                    handleInputChange("district_id", value);
-                    handleInputChange("assembly_id", "");
-                    handleInputChange("block_id", "");
-                  }}
-                >
-                  <SelectTrigger
-                    className={formErrors.district_id ? "border-red-500" : ""}
-                  >
-                    <SelectValue placeholder="Select">
-                      {getFormDistrictDisplayName(formData.district_id || "")}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {hierarchyData.districts.map((item) => (
-                      <SelectItem key={item.id} value={item.id}>
-                        {item.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {formErrors.district_id && (
-                  <p className="text-xs text-red-500">
-                    {formErrors.district_id}
-                  </p>
-                )}
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs text-slate-500">Assembly *</Label>
-                <Select
-                  value={formData.assembly_id || ""}
-                  onValueChange={(value) => {
-                    handleInputChange("assembly_id", value);
-                    handleInputChange("block_id", "");
-                  }}
-                  disabled={!formData.district_id}
-                >
-                  <SelectTrigger
-                    className={formErrors.assembly_id ? "border-red-500" : ""}
-                  >
-                    <SelectValue placeholder="Select">
-                      {getFormAssemblyDisplayName(formData.assembly_id || "")}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {hierarchyData.assemblies.map((item) => (
-                      <SelectItem key={item.id} value={item.id}>
-                        {item.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {formErrors.assembly_id && (
-                  <p className="text-xs text-red-500">
-                    {formErrors.assembly_id}
-                  </p>
-                )}
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs text-slate-500">Block *</Label>
-                <Select
-                  value={formData.block_id || ""}
-                  onValueChange={(value) =>
-                    handleInputChange("block_id", value)
-                  }
-                  disabled={!formData.assembly_id}
-                >
-                  <SelectTrigger
-                    className={formErrors.block_id ? "border-red-500" : ""}
-                  >
-                    <SelectValue placeholder="Select">
-                      {getFormBlockDisplayName(formData.block_id || "")}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {hierarchyData.blocks.map((item) => (
-                      <SelectItem key={item.id} value={item.id}>
-                        {item.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {formErrors.block_id && (
-                  <p className="text-xs text-red-500">{formErrors.block_id}</p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Panchayat Ward & Polling Booth */}
+          {/* Row 3: Fund Source (Edit modal may have fewer fields) */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="edit_panchayat_ward_id">Panchayat / Ward</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit_fund_source" className="text-xs font-medium">
+                Fund Source <span className="text-red-500">*</span>
+              </Label>
               <Select
-                value={formData.panchayat_ward_id || ""}
+                value={formData.fund_source || "General"}
                 onValueChange={(value) =>
-                  handleInputChange("panchayat_ward_id", value)
+                  handleInputChange("fund_source", value)
                 }
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select Panchayat Ward">
-                    {getFormPanchayatWardDisplayName(
-                      formData.panchayat_ward_id || "",
-                    )}
-                  </SelectValue>
+                <SelectTrigger className="h-9 text-sm">
+                  <SelectValue placeholder="Select Fund Source" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Select</SelectItem>
-                  {hierarchyData.panchayatWards.map((item) => (
-                    <SelectItem key={item.id} value={item.id}>
-                      {item.name}
+                  {fundSources.map((source) => (
+                    <SelectItem key={source} value={source}>
+                      {source}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="edit_polling_booth_id">Polling Booth</Label>
-              <Select
-                value={formData.polling_booth_id || ""}
-                onValueChange={(value) =>
-                  handleInputChange("polling_booth_id", value)
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select Polling Booth">
-                    {getFormPollingBoothDisplayName(
-                      formData.polling_booth_id || "",
-                    )}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="">Select</SelectItem>
-                  {hierarchyData.pollingBooths.map((item) => (
-                    <SelectItem key={item.id} value={item.id}>
-                      {item.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          {/* Village */}
-          <div className="space-y-2">
-            <Label htmlFor="edit_village">Village</Label>
-            <Input
-              id="edit_village"
-              placeholder="Enter village name"
-              value={formData.village || ""}
-              onChange={(e) => handleInputChange("village", e.target.value)}
-            />
-          </div>
-
-          {/* Budget & Allocated */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="edit_budget">Budget (₹) *</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit_budget" className="text-xs font-medium">
+                Budget (₹) <span className="text-red-500">*</span>
+              </Label>
               <Input
                 id="edit_budget"
                 type="number"
@@ -1191,14 +1128,24 @@ const EditProjectModal = ({
                 onChange={(e) =>
                   handleInputChange("budget", parseFloat(e.target.value) || 0)
                 }
-                className={formErrors.budget ? "border-red-500" : ""}
+                className={cn(
+                  "h-9 text-sm",
+                  formErrors.budget && "border-red-500",
+                )}
               />
               {formErrors.budget && (
-                <p className="text-sm text-red-500">{formErrors.budget}</p>
+                <p className="text-xs text-red-500">{formErrors.budget}</p>
               )}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="edit_allocated_amount">
+          </div>
+
+          {/* Row 4: Allocated Amount & Progress */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="edit_allocated_amount"
+                className="text-xs font-medium"
+              >
                 Allocated Amount (₹)
               </Label>
               <Input
@@ -1212,14 +1159,40 @@ const EditProjectModal = ({
                     parseFloat(e.target.value) || 0,
                   )
                 }
+                className="h-9 text-sm"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="edit_progress_percentage"
+                className="text-xs font-medium"
+              >
+                Progress (%)
+              </Label>
+              <Input
+                id="edit_progress_percentage"
+                type="number"
+                min="0"
+                max="100"
+                placeholder="0"
+                value={formData.progress_percentage || ""}
+                onChange={(e) =>
+                  handleInputChange(
+                    "progress_percentage",
+                    parseFloat(e.target.value) || 0,
+                  )
+                }
+                className="h-9 text-sm"
               />
             </div>
           </div>
 
-          {/* Dates */}
+          {/* Row 5: Dates */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="edit_start_date">Start Date</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit_start_date" className="text-xs font-medium">
+                Start Date
+              </Label>
               <Input
                 id="edit_start_date"
                 type="date"
@@ -1227,10 +1200,14 @@ const EditProjectModal = ({
                 onChange={(e) =>
                   handleInputChange("start_date", e.target.value)
                 }
+                className="h-9 text-sm"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="edit_expected_completion">
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="edit_expected_completion"
+                className="text-xs font-medium"
+              >
                 Expected Completion
               </Label>
               <Input
@@ -1240,76 +1217,266 @@ const EditProjectModal = ({
                 onChange={(e) =>
                   handleInputChange("expected_completion", e.target.value)
                 }
+                className="h-9 text-sm"
               />
             </div>
           </div>
 
-          {/* Progress */}
-          <div className="space-y-2">
-            <Label htmlFor="edit_progress_percentage">Progress (%)</Label>
-            <Input
-              id="edit_progress_percentage"
-              type="number"
-              min="0"
-              max="100"
-              placeholder="0"
-              value={formData.progress_percentage || ""}
-              onChange={(e) =>
-                handleInputChange(
-                  "progress_percentage",
-                  parseFloat(e.target.value) || 0,
-                )
-              }
-            />
+          {/* ===== LOCATION HIERARCHY ===== */}
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
+            <div className="mb-3">
+              <Label className="text-sm font-semibold">
+                Location Hierarchy
+              </Label>
+              <p className="text-xs text-slate-400">
+                Update location details for the project
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {/* Assembly */}
+              <div className="space-y-1">
+                <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                  Assembly <span className="text-red-500">*</span>
+                </Label>
+                <Select
+                  value={formData.assembly_id || ""}
+                  onValueChange={(value) => {
+                    handleInputChange("assembly_id", value);
+                    handleInputChange("block_id", "");
+                    handleInputChange("panchayat_ward_id", "");
+                    handleInputChange("polling_booth_id", "");
+                  }}
+                  disabled={!formData.district_id}
+                >
+                  <SelectTrigger
+                    className={cn(
+                      "h-8 text-xs",
+                      formErrors.assembly_id && "border-red-500",
+                      !formData.district_id &&
+                        "bg-slate-100 dark:bg-slate-800 cursor-not-allowed opacity-60",
+                    )}
+                  >
+                    <SelectValue placeholder="Select Assembly">
+                      {getFormAssemblyDisplayName(formData.assembly_id || "")}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">Select Assembly</SelectItem>
+                    {hierarchyData.assemblies.map((item) => (
+                      <SelectItem key={item.id} value={item.id}>
+                        {item.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {formErrors.assembly_id && (
+                  <p className="text-[10px] text-red-500">
+                    {formErrors.assembly_id}
+                  </p>
+                )}
+              </div>
+
+              {/* Block */}
+              <div className="space-y-1">
+                <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                  Block <span className="text-red-500">*</span>
+                </Label>
+                <Select
+                  value={formData.block_id || ""}
+                  onValueChange={(value) => {
+                    handleInputChange("block_id", value);
+                    handleInputChange("panchayat_ward_id", "");
+                    handleInputChange("polling_booth_id", "");
+                  }}
+                  disabled={!formData.assembly_id}
+                >
+                  <SelectTrigger
+                    className={cn(
+                      "h-8 text-xs",
+                      formErrors.block_id && "border-red-500",
+                      !formData.assembly_id &&
+                        "bg-slate-100 dark:bg-slate-800 cursor-not-allowed opacity-60",
+                    )}
+                  >
+                    <SelectValue placeholder="Select Block">
+                      {getFormBlockDisplayName(formData.block_id || "")}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">Select Block</SelectItem>
+                    {hierarchyData.blocks.map((item) => (
+                      <SelectItem key={item.id} value={item.id}>
+                        {item.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {formErrors.block_id && (
+                  <p className="text-[10px] text-red-500">
+                    {formErrors.block_id}
+                  </p>
+                )}
+              </div>
+
+              {/* Panchayat Ward */}
+              <div className="space-y-1">
+                <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                  Panchayat/Ward
+                  <span className="text-slate-400 text-[10px] font-normal ml-1">
+                    Optional
+                  </span>
+                </Label>
+                <Select
+                  value={formData.panchayat_ward_id || ""}
+                  onValueChange={(value) => {
+                    handleInputChange("panchayat_ward_id", value);
+                    handleInputChange("polling_booth_id", "");
+                  }}
+                  disabled={!formData.block_id}
+                >
+                  <SelectTrigger
+                    className={cn(
+                      "h-8 text-xs",
+                      !formData.block_id &&
+                        "bg-slate-100 dark:bg-slate-800 cursor-not-allowed opacity-60",
+                    )}
+                  >
+                    <SelectValue placeholder="Select Panchayat Ward">
+                      {getFormPanchayatWardDisplayName(
+                        formData.panchayat_ward_id || "",
+                      )}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">Select Panchayat Ward</SelectItem>
+                    {hierarchyData.panchayatWards.map((item) => (
+                      <SelectItem key={item.id} value={item.id}>
+                        {item.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Polling Booth */}
+              <div className="space-y-1">
+                <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                  Polling Booth
+                  <span className="text-slate-400 text-[10px] font-normal ml-1">
+                    Optional
+                  </span>
+                </Label>
+                <Select
+                  value={formData.polling_booth_id || ""}
+                  onValueChange={(value) =>
+                    handleInputChange("polling_booth_id", value)
+                  }
+                  disabled={!formData.panchayat_ward_id}
+                >
+                  <SelectTrigger
+                    className={cn(
+                      "h-8 text-xs",
+                      !formData.panchayat_ward_id &&
+                        "bg-slate-100 dark:bg-slate-800 cursor-not-allowed opacity-60",
+                    )}
+                  >
+                    <SelectValue placeholder="Select Polling Booth">
+                      {getFormPollingBoothDisplayName(
+                        formData.polling_booth_id || "",
+                      )}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">Select Polling Booth</SelectItem>
+                    {hierarchyData.pollingBooths.map((item) => (
+                      <SelectItem key={item.id} value={item.id}>
+                        {item.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Village */}
+              <div className="space-y-1">
+                <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                  Village
+                  <span className="text-slate-400 text-[10px] font-normal ml-1">
+                    Optional
+                  </span>
+                </Label>
+                <Input
+                  placeholder="Enter village name"
+                  value={formData.village || ""}
+                  onChange={(e) => handleInputChange("village", e.target.value)}
+                  className="h-8 text-xs"
+                />
+              </div>
+
+              {/* District */}
+              <div className="space-y-1">
+                <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                  District
+                  <span className="text-slate-400 text-[10px] font-normal ml-1">
+                    Auto-detected
+                  </span>
+                </Label>
+                <Input
+                  value={
+                    formData.district_id
+                      ? getFormDistrictDisplayName(formData.district_id)
+                      : "Select District first"
+                  }
+                  disabled
+                  className="h-8 text-xs bg-slate-50 dark:bg-slate-800 cursor-not-allowed opacity-70"
+                />
+              </div>
+            </div>
           </div>
 
-          {/* Location */}
-          <div className="space-y-2">
+          {/* ===== LOCATION PICKER ===== */}
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label>Location</Label>
+              <Label className="text-xs font-medium">Location</Label>
               <Button
                 variant="outline"
                 size="sm"
                 type="button"
                 onClick={() => setIsLocationPickerOpen(true)}
+                className="h-8 text-xs cursor-pointer"
               >
-                <MapPin className="h-4 w-4 mr-2" />
+                <MapPin className="h-3.5 w-3.5 mr-1.5" />
                 Pick Location
               </Button>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <Label className="text-xs text-slate-500">Latitude</Label>
-                <Input
-                  type="number"
-                  step="any"
-                  placeholder="Enter latitude"
-                  value={formData.latitude || ""}
-                  onChange={(e) =>
-                    handleInputChange(
-                      "latitude",
-                      parseFloat(e.target.value) || undefined,
-                    )
-                  }
-                  className="font-mono"
-                />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs text-slate-500">Longitude</Label>
-                <Input
-                  type="number"
-                  step="any"
-                  placeholder="Enter longitude"
-                  value={formData.longitude || ""}
-                  onChange={(e) =>
-                    handleInputChange(
-                      "longitude",
-                      parseFloat(e.target.value) || undefined,
-                    )
-                  }
-                  className="font-mono"
-                />
-              </div>
+              <Input
+                type="number"
+                step="any"
+                placeholder="Latitude"
+                value={formData.latitude || ""}
+                onChange={(e) =>
+                  handleInputChange(
+                    "latitude",
+                    parseFloat(e.target.value) || undefined,
+                  )
+                }
+                className="h-9 text-sm font-mono"
+              />
+              <Input
+                type="number"
+                step="any"
+                placeholder="Longitude"
+                value={formData.longitude || ""}
+                onChange={(e) =>
+                  handleInputChange(
+                    "longitude",
+                    parseFloat(e.target.value) || undefined,
+                  )
+                }
+                className="h-9 text-sm font-mono"
+              />
             </div>
             {formData.latitude && formData.longitude && (
               <div className="flex items-center gap-2 text-xs text-green-600">
@@ -1322,9 +1489,14 @@ const EditProjectModal = ({
             )}
           </div>
 
-          {/* Location Address */}
-          <div className="space-y-2">
-            <Label htmlFor="edit_location_address">Location Address</Label>
+          {/* ===== ADDRESS & DESCRIPTION ===== */}
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="edit_location_address"
+              className="text-xs font-medium"
+            >
+              Location Address
+            </Label>
             <Input
               id="edit_location_address"
               placeholder="Enter location address"
@@ -1332,26 +1504,30 @@ const EditProjectModal = ({
               onChange={(e) =>
                 handleInputChange("location_address", e.target.value)
               }
+              className="h-9 text-sm"
             />
           </div>
 
-          {/* Description */}
-          <div className="space-y-2">
-            <Label htmlFor="edit_description">Description</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="edit_description" className="text-xs font-medium">
+              Description
+            </Label>
             <Textarea
               id="edit_description"
               placeholder="Enter project description"
               value={formData.description || ""}
               onChange={(e) => handleInputChange("description", e.target.value)}
               rows={3}
+              className="text-sm resize-none"
             />
           </div>
 
+          {/* ===== IMAGES SECTION ===== */}
           {/* Existing Images */}
           {existingImages.length > 0 && (
             <div className="space-y-2">
-              <Label>Existing Images</Label>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <Label className="text-xs font-medium">Existing Images</Label>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {existingImages.map((image) => (
                   <div
                     key={image.id}
@@ -1364,28 +1540,28 @@ const EditProjectModal = ({
                     <img
                       src={image.image_url}
                       alt={image.caption || "Project image"}
-                      className="w-full h-32 object-cover"
+                      className="w-full h-24 object-cover"
                     />
                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-white hover:text-white hover:bg-white/20"
+                        className="h-7 w-7 text-white hover:text-white hover:bg-white/20 cursor-pointer"
                         onClick={() => handleSetPrimary(image.id, true)}
                         title="Set as primary"
                       >
-                        <CheckCircle className="h-4 w-4" />
+                        <CheckCircle className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                     {image.is_primary && (
-                      <div className="absolute top-2 left-2">
-                        <Badge className="bg-blue-500 text-white text-xs">
+                      <div className="absolute top-1 left-1">
+                        <Badge className="bg-blue-500 text-white text-[10px] px-1.5 py-0.5">
                           Primary
                         </Badge>
                       </div>
                     )}
-                    <div className="p-2">
-                      <p className="text-xs truncate">
+                    <div className="p-1.5">
+                      <p className="text-[10px] truncate">
                         {image.caption || "No caption"}
                       </p>
                     </div>
@@ -1398,7 +1574,7 @@ const EditProjectModal = ({
           {/* New Images Upload */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label>Add New Images (will be appended)</Label>
+              <Label className="text-xs font-medium">Add New Images</Label>
               <div className="relative">
                 <input
                   type="file"
@@ -1407,15 +1583,20 @@ const EditProjectModal = ({
                   onChange={handleFileUpload}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
-                <Button variant="outline" size="sm" type="button">
-                  <Upload className="h-4 w-4 mr-2" />
-                  Upload Images
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  className="h-8 text-xs cursor-pointer"
+                >
+                  <Upload className="h-3.5 w-3.5 mr-1.5" />
+                  Upload
                 </Button>
               </div>
             </div>
 
             {newImages.length > 0 ? (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {newImages.map((image) => (
                   <div
                     key={image.id}
@@ -1428,54 +1609,54 @@ const EditProjectModal = ({
                     <img
                       src={image.image_url}
                       alt={image.caption || "New image"}
-                      className="w-full h-32 object-cover"
+                      className="w-full h-24 object-cover"
                     />
                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-white hover:text-white hover:bg-white/20"
+                        className="h-7 w-7 text-white hover:text-white hover:bg-white/20 cursor-pointer"
                         onClick={() => handleSetPrimary(image.id, false)}
                         title="Set as primary"
                       >
-                        <CheckCircle className="h-4 w-4" />
+                        <CheckCircle className="h-3.5 w-3.5" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-red-400 hover:text-red-300 hover:bg-red-500/20"
+                        className="h-7 w-7 text-red-400 hover:text-red-300 hover:bg-red-500/20 cursor-pointer"
                         onClick={() => handleRemoveNewImage(image.id)}
                         title="Remove image"
                       >
-                        <X className="h-4 w-4" />
+                        <X className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                     {image.is_primary && (
-                      <div className="absolute top-2 left-2">
-                        <Badge className="bg-blue-500 text-white text-xs">
+                      <div className="absolute top-1 left-1">
+                        <Badge className="bg-blue-500 text-white text-[10px] px-1.5 py-0.5">
                           Primary
                         </Badge>
                       </div>
                     )}
-                    <div className="p-2">
+                    <div className="p-1.5">
                       <Input
                         value={image.caption}
                         onChange={(e) =>
                           handleUpdateCaption(image.id, e.target.value, false)
                         }
                         placeholder="Add caption..."
-                        className="h-7 text-xs"
+                        className="h-6 text-[10px]"
                       />
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg p-8 text-center">
-                <ImageIcon className="h-12 w-12 text-slate-400 mx-auto mb-3" />
-                <p className="text-sm text-slate-500">No new images added</p>
-                <p className="text-xs text-slate-400 mt-1">
-                  Click "Upload Images" to add new images
+              <div className="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg p-6 text-center">
+                <ImageIcon className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                <p className="text-xs text-slate-500">No new images added</p>
+                <p className="text-[10px] text-slate-400">
+                  Click "Upload" to add images
                 </p>
               </div>
             )}
@@ -1483,17 +1664,23 @@ const EditProjectModal = ({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button
+            variant="outline"
+            onClick={onClose}
+            className="cursor-pointer"
+          >
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={submitting}>
+          <Button
+            onClick={handleSubmit}
+            disabled={submitting}
+            className="bg-red-600 hover:bg-red-700 cursor-pointer"
+          >
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Update Project
           </Button>
         </DialogFooter>
       </DialogContent>
-
-      {/* Location Picker Dialog */}
       <Dialog
         open={isLocationPickerOpen}
         onOpenChange={setIsLocationPickerOpen}
@@ -1517,10 +1704,14 @@ const EditProjectModal = ({
             <Button
               variant="outline"
               onClick={() => setIsLocationPickerOpen(false)}
+              className="cursor-pointer"
             >
               Cancel
             </Button>
-            <Button onClick={() => setIsLocationPickerOpen(false)}>
+            <Button
+              onClick={() => setIsLocationPickerOpen(false)}
+              className="cursor-pointer"
+            >
               <CheckCircle className="h-4 w-4 mr-2" />
               Confirm Location
             </Button>
@@ -1541,6 +1732,7 @@ export default function ProjectDetailsPage() {
   const [images, setImages] = useState<ProjectImage[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -1635,6 +1827,9 @@ export default function ProjectDetailsPage() {
       });
     } catch (error) {
       console.error("Error fetching hierarchy data:", error);
+      toast.error("Failed to Load Hierarchy", {
+        description: "Could not load hierarchy data.",
+      });
     }
   };
 
@@ -1652,6 +1847,9 @@ export default function ProjectDetailsPage() {
       setAvailableUsers(response.items);
     } catch (error) {
       console.error("Error fetching client users:", error);
+      toast.error("Failed to Load Users", {
+        description: "Could not load client users.",
+      });
     } finally {
       setLoadingUsers(false);
     }
@@ -1666,12 +1864,34 @@ export default function ProjectDetailsPage() {
       if (data.client_id) {
         await fetchClientUsers();
       }
+      setRetryCount(0);
     } catch (err: any) {
       console.error("Error fetching project:", err);
-      if (err.response?.status === 404) {
+
+      if (err.code === "ERR_NETWORK" || err.message === "Network Error") {
+        setError(
+          "🚨 Cannot connect to server. Please check if the backend server is running.",
+        );
+        toast.error("Network Error", {
+          description: "Cannot connect to server. Please check your network.",
+        });
+      } else if (err.response?.status === 401) {
+        setError("🔒 Session expired. Please login again.");
+        toast.error("Session Expired", {
+          description: "Please login again to continue.",
+        });
+      } else if (err.response?.status === 404) {
         setError("Project not found");
+      } else if (err.response?.status === 500) {
+        setError("⚠️ Server error. Please try again later.");
+        toast.error("Server Error", {
+          description: "Please try again later.",
+        });
       } else {
-        setError("Failed to load project details. Please try again.");
+        setError("❌ Failed to load project details. Please try again.");
+        toast.error("Failed to Load", {
+          description: "Could not load project details. Please refresh.",
+        });
       }
     } finally {
       setLoading(false);
@@ -1717,6 +1937,16 @@ export default function ProjectDetailsPage() {
     }
   }, [projectId]);
 
+  useEffect(() => {
+    if (error && retryCount < 3) {
+      const timer = setTimeout(() => {
+        setRetryCount((prev) => prev + 1);
+        fetchProject();
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [error, retryCount, fetchProject]);
+
   const getDistrictName = (id: string) => {
     if (!id) return "N/A";
     const item = hierarchyData.districts.find((d) => d.id === id);
@@ -1751,9 +1981,15 @@ export default function ProjectDetailsPage() {
     try {
       setDeleting(true);
       await developmentProjectsAPI.deleteProject(projectId);
+      toast.success("Deleted Successfully", {
+        description: "Project has been deleted.",
+      });
       router.push("/election/development");
     } catch (error) {
       console.error("Error deleting project:", error);
+      toast.error("Delete Failed", {
+        description: "Could not delete project. Please try again.",
+      });
       setDeleting(false);
     }
   };
@@ -1769,59 +2005,44 @@ export default function ProjectDetailsPage() {
   const handleProjectUpdate = () => {
     fetchProject();
     fetchImages();
+    toast.success("Project Updated", {
+      description: "Project details have been updated.",
+    });
   };
 
-  // ✅ Handle checkpoint status update
   const handleUpdateCheckpointStatus = async (
     checkpointId: string,
     status: string,
     remarks?: string,
   ) => {
-    if (!selectedVisit) {
-      console.error("No selected visit");
-      return;
-    }
-    if (!checkpointId) {
-      console.error("No checkpoint ID provided");
-      alert("Cannot update checkpoint: Missing checkpoint ID");
-      return;
-    }
+    if (!selectedVisit || !checkpointId) return;
+
     try {
-      console.log(`Updating checkpoint ${checkpointId} to ${status}`);
       await developmentProjectsAPI.updateCheckpointStatus(
         checkpointId,
         status,
         remarks || "",
       );
-      // Refresh the visit details to show updated status
       const updatedVisit = await developmentProjectsAPI.getVisit(
         selectedVisit.id,
       );
-      console.log("Updated visit data:", updatedVisit);
       setSelectedVisit(updatedVisit);
-      // Also refresh the visits list
       await fetchVisits();
+      toast.success("Checkpoint Updated", {
+        description: `Checkpoint marked as ${status}`,
+      });
     } catch (error) {
       console.error("Error updating checkpoint status:", error);
-      alert("Failed to update checkpoint status. Please try again.");
+      toast.error("Update Failed", {
+        description: "Could not update checkpoint status.",
+      });
     }
   };
 
-  // ✅ Handle adding a checkpoint to an existing visit
   const handleAddCheckpoint = async () => {
-    if (!selectedVisit) {
-      alert("No visit selected");
-      return;
-    }
-
-    // Validate required fields
-    if (!newCheckpoint.checkpoint_name.trim()) {
-      alert("Please enter a checkpoint name");
-      return;
-    }
+    if (!selectedVisit || !newCheckpoint.checkpoint_name.trim()) return;
 
     try {
-      // Prepare the checkpoint data - match the API schema
       const checkpointData = {
         checkpoint_name: newCheckpoint.checkpoint_name,
         checkpoint_type: newCheckpoint.checkpoint_type || "General",
@@ -1830,29 +2051,17 @@ export default function ProjectDetailsPage() {
         checkpoint_status: newCheckpoint.checkpoint_status || "Pending",
       };
 
-      console.log(
-        "Adding checkpoint to visit:",
+      await developmentProjectsAPI.addCheckpoint(
         selectedVisit.id,
         checkpointData,
       );
 
-      const result = await developmentProjectsAPI.addCheckpoint(
-        selectedVisit.id,
-        checkpointData,
-      );
-
-      console.log("Checkpoint added:", result);
-
-      // Refresh the visit details to show the new checkpoint
       const updatedVisit = await developmentProjectsAPI.getVisit(
         selectedVisit.id,
       );
       setSelectedVisit(updatedVisit);
-
-      // Also refresh the visits list
       await fetchVisits();
 
-      // Close the dialog and reset the form
       setIsCheckpointDialogOpen(false);
       setNewCheckpoint({
         checkpoint_name: "",
@@ -1861,19 +2070,23 @@ export default function ProjectDetailsPage() {
         description: "",
         checkpoint_status: "Pending",
       });
+
+      toast.success("Checkpoint Added", {
+        description: "Checkpoint has been added successfully.",
+      });
     } catch (error) {
       console.error("Error adding checkpoint:", error);
-      alert("Failed to add checkpoint. Please try again.");
+      toast.error("Add Failed", {
+        description: "Could not add checkpoint. Please try again.",
+      });
     }
   };
 
   const handleCreateVisit = async () => {
-    if (!visitForm.visit_title.trim()) {
-      alert("Please enter a visit title");
-      return;
-    }
-    if (!visitForm.visit_date) {
-      alert("Please select a visit date");
+    if (!visitForm.visit_title.trim() || !visitForm.visit_date) {
+      toast.error("Validation Error", {
+        description: "Please fill in all required fields.",
+      });
       return;
     }
 
@@ -1923,19 +2136,19 @@ export default function ProjectDetailsPage() {
       await developmentProjectsAPI.createVisit(projectId, visitData);
       await fetchVisits();
       closeVisitDialog();
+
+      toast.success("Visit Scheduled", {
+        description: "Site visit has been scheduled successfully.",
+      });
     } catch (error: any) {
       console.error("Error creating visit:", error);
-      if (error.response) {
-        const errorMsg =
-          error.response.data?.detail ||
-          error.response.data?.message ||
-          "Failed to create visit. Please try again.";
-        alert(
-          typeof errorMsg === "string" ? errorMsg : JSON.stringify(errorMsg),
-        );
-      } else {
-        alert("Failed to create visit. Please try again.");
-      }
+      const errorMsg =
+        error.response?.data?.detail ||
+        "Failed to create visit. Please try again.";
+      toast.error("Create Failed", {
+        description:
+          typeof errorMsg === "string" ? errorMsg : "Please try again.",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -1943,50 +2156,33 @@ export default function ProjectDetailsPage() {
 
   const handleViewVisit = async (visitId: string) => {
     try {
-      console.log("Fetching visit with ID:", visitId);
       const visit = await developmentProjectsAPI.getVisit(visitId);
-      console.log("Visit data received:", visit);
-      console.log("Checkpoints:", visit?.checkpoints);
-      console.log("Team Members:", visit?.team_members);
-      if (visit && visit.team_members) {
-        console.log(
-          "Team Members details:",
-          visit.team_members.map((m: TeamMember) => ({
-            name: m.user_details?.full_name || m.visitor_name || "Unknown",
-            type: m.member_type,
-            role: m.role,
-            user_id: m.user_id,
-            user_details: m.user_details,
-          })),
-        );
-      }
-      if (visit && visit.checkpoints) {
-        console.log(
-          "Checkpoint IDs:",
-          visit.checkpoints.map((c: Checkpoint) => c.id),
-        );
-      }
       setSelectedVisit(visit);
       setIsVisitViewDialogOpen(true);
     } catch (error) {
       console.error("Error fetching visit details:", error);
-      alert("Failed to load visit details. Please try again.");
+      toast.error("Load Failed", {
+        description: "Could not load visit details.",
+      });
     }
   };
 
   const handleAddTeamMember = async () => {
     if (!selectedVisit) return;
 
-    // Validate that we have either a user_id or visitor_name
     if (newTeamMember.member_type === "internal" && !newTeamMember.user_id) {
-      alert("Please select a user");
+      toast.error("Validation Error", {
+        description: "Please select a user.",
+      });
       return;
     }
     if (
       newTeamMember.member_type === "external" &&
       !newTeamMember.visitor_name?.trim()
     ) {
-      alert("Please enter a visitor name");
+      toast.error("Validation Error", {
+        description: "Please enter a visitor name.",
+      });
       return;
     }
 
@@ -2014,11 +2210,8 @@ export default function ProjectDetailsPage() {
             : [],
       };
 
-      console.log("Adding team member:", memberData);
-
       await developmentProjectsAPI.addTeamMembers(selectedVisit.id, memberData);
 
-      // Refresh the visit details
       const updatedVisit = await developmentProjectsAPI.getVisit(
         selectedVisit.id,
       );
@@ -2033,9 +2226,15 @@ export default function ProjectDetailsPage() {
         user_id: "",
         visitor_name: "",
       });
+
+      toast.success("Team Member Added", {
+        description: "Team member has been added successfully.",
+      });
     } catch (error) {
       console.error("Error adding team member:", error);
-      alert("Failed to add team member. Please try again.");
+      toast.error("Add Failed", {
+        description: "Could not add team member.",
+      });
     }
   };
 
@@ -2064,14 +2263,12 @@ export default function ProjectDetailsPage() {
     });
   };
 
-  // Loading state
+  // Loading state with skeleton
   if (loading) {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={handleBack}>
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
+          <Skeleton className="h-10 w-10" />
           <Skeleton className="h-8 w-64" />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -2088,22 +2285,35 @@ export default function ProjectDetailsPage() {
     );
   }
 
-  // Error state
+  // Error state with retry
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] text-center">
-        <AlertCircle className="h-16 w-16 text-red-500 mb-4" />
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+      <div className="flex flex-col items-center justify-center min-h-[400px] text-center space-y-4">
+        <WifiOff className="h-16 w-16 text-red-500" />
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
           {error}
         </h2>
-        <p className="text-slate-500 dark:text-slate-400 mb-6">
-          The project you're looking for doesn't exist or you don't have access
-          to it.
+        <p className="text-slate-500 dark:text-slate-400 max-w-md">
+          {error.includes("connect")
+            ? "Please check your internet connection and try again."
+            : error.includes("Session")
+              ? "Please login again to continue."
+              : "Please try again later."}
         </p>
-        <Button onClick={handleBack}>
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Go Back
-        </Button>
+        <div className="flex gap-4">
+          <Button
+            onClick={handleBack}
+            variant="outline"
+            className="cursor-pointer"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Go Back
+          </Button>
+          <Button onClick={() => fetchProject()} className="cursor-pointer">
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Retry
+          </Button>
+        </div>
       </div>
     );
   }
@@ -2119,7 +2329,7 @@ export default function ProjectDetailsPage() {
         <p className="text-slate-500 dark:text-slate-400 mb-6">
           The project you're looking for doesn't exist.
         </p>
-        <Button onClick={handleBack}>
+        <Button onClick={handleBack} className="cursor-pointer">
           <ArrowLeft className="h-4 w-4 mr-2" />
           Go Back
         </Button>
@@ -2128,7 +2338,12 @@ export default function ProjectDetailsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-6"
+    >
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div className="flex items-start gap-4">
@@ -2136,7 +2351,7 @@ export default function ProjectDetailsPage() {
             variant="ghost"
             size="icon"
             onClick={handleBack}
-            className="mt-1"
+            className="mt-1 cursor-pointer"
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
@@ -2153,13 +2368,18 @@ export default function ProjectDetailsPage() {
           </div>
         </div>
         <div className="flex gap-2 flex-shrink-0">
-          <Button variant="outline" onClick={handleEdit}>
+          <Button
+            variant="outline"
+            onClick={handleEdit}
+            className="cursor-pointer"
+          >
             <Pencil className="h-4 w-4 mr-2" />
             Edit
           </Button>
           <Button
             variant="destructive"
             onClick={() => setIsDeleteDialogOpen(true)}
+            className="cursor-pointer"
           >
             <Trash2 className="h-4 w-4 mr-2" />
             Delete
@@ -2228,9 +2448,9 @@ export default function ProjectDetailsPage() {
         <nav className="flex gap-8">
           <button
             onClick={() => setActiveTab("overview")}
-            className={`py-2 px-1 text-sm font-medium border-b-2 transition-colors ${
+            className={`py-2 px-1 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
               activeTab === "overview"
-                ? "border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400"
+                ? "border-red-600 text-red-600 dark:text-red-400 dark:border-red-400"
                 : "border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300"
             }`}
           >
@@ -2238,30 +2458,30 @@ export default function ProjectDetailsPage() {
           </button>
           <button
             onClick={() => setActiveTab("visits")}
-            className={`py-2 px-1 text-sm font-medium border-b-2 transition-colors relative ${
+            className={`py-2 px-1 text-sm font-medium border-b-2 transition-colors relative cursor-pointer ${
               activeTab === "visits"
-                ? "border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400"
+                ? "border-red-600 text-red-600 dark:text-red-400 dark:border-red-400"
                 : "border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300"
             }`}
           >
             Site Visits
             {Array.isArray(visits) && visits.length > 0 && (
-              <span className="ml-2 bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 text-xs font-medium px-2 py-0.5 rounded-full">
+              <span className="ml-2 bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 text-xs font-medium px-2 py-0.5 rounded-full">
                 {visits.length}
               </span>
             )}
           </button>
           <button
             onClick={() => setActiveTab("images")}
-            className={`py-2 px-1 text-sm font-medium border-b-2 transition-colors relative ${
+            className={`py-2 px-1 text-sm font-medium border-b-2 transition-colors relative cursor-pointer ${
               activeTab === "images"
-                ? "border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400"
+                ? "border-red-600 text-red-600 dark:text-red-400 dark:border-red-400"
                 : "border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300"
             }`}
           >
             Images
             {Array.isArray(images) && images.length > 0 && (
-              <span className="ml-2 bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 text-xs font-medium px-2 py-0.5 rounded-full">
+              <span className="ml-2 bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 text-xs font-medium px-2 py-0.5 rounded-full">
                 {images.length}
               </span>
             )}
@@ -2271,11 +2491,10 @@ export default function ProjectDetailsPage() {
 
       {/* Tab Content */}
       <div>
-        {/* Overview Tab - Fully Restored */}
+        {/* Overview Tab */}
         {activeTab === "overview" && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Left Column */}
               <div className="lg:col-span-2 space-y-6">
                 {/* Progress Section */}
                 <Card>
@@ -2430,7 +2649,7 @@ export default function ProjectDetailsPage() {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className="flex-1"
+                                  className="flex-1 cursor-pointer"
                                   onClick={() =>
                                     window.open(
                                       `https://www.google.com/maps?q=${project.latitude},${project.longitude}`,
@@ -2450,6 +2669,7 @@ export default function ProjectDetailsPage() {
                                       "_blank",
                                     )
                                   }
+                                  className="cursor-pointer"
                                 >
                                   <Maximize2 className="h-4 w-4" />
                                 </Button>
@@ -2580,7 +2800,10 @@ export default function ProjectDetailsPage() {
                   Track all site visits for this project
                 </p>
               </div>
-              <Button onClick={() => setIsVisitDialogOpen(true)}>
+              <Button
+                onClick={() => setIsVisitDialogOpen(true)}
+                className="cursor-pointer"
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Schedule Visit
               </Button>
@@ -2641,6 +2864,7 @@ export default function ProjectDetailsPage() {
                         <Button
                           variant="outline"
                           onClick={() => handleViewVisit(visit.id)}
+                          className="cursor-pointer"
                         >
                           <Eye className="h-4 w-4 mr-2" />
                           View Details
@@ -2669,6 +2893,7 @@ export default function ProjectDetailsPage() {
                 onClick={() =>
                   router.push(`/election/development/${projectId}/images/add`)
                 }
+                className="cursor-pointer"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Add Images
@@ -2709,7 +2934,7 @@ export default function ProjectDetailsPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 text-white hover:text-white hover:bg-white/20"
+                          className="h-8 w-8 text-white hover:text-white hover:bg-white/20 cursor-pointer"
                           onClick={() => window.open(image.image_url, "_blank")}
                           title="View full image"
                         >
@@ -2752,7 +2977,9 @@ export default function ProjectDetailsPage() {
           <div className="space-y-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="visit_title">Visit Title *</Label>
+                <Label htmlFor="visit_title" className="cursor-pointer">
+                  Visit Title *
+                </Label>
                 <Input
                   id="visit_title"
                   placeholder="e.g., Foundation Inspection"
@@ -2763,7 +2990,9 @@ export default function ProjectDetailsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="visit_date">Visit Date *</Label>
+                <Label htmlFor="visit_date" className="cursor-pointer">
+                  Visit Date *
+                </Label>
                 <Input
                   id="visit_date"
                   type="date"
@@ -2776,7 +3005,9 @@ export default function ProjectDetailsPage() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="visit_type">Visit Type</Label>
+                <Label htmlFor="visit_type" className="cursor-pointer">
+                  Visit Type
+                </Label>
                 <Select
                   value={visitForm.visit_type}
                   onValueChange={(value) =>
@@ -2787,14 +3018,22 @@ export default function ProjectDetailsPage() {
                     <SelectValue placeholder="Select type" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Field">Field</SelectItem>
-                    <SelectItem value="Office">Office</SelectItem>
-                    <SelectItem value="Remote">Remote</SelectItem>
+                    <SelectItem value="Field" className="cursor-pointer">
+                      Field
+                    </SelectItem>
+                    <SelectItem value="Office" className="cursor-pointer">
+                      Office
+                    </SelectItem>
+                    <SelectItem value="Remote" className="cursor-pointer">
+                      Remote
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="visit_status">Status</Label>
+                <Label htmlFor="visit_status" className="cursor-pointer">
+                  Status
+                </Label>
                 <Select
                   value={visitForm.visit_status}
                   onValueChange={(value) =>
@@ -2805,16 +3044,26 @@ export default function ProjectDetailsPage() {
                     <SelectValue placeholder="Select status" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Planned">Planned</SelectItem>
-                    <SelectItem value="In Progress">In Progress</SelectItem>
-                    <SelectItem value="Completed">Completed</SelectItem>
-                    <SelectItem value="Cancelled">Cancelled</SelectItem>
+                    <SelectItem value="Planned" className="cursor-pointer">
+                      Planned
+                    </SelectItem>
+                    <SelectItem value="In Progress" className="cursor-pointer">
+                      In Progress
+                    </SelectItem>
+                    <SelectItem value="Completed" className="cursor-pointer">
+                      Completed
+                    </SelectItem>
+                    <SelectItem value="Cancelled" className="cursor-pointer">
+                      Cancelled
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description" className="cursor-pointer">
+                Description
+              </Label>
               <Textarea
                 id="description"
                 placeholder="Describe the purpose of this visit"
@@ -2828,7 +3077,7 @@ export default function ProjectDetailsPage() {
 
             {/* Team Members Section */}
             <div className="space-y-2">
-              <Label>Team Members</Label>
+              <Label className="cursor-pointer">Team Members</Label>
               <div className="flex items-center gap-2">
                 <div className="flex-1">
                   <Select
@@ -2846,8 +3095,12 @@ export default function ProjectDetailsPage() {
                       <SelectValue placeholder="Type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="internal">Internal</SelectItem>
-                      <SelectItem value="external">External</SelectItem>
+                      <SelectItem value="internal" className="cursor-pointer">
+                        Internal
+                      </SelectItem>
+                      <SelectItem value="external" className="cursor-pointer">
+                        External
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -2893,7 +3146,11 @@ export default function ProjectDetailsPage() {
                           </div>
                         ) : (
                           availableUsers.map((user) => (
-                            <SelectItem key={user.id} value={user.id}>
+                            <SelectItem
+                              key={user.id}
+                              value={user.id}
+                              className="cursor-pointer"
+                            >
                               <div className="flex flex-col">
                                 <span className="font-medium">
                                   {user.full_name}
@@ -2967,6 +3224,7 @@ export default function ProjectDetailsPage() {
                       });
                     }
                   }}
+                  className="cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
                 </Button>
@@ -3000,7 +3258,7 @@ export default function ProjectDetailsPage() {
                             teamMembers.filter((_, i) => i !== index),
                           );
                         }}
-                        className="ml-1 hover:text-red-500"
+                        className="ml-1 hover:text-red-500 cursor-pointer"
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -3012,7 +3270,7 @@ export default function ProjectDetailsPage() {
 
             {/* Checkpoints Section */}
             <div className="space-y-2">
-              <Label>Checkpoints</Label>
+              <Label className="cursor-pointer">Checkpoints</Label>
               <div className="flex items-center gap-2">
                 <Input
                   placeholder="Add checkpoint name"
@@ -3038,11 +3296,21 @@ export default function ProjectDetailsPage() {
                     <SelectValue placeholder="Status" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Pending">Pending</SelectItem>
-                    <SelectItem value="In Progress">In Progress</SelectItem>
-                    <SelectItem value="Completed">Completed</SelectItem>
-                    <SelectItem value="Failed">Failed</SelectItem>
-                    <SelectItem value="Skipped">Skipped</SelectItem>
+                    <SelectItem value="Pending" className="cursor-pointer">
+                      Pending
+                    </SelectItem>
+                    <SelectItem value="In Progress" className="cursor-pointer">
+                      In Progress
+                    </SelectItem>
+                    <SelectItem value="Completed" className="cursor-pointer">
+                      Completed
+                    </SelectItem>
+                    <SelectItem value="Failed" className="cursor-pointer">
+                      Failed
+                    </SelectItem>
+                    <SelectItem value="Skipped" className="cursor-pointer">
+                      Skipped
+                    </SelectItem>
                   </SelectContent>
                 </Select>
                 <Button
@@ -3060,6 +3328,7 @@ export default function ProjectDetailsPage() {
                       });
                     }
                   }}
+                  className="cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
                 </Button>
@@ -3093,7 +3362,7 @@ export default function ProjectDetailsPage() {
                             checkpoints.filter((_, i) => i !== index),
                           );
                         }}
-                        className="ml-1 hover:text-red-500"
+                        className="ml-1 hover:text-red-500 cursor-pointer"
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -3104,10 +3373,18 @@ export default function ProjectDetailsPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={closeVisitDialog}>
+            <Button
+              variant="outline"
+              onClick={closeVisitDialog}
+              className="cursor-pointer"
+            >
               Cancel
             </Button>
-            <Button onClick={handleCreateVisit} disabled={submitting}>
+            <Button
+              onClick={handleCreateVisit}
+              disabled={submitting}
+              className="cursor-pointer"
+            >
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Schedule Visit
             </Button>
@@ -3115,7 +3392,7 @@ export default function ProjectDetailsPage() {
         </DialogContent>
       </Dialog>
 
-      {/* View Visit Dialog with Checkpoint Status Update */}
+      {/* View Visit Dialog */}
       <Dialog
         open={isVisitViewDialogOpen}
         onOpenChange={setIsVisitViewDialogOpen}
@@ -3156,7 +3433,7 @@ export default function ProjectDetailsPage() {
               )}
               <div className="border-t border-slate-200 dark:border-slate-700 pt-4" />
 
-              {/* Team Members - FIXED */}
+              {/* Team Members */}
               <div>
                 <div className="flex items-center justify-between">
                   <p className="text-sm text-slate-500">Team Members</p>
@@ -3164,6 +3441,7 @@ export default function ProjectDetailsPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => setIsTeamMemberDialogOpen(true)}
+                    className="cursor-pointer"
                   >
                     <UserPlus className="h-4 w-4 mr-2" />
                     Add Member
@@ -3177,7 +3455,6 @@ export default function ProjectDetailsPage() {
                     </p>
                   ) : (
                     selectedVisit.team_members.map((member, index) => {
-                      // Determine the display name
                       let displayName = "Unknown";
                       let displayRole = "";
 
@@ -3196,11 +3473,9 @@ export default function ProjectDetailsPage() {
                         displayRole =
                           member.visitor_designation || member.role || "";
                       } else if (member.user_id) {
-                        // Fallback: if user_id exists but user_details is missing
                         displayName = member.user_id;
                       }
 
-                      // If no name is found, use a fallback
                       if (
                         displayName === "Unknown" ||
                         displayName === "External Visitor"
@@ -3246,20 +3521,19 @@ export default function ProjectDetailsPage() {
 
               <div className="border-t border-slate-200 dark:border-slate-700 pt-4" />
 
-              {/* Checkpoints with Status Update and Add Checkpoint */}
+              {/* Checkpoints */}
               <div>
                 <div className="flex items-center justify-between">
                   <p className="text-sm text-slate-500">Checkpoints</p>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setIsCheckpointDialogOpen(true)}
-                    >
-                      <ListChecks className="h-4 w-4 mr-2" />
-                      Add Checkpoint
-                    </Button>
-                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsCheckpointDialogOpen(true)}
+                    className="cursor-pointer"
+                  >
+                    <ListChecks className="h-4 w-4 mr-2" />
+                    Add Checkpoint
+                  </Button>
                 </div>
                 <div className="mt-2 space-y-2">
                   {!selectedVisit.checkpoints ||
@@ -3300,13 +3574,12 @@ export default function ProjectDetailsPage() {
                             )}
                           </div>
 
-                          {/* Status Update Buttons */}
                           <div className="flex items-center gap-1 ml-4">
                             {checkpoint.checkpoint_status !== "Completed" && (
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-7 px-2 text-green-600 hover:text-green-700 hover:bg-green-50"
+                                className="h-7 px-2 text-green-600 hover:text-green-700 hover:bg-green-50 cursor-pointer"
                                 onClick={() => {
                                   const remarks = prompt(
                                     "Enter remarks for completing this checkpoint (optional):",
@@ -3327,7 +3600,7 @@ export default function ProjectDetailsPage() {
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="h-7 px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                  className="h-7 px-2 text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer"
                                   onClick={() => {
                                     const remarks = prompt(
                                       "Enter reason for failing this checkpoint:",
@@ -3349,7 +3622,7 @@ export default function ProjectDetailsPage() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-7 px-2 text-yellow-600 hover:text-yellow-700 hover:bg-yellow-50"
+                                className="h-7 px-2 text-yellow-600 hover:text-yellow-700 hover:bg-yellow-50 cursor-pointer"
                                 onClick={() => {
                                   handleUpdateCheckpointStatus(
                                     checkpoint.id!,
@@ -3367,7 +3640,7 @@ export default function ProjectDetailsPage() {
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="h-7 px-2 text-gray-600 hover:text-gray-700 hover:bg-gray-50"
+                                  className="h-7 px-2 text-gray-600 hover:text-gray-700 hover:bg-gray-50 cursor-pointer"
                                   onClick={() => {
                                     const remarks = prompt(
                                       "Enter reason for skipping this checkpoint:",
@@ -3398,6 +3671,7 @@ export default function ProjectDetailsPage() {
             <Button
               variant="outline"
               onClick={() => setIsVisitViewDialogOpen(false)}
+              className="cursor-pointer"
             >
               Close
             </Button>
@@ -3419,7 +3693,7 @@ export default function ProjectDetailsPage() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>Checkpoint Name *</Label>
+              <Label className="cursor-pointer">Checkpoint Name *</Label>
               <Input
                 placeholder="Enter checkpoint name"
                 value={newCheckpoint.checkpoint_name}
@@ -3432,7 +3706,7 @@ export default function ProjectDetailsPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Checkpoint Type</Label>
+              <Label className="cursor-pointer">Checkpoint Type</Label>
               <Input
                 placeholder="e.g., Safety, Quality, Timeline"
                 value={newCheckpoint.checkpoint_type || ""}
@@ -3445,7 +3719,7 @@ export default function ProjectDetailsPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Location</Label>
+              <Label className="cursor-pointer">Location</Label>
               <Input
                 placeholder="Enter location"
                 value={newCheckpoint.location || ""}
@@ -3458,7 +3732,7 @@ export default function ProjectDetailsPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Description</Label>
+              <Label className="cursor-pointer">Description</Label>
               <Textarea
                 placeholder="Enter checkpoint description"
                 value={newCheckpoint.description || ""}
@@ -3472,7 +3746,7 @@ export default function ProjectDetailsPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Status</Label>
+              <Label className="cursor-pointer">Status</Label>
               <Select
                 value={newCheckpoint.checkpoint_status || "Pending"}
                 onValueChange={(value) =>
@@ -3486,11 +3760,21 @@ export default function ProjectDetailsPage() {
                   <SelectValue placeholder="Select status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Pending">Pending</SelectItem>
-                  <SelectItem value="In Progress">In Progress</SelectItem>
-                  <SelectItem value="Completed">Completed</SelectItem>
-                  <SelectItem value="Failed">Failed</SelectItem>
-                  <SelectItem value="Skipped">Skipped</SelectItem>
+                  <SelectItem value="Pending" className="cursor-pointer">
+                    Pending
+                  </SelectItem>
+                  <SelectItem value="In Progress" className="cursor-pointer">
+                    In Progress
+                  </SelectItem>
+                  <SelectItem value="Completed" className="cursor-pointer">
+                    Completed
+                  </SelectItem>
+                  <SelectItem value="Failed" className="cursor-pointer">
+                    Failed
+                  </SelectItem>
+                  <SelectItem value="Skipped" className="cursor-pointer">
+                    Skipped
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -3499,10 +3783,11 @@ export default function ProjectDetailsPage() {
             <Button
               variant="outline"
               onClick={() => setIsCheckpointDialogOpen(false)}
+              className="cursor-pointer"
             >
               Cancel
             </Button>
-            <Button onClick={handleAddCheckpoint}>
+            <Button onClick={handleAddCheckpoint} className="cursor-pointer">
               <ListChecks className="h-4 w-4 mr-2" />
               Add Checkpoint
             </Button>
@@ -3524,7 +3809,7 @@ export default function ProjectDetailsPage() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>Member Type</Label>
+              <Label className="cursor-pointer">Member Type</Label>
               <Select
                 value={newTeamMember.member_type || "internal"}
                 onValueChange={(value) =>
@@ -3538,14 +3823,18 @@ export default function ProjectDetailsPage() {
                   <SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="internal">Internal</SelectItem>
-                  <SelectItem value="external">External</SelectItem>
+                  <SelectItem value="internal" className="cursor-pointer">
+                    Internal
+                  </SelectItem>
+                  <SelectItem value="external" className="cursor-pointer">
+                    External
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
             {newTeamMember.member_type === "internal" ? (
               <div className="space-y-2">
-                <Label>User ID</Label>
+                <Label className="cursor-pointer">User ID</Label>
                 <Input
                   placeholder="Enter user ID"
                   value={newTeamMember.user_id || ""}
@@ -3560,7 +3849,7 @@ export default function ProjectDetailsPage() {
             ) : (
               <>
                 <div className="space-y-2">
-                  <Label>Name *</Label>
+                  <Label className="cursor-pointer">Name *</Label>
                   <Input
                     placeholder="Enter name"
                     value={newTeamMember.visitor_name || ""}
@@ -3573,7 +3862,7 @@ export default function ProjectDetailsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Email</Label>
+                  <Label className="cursor-pointer">Email</Label>
                   <Input
                     placeholder="Enter email"
                     value={newTeamMember.visitor_email || ""}
@@ -3586,7 +3875,7 @@ export default function ProjectDetailsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Phone</Label>
+                  <Label className="cursor-pointer">Phone</Label>
                   <Input
                     placeholder="Enter phone"
                     value={newTeamMember.visitor_phone || ""}
@@ -3599,7 +3888,7 @@ export default function ProjectDetailsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Designation</Label>
+                  <Label className="cursor-pointer">Designation</Label>
                   <Input
                     placeholder="Enter designation"
                     value={newTeamMember.visitor_designation || ""}
@@ -3612,7 +3901,7 @@ export default function ProjectDetailsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Department</Label>
+                  <Label className="cursor-pointer">Department</Label>
                   <Input
                     placeholder="Enter department"
                     value={newTeamMember.visitor_department || ""}
@@ -3625,7 +3914,7 @@ export default function ProjectDetailsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Organization</Label>
+                  <Label className="cursor-pointer">Organization</Label>
                   <Input
                     placeholder="Enter organization"
                     value={newTeamMember.visitor_organization || ""}
@@ -3640,7 +3929,7 @@ export default function ProjectDetailsPage() {
               </>
             )}
             <div className="space-y-2">
-              <Label>Role</Label>
+              <Label className="cursor-pointer">Role</Label>
               <Input
                 placeholder="Enter role (e.g., Lead Inspector)"
                 value={newTeamMember.role || ""}
@@ -3660,7 +3949,7 @@ export default function ProjectDetailsPage() {
                     is_lead: e.target.checked,
                   })
                 }
-                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
               />
               <Label htmlFor="is_lead" className="text-sm cursor-pointer">
                 Team Lead
@@ -3671,10 +3960,11 @@ export default function ProjectDetailsPage() {
             <Button
               variant="outline"
               onClick={() => setIsTeamMemberDialogOpen(false)}
+              className="cursor-pointer"
             >
               Cancel
             </Button>
-            <Button onClick={handleAddTeamMember}>
+            <Button onClick={handleAddTeamMember} className="cursor-pointer">
               <UserPlus className="h-4 w-4 mr-2" />
               Add Member
             </Button>
@@ -3696,6 +3986,7 @@ export default function ProjectDetailsPage() {
             <Button
               variant="outline"
               onClick={() => setIsDeleteDialogOpen(false)}
+              className="cursor-pointer"
             >
               Cancel
             </Button>
@@ -3703,12 +3994,13 @@ export default function ProjectDetailsPage() {
               variant="destructive"
               onClick={handleDelete}
               disabled={deleting}
+              className="cursor-pointer"
             >
               {deleting ? "Deleting..." : "Delete"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </motion.div>
   );
 }
