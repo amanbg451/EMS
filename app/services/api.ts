@@ -2761,6 +2761,312 @@ export const hierarchyMasterAPI = {
   },
 };
 
+// ============================================
+// SCHEMES API
+// ============================================
+
+// ============================================
+// SCHEMES API - COMPLETE
+// ============================================
+
+export const schemesAPI = {
+  // ========== SCHEME CRUD ==========
+
+  // Get all schemes
+  getAll: async (params?: {
+    client_id?: string;
+    scheme_type?: string;
+    status?: string;
+    search?: string;
+    skip?: number;
+    limit?: number;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.scheme_type) queryParams.append('scheme_type', params.scheme_type);
+    if (params?.status) queryParams.append('status', params.status);
+    if (params?.search) queryParams.append('search', params.search);
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    
+    const response = await platformUsersClient.get(
+      `/api/schemes/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get scheme by ID
+  getById: async (schemeId: string, clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/schemes/${schemeId}?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Create scheme
+  create: async (data: FormData) => {
+    const response = await platformUsersClient.post('/api/schemes/', data, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
+  // Update scheme
+  update: async (schemeId: string, data: FormData, clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.put(
+      `/api/schemes/${schemeId}?${queryParams.toString()}`,
+      data,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Delete scheme
+  delete: async (schemeId: string, clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.delete(
+      `/api/schemes/${schemeId}?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // ========== IMAGE MANAGEMENT ==========
+
+  // Upload scheme image
+  uploadImage: async (schemeId: string, imageFile: File, altText?: string, clientId?: string) => {
+    const formData = new FormData();
+    formData.append('image_file', imageFile);
+    if (altText) formData.append('image_alt_text', altText);
+    
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.post(
+      `/api/schemes/${schemeId}/image?${queryParams.toString()}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Remove scheme image
+  removeImage: async (schemeId: string, clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.delete(
+      `/api/schemes/${schemeId}/image?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // ========== VOTER MANAGEMENT ==========
+
+  // Get scheme voters
+  getVoters: async (schemeId: string, params?: {
+    client_id?: string;
+    status?: string;
+    search?: string;
+    skip?: number;
+    limit?: number;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.status) queryParams.append('status', params.status);
+    if (params?.search) queryParams.append('search', params.search);
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    
+    const response = await platformUsersClient.get(
+      `/api/schemes/${schemeId}/voters?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Upload voters for scheme
+  uploadVoters: async (schemeId: string, file: File, defaultStatus?: string, clientId?: string) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    if (defaultStatus) queryParams.append('default_status', defaultStatus);
+    
+    const response = await platformUsersClient.post(
+      `/api/schemes/${schemeId}/upload-voters?${queryParams.toString()}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Upload scheme with voters (single Excel)
+  uploadSchemeWithVoters: async (file: File, defaultStatus?: string, clientId?: string) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    if (defaultStatus) queryParams.append('default_status', defaultStatus);
+    
+    const response = await platformUsersClient.post(
+      `/api/schemes/upload?${queryParams.toString()}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // ========== DASHBOARD & KPI ==========
+
+  // Get dashboard graphs
+  getDashboardGraphs: async (clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/schemes/dashboard/graphs?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get dashboard KPI
+  getDashboardKPI: async (clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/schemes/dashboard/kpi?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get scheme-specific KPI
+  getSchemeKPI: async (schemeId: string, clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/schemes/${schemeId}/kpi?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // ========== REPORTS ==========
+
+  // Get scheme report
+  getReport: async (schemeId: string, clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/schemes/${schemeId}/report?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get all schemes report (paginated)
+  getAllReports: async (params?: { client_id?: string; skip?: number; limit?: number }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    const response = await platformUsersClient.get(
+      `/api/schemes/reports/all?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // Get date range reports
+  getDateRangeReports: async (startDate: string, endDate: string, clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    queryParams.append('start_date', startDate);
+    queryParams.append('end_date', endDate);
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/schemes/reports/date-range?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  // ========== EXPORTS ==========
+
+  // Export scheme report (Excel)
+  exportReport: async (schemeId: string, clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/schemes/${schemeId}/export-report?${queryParams.toString()}`,
+      { responseType: 'blob' }
+    );
+    return response.data;
+  },
+
+  // Export all schemes report (Excel)
+  exportAllReports: async (clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/schemes/export-reports/all?${queryParams.toString()}`,
+      { responseType: 'blob' }
+    );
+    return response.data;
+  },
+
+  // Export all schemes (Excel)
+  exportAllSchemes: async (clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/schemes/export/all?${queryParams.toString()}`,
+      { responseType: 'blob' }
+    );
+    return response.data;
+  },
+
+  // Export scheme voters (Excel)
+  exportSchemeVoters: async (schemeId: string, status?: string, clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    if (status) queryParams.append('status', status);
+    const response = await platformUsersClient.get(
+      `/api/schemes/${schemeId}/export/voters?${queryParams.toString()}`,
+      { responseType: 'blob' }
+    );
+    return response.data;
+  },
+
+  // Export date range report (Excel)
+  exportDateRangeReport: async (startDate: string, endDate: string, clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    queryParams.append('start_date', startDate);
+    queryParams.append('end_date', endDate);
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/schemes/export-reports/date-range?${queryParams.toString()}`,
+      { responseType: 'blob' }
+    );
+    return response.data;
+  },
+};
+
 export default {
   authAPI,
   hierarchyAPI,
@@ -2769,7 +3075,6 @@ export default {
   clientsAPI,
   clientAdminsAPI,
   servicesAPI,
-  mlaladAPI,
   clientUsersAPI,
   voterAPI,
   boothPresidentAPI,
@@ -2786,6 +3091,7 @@ export default {
   hierarchyImportAPI,
   issuesAPI,
   hierarchyMasterAPI,
+  schemesAPI,
   platformUsersClient,
   apiClient,
 };

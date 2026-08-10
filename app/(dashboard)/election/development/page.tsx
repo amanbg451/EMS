@@ -73,10 +73,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-// Import Leaflet CSS
 import "leaflet/dist/leaflet.css";
 
-// Dynamically import Leaflet components
 const MapContainer = dynamic(
   () => import("react-leaflet").then((mod) => mod.MapContainer),
   {
@@ -100,10 +98,6 @@ const Marker = dynamic(
 const Popup = dynamic(() => import("react-leaflet").then((mod) => mod.Popup), {
   ssr: false,
 });
-
-// ============================================================
-// TYPES
-// ============================================================
 
 interface Client {
   id: string;
@@ -141,10 +135,6 @@ interface ClientRoleResponse {
   default_project_type?: string;
 }
 
-// ============================================================
-// CLIENT ROLE API
-// ============================================================
-
 const clientRoleAPI = {
   getMyRole: async (): Promise<ClientRoleResponse> => {
     try {
@@ -163,25 +153,7 @@ const clientRoleAPI = {
       throw error;
     }
   },
-
-  getClientRole: async (clientId: string): Promise<ClientRoleResponse> => {
-    try {
-      const token = localStorage.getItem("access_token");
-      if (!token) {
-        throw new Error("No authentication token found. Please log in.");
-      }
-      const response = await apiClient.get(`/api/client-role/${clientId}`);
-      return response.data;
-    } catch (error: any) {
-      console.error("Error fetching client role:", error);
-      throw error;
-    }
-  },
 };
-
-// ============================================================
-// PROJECT TYPE HELPERS
-// ============================================================
 
 const getProjectTypesForRole = (role: string): string[] => {
   const roleProjectTypes: Record<string, string[]> = {
@@ -207,10 +179,6 @@ const getDefaultProjectTypeForRole = (role: string): string => {
   return roleDefault[role] || "General Project";
 };
 
-// ============================================================
-// PROJECT CATEGORIES
-// ============================================================
-
 const PROJECT_CATEGORIES = [
   "Infrastructure",
   "Water Supply",
@@ -222,9 +190,6 @@ const PROJECT_CATEGORIES = [
   "Others",
 ];
 
-// ============================================================
-// TAB <-> PROJECT TYPE MAPPING
-// ============================================================
 const TAB_TO_PROJECT_TYPES: Record<string, string[]> = {
   "All Projects": [],
   "State Projects": ["State Project"],
@@ -234,10 +199,6 @@ const TAB_TO_PROJECT_TYPES: Record<string, string[]> = {
   "Party Projects": ["Party Project"],
   "General Projects": ["General Project"],
 };
-
-// ============================================================
-// 🦴 SKELETON LOADING
-// ============================================================
 
 const StatsSkeleton = () => {
   return (
@@ -356,11 +317,6 @@ const TableSkeleton = ({ rows = 5 }: { rows?: number }) => {
   );
 };
 
-// ============================================================
-// COMPONENTS
-// ============================================================
-
-// Status badge component
 const StatusBadge = ({ status }: { status?: string }) => {
   const statusMap: Record<string, { label: string; className: string }> = {
     Planning: {
@@ -405,7 +361,6 @@ const StatusBadge = ({ status }: { status?: string }) => {
   );
 };
 
-// Fund Source Badge
 const FundSourceBadge = ({ source }: { source?: string }) => {
   const sourceMap: Record<string, { label: string; className: string }> = {
     "MLA-LAD": {
@@ -451,7 +406,6 @@ const FundSourceBadge = ({ source }: { source?: string }) => {
   );
 };
 
-// Role Badge
 const RoleBadge = ({ role }: { role?: string }) => {
   const roleMap: Record<
     string,
@@ -508,7 +462,6 @@ const RoleBadge = ({ role }: { role?: string }) => {
   );
 };
 
-// Progress Bar component
 const ProgressBar = ({
   value,
   className = "",
@@ -538,7 +491,6 @@ const ProgressBar = ({
   );
 };
 
-// Image upload component for the form
 interface ImageItem {
   id: string;
   image_url: string;
@@ -672,7 +624,6 @@ const ImageUploadSection = ({
   );
 };
 
-// MapClickHandler component for handling map clicks
 const MapClickHandler = ({ onMapClick }: { onMapClick: (e: any) => void }) => {
   useMapEvents({
     click: (e) => {
@@ -682,7 +633,6 @@ const MapClickHandler = ({ onMapClick }: { onMapClick: (e: any) => void }) => {
   return null;
 };
 
-// Location Picker Component with Map
 interface LocationPickerProps {
   latitude: number | undefined;
   longitude: number | undefined;
@@ -939,10 +889,6 @@ const LocationPicker = ({
   );
 };
 
-// ============================================================
-// MAIN PAGE COMPONENT
-// ============================================================
-
 export default function DevelopmentProjectsPage() {
   const router = useRouter();
 
@@ -964,9 +910,6 @@ export default function DevelopmentProjectsPage() {
   const [selectedClientRole, setSelectedClientRole] = useState<ClientRoleResponse | null>(null);
   const [loadingClientRole, setLoadingClientRole] = useState(false);
 
-  // ============================================================
-  // PROJECTS STATE
-  // ============================================================
   const [projects, setProjects] = useState<DevelopmentProject[]>([]);
   const [stats, setStats] = useState<ProjectStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -977,21 +920,13 @@ export default function DevelopmentProjectsPage() {
   const itemsPerPage = 10;
   const [retryCount, setRetryCount] = useState(0);
 
-  // Active tab based on role
   const [activeTab, setActiveTab] = useState<string>("");
-
-  // ============================================================
-  // PROJECT TYPE STATE - DYNAMIC BASED ON ROLE
-  // ============================================================
   const [availableProjectTypes, setAvailableProjectTypes] = useState<string[]>([
     "General Project",
   ]);
   const [selectedProjectType, setSelectedProjectType] =
     useState<string>("General Project");
 
-  // ============================================================
-  // FILTERS STATE
-  // ============================================================
   const [filters, setFilters] = useState({
     district_id: "",
     assembly_id: "",
@@ -1024,9 +959,6 @@ export default function DevelopmentProjectsPage() {
     pollingBooths: [],
   });
 
-  // ============================================================
-  // DIALOG STATES
-  // ============================================================
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
@@ -1073,10 +1005,6 @@ export default function DevelopmentProjectsPage() {
     "Central",
     "Other",
   ];
-
-  // ============================================================
-  // HELPER FUNCTION FOR DISPLAY NAMES
-  // ============================================================
 
   const getDisplayName = (
     id: string | undefined,
@@ -1343,10 +1271,6 @@ export default function DevelopmentProjectsPage() {
     }
   }, [clientRole, searchTerm, filters]);
 
-  // ============================================================
-  // EFFECTS
-  // ============================================================
-
   useEffect(() => {
     // Check user type from localStorage - both from user object and separate key
     const userStr = localStorage.getItem("user");
@@ -1409,10 +1333,6 @@ export default function DevelopmentProjectsPage() {
       return () => clearTimeout(timer);
     }
   }, [error, retryCount, fetchProjects]);
-
-  // ============================================================
-  // FORM FUNCTIONS
-  // ============================================================
 
   const validateForm = () => {
     const errors: Record<string, string> = {};
@@ -1634,10 +1554,6 @@ export default function DevelopmentProjectsPage() {
     }
   };
 
-  // ============================================================
-  // DIALOG FUNCTIONS
-  // ============================================================
-
   const openCreateDialog = () => {
     setEditingItem(null);
     setFormData({
@@ -1727,10 +1643,6 @@ export default function DevelopmentProjectsPage() {
     setCurrentPage(1);
   };
 
-  // ============================================================
-  // HELPER FUNCTIONS
-  // ============================================================
-
   const getDistrictName = (id: string) => {
     if (!id) return "N/A";
     const item = hierarchyData.districts.find((d) => d.id === id);
@@ -1772,10 +1684,6 @@ export default function DevelopmentProjectsPage() {
     const item = hierarchyData.countries.find((c) => c.id === id);
     return item?.name || id;
   };
-
-  // ============================================================
-  // FILTER PROJECTS BY ACTIVE TAB
-  // ============================================================
   const getFilteredProjectsForTab = (tab: string): DevelopmentProject[] => {
     if (!Array.isArray(projects)) return [];
 
@@ -1792,9 +1700,6 @@ export default function DevelopmentProjectsPage() {
     );
   };
 
-  // ============================================================
-  // RENDER FUNCTIONS
-  // ============================================================
 
   const handleRowClick = (projectId: string) => {
     router.push(`/election/development/${projectId}`);
@@ -1827,9 +1732,6 @@ export default function DevelopmentProjectsPage() {
     );
   };
 
-  // ============================================================
-  // RENDER HIERARCHY FILTERS - FIXED
-  // ============================================================
 
   const renderHierarchyFilters = () => {
     if (!clientRole) return null;
@@ -1899,7 +1801,6 @@ export default function DevelopmentProjectsPage() {
       );
     };
 
-    // Common filter selects for all roles
     const statusSelect = (
       <Select
         value={filters.status || ""}
@@ -2009,7 +1910,6 @@ export default function DevelopmentProjectsPage() {
       </Select>
     );
 
-    // MLA Role
     if (role === "MLA") {
       return (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 mt-4">
@@ -2056,7 +1956,6 @@ export default function DevelopmentProjectsPage() {
       );
     }
 
-    // MLA_MINISTER Role
     if (role === "MLA_MINISTER") {
       const showState = [
         "State Project",
@@ -2139,7 +2038,6 @@ export default function DevelopmentProjectsPage() {
       );
     }
 
-    // MP Role
     if (role === "MP") {
       return (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 mt-4">
@@ -2158,7 +2056,6 @@ export default function DevelopmentProjectsPage() {
       );
     }
 
-    // MP_MINISTER Role
     if (role === "MP_MINISTER") {
       const showCountry = ["Country Project", "Party Project"].includes(
         projectType,
@@ -2237,7 +2134,6 @@ export default function DevelopmentProjectsPage() {
       );
     }
 
-    // Default/OTHER role
     return (
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 mt-4">
         {renderSelect(
@@ -2347,10 +2243,6 @@ export default function DevelopmentProjectsPage() {
       </div>
     );
   };
-
-  // ============================================================
-  // RENDER PROJECTS TABLE - FIXED
-  // ============================================================
 
   const renderProjectsTable = (
     projectsToShow: DevelopmentProject[] = projects,

@@ -62,10 +62,6 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-// ============================================
-// 📋 TYPE DEFINITIONS
-// ============================================
-
 interface Client {
   id: string;
   client_name: string;
@@ -111,10 +107,6 @@ interface Stats {
   priority_breakdown: Record<string, number>;
 }
 
-// ============================================
-// 📋 ZOD VALIDATION SCHEMA
-// ============================================
-
 const issueSchema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().optional(),
@@ -132,10 +124,6 @@ const issueSchema = z.object({
 });
 
 type IssueFormData = z.infer<typeof issueSchema>;
-
-// ============================================
-// 🦴 SKELETON LOADING
-// ============================================
 
 const StatsSkeleton = () => {
   return (
@@ -235,10 +223,6 @@ const TableSkeleton = ({ rows = 5 }: { rows?: number }) => {
   );
 };
 
-// ============================================
-// 🖥️ MAIN COMPONENT
-// ============================================
-
 export default function IssuesManagement() {
   const [issues, setIssues] = useState<Issue[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
@@ -277,10 +261,6 @@ export default function IssuesManagement() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // ============================================
-  // 📋 REACT HOOK FORM WITH ZOD
-  // ============================================
-
   const {
     register,
     handleSubmit,
@@ -309,10 +289,6 @@ export default function IssuesManagement() {
 
   const formData = watch();
 
-  // ============================================
-  // 📋 CATEGORIES & CONSTANTS
-  // ============================================
-
   const categories = [
     "WATER",
     "ROADS",
@@ -337,10 +313,6 @@ export default function IssuesManagement() {
     "REJECTED",
     "CLOSED",
   ];
-
-  // ============================================
-  // 📡 API CALLS
-  // ============================================
 
   const fetchClients = useCallback(async () => {
     try {
@@ -458,10 +430,6 @@ export default function IssuesManagement() {
     }
   }, [error, retryCount, fetchIssues]);
 
-  // ============================================
-  // ✏️ CRUD OPERATIONS
-  // ============================================
-
   const onSubmit = async (data: IssueFormData) => {
     setIsSubmitting(true);
 
@@ -561,10 +529,6 @@ export default function IssuesManagement() {
     }
   };
 
-  // ============================================
-  // 📱 DIALOG HANDLERS
-  // ============================================
-
   const openCreateDialog = () => {
     setEditingIssue(null);
     reset({
@@ -651,10 +615,6 @@ export default function IssuesManagement() {
     setCurrentPage(1);
   };
 
-  // ============================================
-  // 🔍 BADGE HELPERS
-  // ============================================
-
   const getStatusBadge = (status: string) => {
     const styles: Record<string, string> = {
       PENDING:
@@ -683,15 +643,7 @@ export default function IssuesManagement() {
     return <Badge className={styles[priority] || ""}>{priority}</Badge>;
   };
 
-  // ============================================
-  // 📊 CALCULATE TOTAL PAGES
-  // ============================================
-
   const totalPages = Math.ceil(totalItems / itemsPerPage);
-
-  // ============================================
-  // 🖥️ RENDER
-  // ============================================
 
   const selectedClient = clients.find((c) => c.id === selectedClientId);
 

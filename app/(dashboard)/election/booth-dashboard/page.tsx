@@ -244,7 +244,6 @@ export default function BoothDashboard() {
         0,
         100,
       );
-      // ✅ FIX: voters.items is the actual array
       setVoters(response?.voters?.items || []);
     } catch (error) {
       console.error("Error fetching voters:", error);

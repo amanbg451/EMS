@@ -425,10 +425,6 @@ export default function BoothVolunteerManagement() {
     }
   };
 
-  // ============================================
-  // 📱 DIALOG HANDLERS
-  // ============================================
-
   const openCreateDialog = () => {
     setEditingVolunteer(null);
     reset({
@@ -545,10 +541,6 @@ export default function BoothVolunteerManagement() {
     setIsLinkVoterDialogOpen(true);
   };
 
-  // ============================================
-  // 🔍 SEARCH HANDLERS
-  // ============================================
-
   const clearSearch = () => {
     setSearchTerm("");
   };
@@ -562,10 +554,6 @@ export default function BoothVolunteerManagement() {
 
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const selectedClient = clients.find((c) => c.id === selectedClientId);
-
-  // ============================================
-  // 🖥️ RENDER
-  // ============================================
 
   return (
     <motion.div
