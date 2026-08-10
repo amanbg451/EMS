@@ -174,7 +174,17 @@ interface UploadImageItem {
   image_url: string;
   caption: string;
   is_primary: boolean;
-  file: File;
+  file: File | null;
+}
+
+// Image item for edit modal - ADD THIS TYPE DEFINITION
+interface EditImageItem {
+  id: string;
+  image_url: string;
+  caption: string;
+  is_primary: boolean;
+  file: File | null;
+  is_existing: boolean;
 }
 
 // Status badge component
@@ -384,7 +394,7 @@ const ImageUploadModal = ({
       setFormErrors({});
 
       const formData = new FormData();
-      
+
       // Append each image file
       uploadImages.forEach((image) => {
         if (image.file) {
@@ -398,7 +408,7 @@ const ImageUploadModal = ({
 
       // Upload using the existing API
       await developmentProjectsAPI.addImage(projectId, formData);
-      
+
       onUploadComplete();
       onClose();
       setUploadImages([]);
@@ -408,7 +418,10 @@ const ImageUploadModal = ({
         error.response?.data?.detail ||
         error.response?.data?.message ||
         "Failed to upload images. Please try again.";
-      setFormErrors({ submit: typeof errorMsg === "string" ? errorMsg : JSON.stringify(errorMsg) });
+      setFormErrors({
+        submit:
+          typeof errorMsg === "string" ? errorMsg : JSON.stringify(errorMsg),
+      });
     } finally {
       setUploading(false);
     }
@@ -420,7 +433,8 @@ const ImageUploadModal = ({
         <DialogHeader>
           <DialogTitle>Upload Images</DialogTitle>
           <DialogDescription>
-            Add new images to the project. You can upload multiple images at once.
+            Add new images to the project. You can upload multiple images at
+            once.
           </DialogDescription>
         </DialogHeader>
 
@@ -447,7 +461,7 @@ const ImageUploadModal = ({
             <p className="text-sm text-red-500">{formErrors.images}</p>
           )}
 
-          {/* Image Preview Grid */}
+          {/* Image Preview Grid - FIXED: Use ternary operator */}
           {uploadImages.length > 0 ? (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {uploadImages.map((image) => (
@@ -494,7 +508,9 @@ const ImageUploadModal = ({
                   <div className="p-2">
                     <Input
                       value={image.caption}
-                      onChange={(e) => handleUpdateCaption(image.id, e.target.value)}
+                      onChange={(e) =>
+                        handleUpdateCaption(image.id, e.target.value)
+                      }
                       placeholder="Add caption..."
                       className="h-7 text-xs"
                     />
@@ -519,7 +535,8 @@ const ImageUploadModal = ({
           )}
 
           <p className="text-xs text-slate-400">
-            Note: Images will be appended to the existing images. You can set one image as primary.
+            Note: Images will be appended to the existing images. You can set
+            one image as primary.
           </p>
         </div>
 
@@ -527,7 +544,10 @@ const ImageUploadModal = ({
           <Button variant="outline" onClick={onClose} disabled={uploading}>
             Cancel
           </Button>
-          <Button onClick={handleUpload} disabled={uploading || uploadImages.length === 0}>
+          <Button
+            onClick={handleUpload}
+            disabled={uploading || uploadImages.length === 0}
+          >
             {uploading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -536,7 +556,8 @@ const ImageUploadModal = ({
             ) : (
               <>
                 <Upload className="mr-2 h-4 w-4" />
-                Upload {uploadImages.length} Image{uploadImages.length > 1 ? 's' : ''}
+                Upload {uploadImages.length} Image
+                {uploadImages.length > 1 ? "s" : ""}
               </>
             )}
           </Button>
@@ -1206,7 +1227,6 @@ const EditProjectModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      // EditProjectModal - Inside DialogContent
       <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Project</DialogTitle>
@@ -2027,6 +2047,14 @@ export default function ProjectDetailsPage() {
 
   const [isMapReady, setIsMapReady] = useState(false);
 
+  // Define the handleImageUploadComplete function
+  const handleImageUploadComplete = () => {
+    fetchImages();
+    toast.success("Images Uploaded", {
+      description: "Images have been uploaded successfully.",
+    });
+  };
+
   useEffect(() => {
     const initLeaflet = async () => {
       try {
@@ -2179,7 +2207,7 @@ export default function ProjectDetailsPage() {
       }, 3000);
       return () => clearTimeout(timer);
     }
-  }, [error, retryCount, fetchProject]);
+  }, [error, retryCount]);
 
   const getDistrictName = (id: string) => {
     if (!id) return "N/A";
@@ -2244,7 +2272,7 @@ export default function ProjectDetailsPage() {
     });
   };
 
-  // ✅ Handle checkpoint status update
+  // Handle checkpoint status update
   const handleUpdateCheckpointStatus = async (
     checkpointId: string,
     status: string,
@@ -3123,16 +3151,16 @@ export default function ProjectDetailsPage() {
                   All images uploaded for this project
                 </p>
               </div>
-              <Button
-                variant="outline"
-                onClick={() =>
-                  router.push(`/election/development/${projectId}/images/add`)
-                }
-                className="cursor-pointer"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Add Images
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setIsImageUploadModalOpen(true)}
+                  className="cursor-pointer"
+                >
+                  <Upload className="h-4 w-4 mr-2" />
+                  Upload Images
+                </Button>
+              </div>
             </div>
 
             {!Array.isArray(images) || images.length === 0 ? (
@@ -3190,6 +3218,14 @@ export default function ProjectDetailsPage() {
         )}
       </div>
 
+      {/* Image Upload Modal */}
+      <ImageUploadModal
+        isOpen={isImageUploadModalOpen}
+        onClose={() => setIsImageUploadModalOpen(false)}
+        projectId={projectId}
+        onUploadComplete={handleImageUploadComplete}
+      />
+
       {/* Edit Modal */}
       {project && (
         <EditProjectModal
@@ -3199,14 +3235,6 @@ export default function ProjectDetailsPage() {
           onUpdate={handleProjectUpdate}
         />
       )}
-
-      {/* Image Upload Modal */}
-      <ImageUploadModal
-        isOpen={isImageUploadModalOpen}
-        onClose={() => setIsImageUploadModalOpen(false)}
-        projectId={projectId}
-        onUploadComplete={handleImageUploadComplete}
-      />
 
       {/* Create Visit Dialog */}
       <Dialog open={isVisitDialogOpen} onOpenChange={setIsVisitDialogOpen}>

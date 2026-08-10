@@ -65,10 +65,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -89,7 +86,11 @@ import { apiClient } from "@/app/services/api";
 // ============================================================
 
 const Separator = ({ className = "" }: { className?: string }) => {
-  return <hr className={`my-4 border-slate-200 dark:border-slate-700 ${className}`} />;
+  return (
+    <hr
+      className={`my-4 border-slate-200 dark:border-slate-700 ${className}`}
+    />
+  );
 };
 
 // ============================================================
@@ -106,8 +107,8 @@ const AlertDialog = ({ open, onOpenChange, children }: AlertDialogProps) => {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div 
-        className="fixed inset-0 bg-black/50" 
+      <div
+        className="fixed inset-0 bg-black/50"
         onClick={() => onOpenChange(false)}
       />
       <div className="relative z-50 bg-white dark:bg-slate-900 rounded-lg shadow-lg max-w-md w-full mx-4">
@@ -130,19 +131,31 @@ const AlertDialogFooter = ({ children }: { children: React.ReactNode }) => {
 };
 
 const AlertDialogTitle = ({ children }: { children: React.ReactNode }) => {
-  return <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{children}</h2>;
+  return (
+    <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+      {children}
+    </h2>
+  );
 };
 
-const AlertDialogDescription = ({ children }: { children: React.ReactNode }) => {
-  return <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{children}</p>;
+const AlertDialogDescription = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
+  return (
+    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+      {children}
+    </p>
+  );
 };
 
-const AlertDialogAction = ({ 
-  children, 
+const AlertDialogAction = ({
+  children,
   onClick,
   className = "",
-}: { 
-  children: React.ReactNode; 
+}: {
+  children: React.ReactNode;
   onClick?: () => void;
   className?: string;
 }) => {
@@ -153,11 +166,11 @@ const AlertDialogAction = ({
   );
 };
 
-const AlertDialogCancel = ({ 
-  children, 
+const AlertDialogCancel = ({
+  children,
   onClick,
-}: { 
-  children: React.ReactNode; 
+}: {
+  children: React.ReactNode;
   onClick?: () => void;
 }) => {
   return (
@@ -363,7 +376,11 @@ interface JansabhaDocument {
 // Visit Types
 interface Visit {
   id: string;
-  visit_type: "CITIZEN_VISITED_MLA" | "MLA_VISITED_CITIZEN" | "CITIZEN_VISITED_MINISTER" | "MINISTER_VISITED_CITIZEN";
+  visit_type:
+    | "CITIZEN_VISITED_MLA"
+    | "MLA_VISITED_CITIZEN"
+    | "CITIZEN_VISITED_MINISTER"
+    | "MINISTER_VISITED_CITIZEN";
   direction: "incoming" | "outgoing";
   person_level: "MLA" | "MP" | "MINISTER";
   office_level: "VIDHAN_SABHA" | "LOK_SABHA" | "STATE" | "PARLIAMENT";
@@ -389,7 +406,14 @@ interface Visit {
   visitor_caste?: string;
   purpose: string;
   remarks?: string;
-  status: "scheduled" | "pending" | "in_progress" | "resolved" | "approved" | "rejected" | "completed";
+  status:
+    | "scheduled"
+    | "pending"
+    | "in_progress"
+    | "resolved"
+    | "approved"
+    | "rejected"
+    | "completed";
   visitor_frequency_count: number;
   is_first_visit: boolean;
   follow_up_date?: string;
@@ -499,7 +523,9 @@ const visitorAPI = {
         queryParams.append(key, String(value));
       }
     });
-    const response = await apiClient.get(`/api/mla-office/visitors?${queryParams.toString()}`);
+    const response = await apiClient.get(
+      `/api/mla-office/visitors?${queryParams.toString()}`,
+    );
     return response.data;
   },
 
@@ -516,7 +542,10 @@ const visitorAPI = {
   },
 
   update: async (id: string, data: any): Promise<Visitor> => {
-    const response = await apiClient.put(`/api/mla-office/visitors/${id}`, data);
+    const response = await apiClient.put(
+      `/api/mla-office/visitors/${id}`,
+      data,
+    );
     return response.data;
   },
 
@@ -524,23 +553,36 @@ const visitorAPI = {
     await apiClient.delete(`/api/mla-office/visitors/${id}`);
   },
 
-  checkIn: async (id: string, data: { notes?: string }): Promise<VisitorCheckIn> => {
-    const response = await apiClient.post(`/api/mla-office/visitors/${id}/check-in`, data);
+  checkIn: async (
+    id: string,
+    data: { notes?: string },
+  ): Promise<VisitorCheckIn> => {
+    const response = await apiClient.post(
+      `/api/mla-office/visitors/${id}/check-in`,
+      data,
+    );
     return response.data;
   },
 
   checkOut: async (id: string): Promise<VisitorCheckIn> => {
-    const response = await apiClient.post(`/api/mla-office/visitors/${id}/check-out`);
+    const response = await apiClient.post(
+      `/api/mla-office/visitors/${id}/check-out`,
+    );
     return response.data;
   },
 
   addFile: async (id: string, data: any): Promise<VisitorFile> => {
-    const response = await apiClient.post(`/api/mla-office/visitors/${id}/files`, data);
+    const response = await apiClient.post(
+      `/api/mla-office/visitors/${id}/files`,
+      data,
+    );
     return response.data;
   },
 
   getFiles: async (id: string): Promise<VisitorFile[]> => {
-    const response = await apiClient.get(`/api/mla-office/visitors/${id}/files`);
+    const response = await apiClient.get(
+      `/api/mla-office/visitors/${id}/files`,
+    );
     return response.data;
   },
 
@@ -549,12 +591,17 @@ const visitorAPI = {
   },
 
   getCheckIns: async (id: string): Promise<VisitorCheckIn[]> => {
-    const response = await apiClient.get(`/api/mla-office/visitors/${id}/check-ins`);
+    const response = await apiClient.get(
+      `/api/mla-office/visitors/${id}/check-ins`,
+    );
     return response.data;
   },
 
   bulkImport: async (data: any): Promise<any> => {
-    const response = await apiClient.post("/api/mla-office/visitors/bulk-import", data);
+    const response = await apiClient.post(
+      "/api/mla-office/visitors/bulk-import",
+      data,
+    );
     return response.data;
   },
 };
@@ -575,32 +622,45 @@ const fileTrackingAPI = {
         queryParams.append(key, String(value));
       }
     });
-    const response = await apiClient.get(`/api/mla-office/file-tracking?${queryParams.toString()}`);
+    const response = await apiClient.get(
+      `/api/mla-office/file-tracking?${queryParams.toString()}`,
+    );
     return response.data;
   },
 
   getById: async (id: string, client_id: string): Promise<FileTracking> => {
-    const response = await apiClient.get(`/api/mla-office/file-tracking/${id}`, {
-      params: { client_id },
-    });
+    const response = await apiClient.get(
+      `/api/mla-office/file-tracking/${id}`,
+      {
+        params: { client_id },
+      },
+    );
     return response.data;
   },
 
   create: async (formData: FormData): Promise<FileTracking> => {
-    const response = await apiClient.post("/api/mla-office/file-tracking", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
+    const response = await apiClient.post(
+      "/api/mla-office/file-tracking",
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
       },
-    });
+    );
     return response.data;
   },
 
   update: async (id: string, formData: FormData): Promise<FileTracking> => {
-    const response = await apiClient.patch(`/api/mla-office/file-tracking/${id}`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
+    const response = await apiClient.patch(
+      `/api/mla-office/file-tracking/${id}`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
       },
-    });
+    );
     return response.data;
   },
 
@@ -608,27 +668,40 @@ const fileTrackingAPI = {
     await apiClient.delete(`/api/mla-office/file-tracking/${id}`);
   },
 
-  createVersion: async (id: string, formData: FormData): Promise<FileTrackingVersion> => {
-    const response = await apiClient.post(`/api/mla-office/file-tracking/${id}/versions`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
+  createVersion: async (
+    id: string,
+    formData: FormData,
+  ): Promise<FileTrackingVersion> => {
+    const response = await apiClient.post(
+      `/api/mla-office/file-tracking/${id}/versions`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
       },
-    });
+    );
     return response.data;
   },
 
   getVersions: async (id: string): Promise<FileTrackingVersion[]> => {
-    const response = await apiClient.get(`/api/mla-office/file-tracking/${id}/versions`);
+    const response = await apiClient.get(
+      `/api/mla-office/file-tracking/${id}/versions`,
+    );
     return response.data;
   },
 
   archive: async (id: string): Promise<FileTracking> => {
-    const response = await apiClient.post(`/api/mla-office/file-tracking/${id}/archive`);
+    const response = await apiClient.post(
+      `/api/mla-office/file-tracking/${id}/archive`,
+    );
     return response.data;
   },
 
   unarchive: async (id: string): Promise<FileTracking> => {
-    const response = await apiClient.post(`/api/mla-office/file-tracking/${id}/unarchive`);
+    const response = await apiClient.post(
+      `/api/mla-office/file-tracking/${id}/unarchive`,
+    );
     return response.data;
   },
 };
@@ -649,7 +722,9 @@ const jansabhaAPI = {
         queryParams.append(key, String(value));
       }
     });
-    const response = await apiClient.get(`/api/mla-office/jansabha?${queryParams.toString()}`);
+    const response = await apiClient.get(
+      `/api/mla-office/jansabha?${queryParams.toString()}`,
+    );
     return response.data;
   },
 
@@ -666,7 +741,10 @@ const jansabhaAPI = {
   },
 
   update: async (id: string, data: any): Promise<Jansabha> => {
-    const response = await apiClient.put(`/api/mla-office/jansabha/${id}`, data);
+    const response = await apiClient.put(
+      `/api/mla-office/jansabha/${id}`,
+      data,
+    );
     return response.data;
   },
 
@@ -675,22 +753,37 @@ const jansabhaAPI = {
   },
 
   updateAgenda: async (id: string, data: any): Promise<JansabhaAgenda[]> => {
-    const response = await apiClient.put(`/api/mla-office/jansabha/${id}/agenda`, data);
+    const response = await apiClient.put(
+      `/api/mla-office/jansabha/${id}/agenda`,
+      data,
+    );
     return response.data;
   },
 
-  updateAgendaMinutes: async (agendaId: string, minutes: string): Promise<JansabhaAgenda> => {
-    const response = await apiClient.patch(`/api/mla-office/jansabha/agenda/${agendaId}/minutes?minutes=${encodeURIComponent(minutes)}`);
+  updateAgendaMinutes: async (
+    agendaId: string,
+    minutes: string,
+  ): Promise<JansabhaAgenda> => {
+    const response = await apiClient.patch(
+      `/api/mla-office/jansabha/agenda/${agendaId}/minutes?minutes=${encodeURIComponent(minutes)}`,
+    );
     return response.data;
   },
 
   addAttendee: async (id: string, data: any): Promise<JansabhaAttendee> => {
-    const response = await apiClient.post(`/api/mla-office/jansabha/${id}/attendees`, data);
+    const response = await apiClient.post(
+      `/api/mla-office/jansabha/${id}/attendees`,
+      data,
+    );
     return response.data;
   },
 
-  markAttendeePresent: async (attendeeId: string): Promise<JansabhaAttendee> => {
-    const response = await apiClient.patch(`/api/mla-office/jansabha/attendees/${attendeeId}/present`);
+  markAttendeePresent: async (
+    attendeeId: string,
+  ): Promise<JansabhaAttendee> => {
+    const response = await apiClient.patch(
+      `/api/mla-office/jansabha/attendees/${attendeeId}/present`,
+    );
     return response.data;
   },
 
@@ -699,12 +792,17 @@ const jansabhaAPI = {
   },
 
   addDocument: async (id: string, data: any): Promise<JansabhaDocument> => {
-    const response = await apiClient.post(`/api/mla-office/jansabha/${id}/documents`, data);
+    const response = await apiClient.post(
+      `/api/mla-office/jansabha/${id}/documents`,
+      data,
+    );
     return response.data;
   },
 
   getDocuments: async (id: string): Promise<JansabhaDocument[]> => {
-    const response = await apiClient.get(`/api/mla-office/jansabha/${id}/documents`);
+    const response = await apiClient.get(
+      `/api/mla-office/jansabha/${id}/documents`,
+    );
     return response.data;
   },
 
@@ -733,7 +831,9 @@ const visitAPI = {
         queryParams.append(key, String(value));
       }
     });
-    const response = await apiClient.get(`/api/mla-office/visits?${queryParams.toString()}`);
+    const response = await apiClient.get(
+      `/api/mla-office/visits?${queryParams.toString()}`,
+    );
     return response.data;
   },
 
@@ -769,22 +869,37 @@ const visitAPI = {
   },
 
   updateStatus: async (id: string, status: string): Promise<Visit> => {
-    const response = await apiClient.patch(`/api/mla-office/visits/${id}/status`, { status });
+    const response = await apiClient.patch(
+      `/api/mla-office/visits/${id}/status`,
+      { status },
+    );
     return response.data;
   },
 
-  updateResolution: async (id: string, resolution: string, status: string): Promise<Visit> => {
-    const response = await apiClient.patch(`/api/mla-office/visits/${id}/resolution`, { resolution, status });
+  updateResolution: async (
+    id: string,
+    resolution: string,
+    status: string,
+  ): Promise<Visit> => {
+    const response = await apiClient.patch(
+      `/api/mla-office/visits/${id}/resolution`,
+      { resolution, status },
+    );
     return response.data;
   },
 
   addTeamMember: async (id: string, data: any): Promise<VisitTeamMember> => {
-    const response = await apiClient.post(`/api/mla-office/visits/${id}/team-members`, data);
+    const response = await apiClient.post(
+      `/api/mla-office/visits/${id}/team-members`,
+      data,
+    );
     return response.data;
   },
 
   getTeamMembers: async (id: string): Promise<VisitTeamMember[]> => {
-    const response = await apiClient.get(`/api/mla-office/visits/${id}/team-members`);
+    const response = await apiClient.get(
+      `/api/mla-office/visits/${id}/team-members`,
+    );
     return response.data;
   },
 
@@ -793,28 +908,47 @@ const visitAPI = {
   },
 
   addAttachment: async (id: string, data: any): Promise<VisitAttachment> => {
-    const response = await apiClient.post(`/api/mla-office/visits/${id}/attachments`, data);
+    const response = await apiClient.post(
+      `/api/mla-office/visits/${id}/attachments`,
+      data,
+    );
     return response.data;
   },
 
   getAttachments: async (id: string): Promise<VisitAttachment[]> => {
-    const response = await apiClient.get(`/api/mla-office/visits/${id}/attachments`);
+    const response = await apiClient.get(
+      `/api/mla-office/visits/${id}/attachments`,
+    );
     return response.data;
   },
 
   deleteAttachment: async (attachmentId: string): Promise<void> => {
-    await apiClient.delete(`/api/mla-office/visits/attachments/${attachmentId}`);
+    await apiClient.delete(
+      `/api/mla-office/visits/attachments/${attachmentId}`,
+    );
   },
 
-  getFrequency: async (phone: string, client_id: string): Promise<{ frequency_count: number; is_first_visit: boolean }> => {
-    const response = await apiClient.get(`/api/mla-office/visits/frequency/${phone}`, {
-      params: { client_id },
-    });
+  getFrequency: async (
+    phone: string,
+    client_id: string,
+  ): Promise<{ frequency_count: number; is_first_visit: boolean }> => {
+    const response = await apiClient.get(
+      `/api/mla-office/visits/frequency/${phone}`,
+      {
+        params: { client_id },
+      },
+    );
     return response.data;
   },
 
-  bulkUpdateStatus: async (data: { visit_ids: string[]; status: string }): Promise<any> => {
-    const response = await apiClient.patch("/api/mla-office/visits/bulk/status", data);
+  bulkUpdateStatus: async (data: {
+    visit_ids: string[];
+    status: string;
+  }): Promise<any> => {
+    const response = await apiClient.patch(
+      "/api/mla-office/visits/bulk/status",
+      data,
+    );
     return response.data;
   },
 };
@@ -832,17 +966,26 @@ const clientRoleAPI = {
 
 const getStatusColor = (status: string) => {
   const map: Record<string, string> = {
-    pending: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-    in_progress: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-    completed: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-    cancelled: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
-    scheduled: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
-    ongoing: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400",
-    resolved: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
-    approved: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+    pending:
+      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+    in_progress:
+      "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+    completed:
+      "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+    cancelled:
+      "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
+    scheduled:
+      "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
+    ongoing:
+      "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400",
+    resolved:
+      "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
+    approved:
+      "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
     rejected: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
     low: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
-    medium: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+    medium:
+      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
     high: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
     urgent: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
   };
@@ -949,7 +1092,7 @@ const formatTime = (timeStr?: string) => {
 
 const calculateAgendaProgress = (items?: JansabhaAgenda[]) => {
   if (!items || items.length === 0) return 0;
-  const completed = items.filter(item => item.status === "completed").length;
+  const completed = items.filter((item) => item.status === "completed").length;
   return Math.round((completed / items.length) * 100);
 };
 
@@ -969,7 +1112,9 @@ export default function MLAOfficeManagementPage() {
   // ============================================================
   // ACTIVE TAB STATE
   // ============================================================
-  const [activeModule, setActiveModule] = useState<"visitors" | "files" | "jansabha" | "visits">("visitors");
+  const [activeModule, setActiveModule] = useState<
+    "visitors" | "files" | "jansabha" | "visits"
+  >("visitors");
 
   // ============================================================
   // VISITORS STATE
@@ -985,12 +1130,17 @@ export default function MLAOfficeManagementPage() {
   // Visitor Dialog States
   const [isVisitorDialogOpen, setIsVisitorDialogOpen] = useState(false);
   const [isVisitorViewDialogOpen, setIsVisitorViewDialogOpen] = useState(false);
-  const [isVisitorDeleteDialogOpen, setIsVisitorDeleteDialogOpen] = useState(false);
+  const [isVisitorDeleteDialogOpen, setIsVisitorDeleteDialogOpen] =
+    useState(false);
   const [editingVisitor, setEditingVisitor] = useState<Visitor | null>(null);
   const [viewingVisitor, setViewingVisitor] = useState<Visitor | null>(null);
-  const [deletingVisitorId, setDeletingVisitorId] = useState<string | null>(null);
+  const [deletingVisitorId, setDeletingVisitorId] = useState<string | null>(
+    null,
+  );
   const [visitorFormData, setVisitorFormData] = useState<Partial<Visitor>>({});
-  const [visitorFormErrors, setVisitorFormErrors] = useState<Record<string, string>>({});
+  const [visitorFormErrors, setVisitorFormErrors] = useState<
+    Record<string, string>
+  >({});
   const [visitorSubmitting, setVisitorSubmitting] = useState(false);
 
   // ============================================================
@@ -1015,10 +1165,14 @@ export default function MLAOfficeManagementPage() {
   const [deletingFileId, setDeletingFileId] = useState<string | null>(null);
   const [fileVersions, setFileVersions] = useState<FileTrackingVersion[]>([]);
   const [fileFormData, setFileFormData] = useState<Partial<FileTracking>>({});
-  const [fileFormErrors, setFileFormErrors] = useState<Record<string, string>>({});
+  const [fileFormErrors, setFileFormErrors] = useState<Record<string, string>>(
+    {},
+  );
   const [fileSubmitting, setFileSubmitting] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [selectedVersionFile, setSelectedVersionFile] = useState<File | null>(null);
+  const [selectedVersionFile, setSelectedVersionFile] = useState<File | null>(
+    null,
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const versionFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -1044,16 +1198,25 @@ export default function MLAOfficeManagementPage() {
 
   // Jan Sabha Dialog States
   const [isJansabhaDialogOpen, setIsJansabhaDialogOpen] = useState(false);
-  const [isJansabhaViewDialogOpen, setIsJansabhaViewDialogOpen] = useState(false);
-  const [isJansabhaDeleteDialogOpen, setIsJansabhaDeleteDialogOpen] = useState(false);
+  const [isJansabhaViewDialogOpen, setIsJansabhaViewDialogOpen] =
+    useState(false);
+  const [isJansabhaDeleteDialogOpen, setIsJansabhaDeleteDialogOpen] =
+    useState(false);
   const [isAgendaDialogOpen, setIsAgendaDialogOpen] = useState(false);
   const [isMinutesDialogOpen, setIsMinutesDialogOpen] = useState(false);
   const [editingJansabha, setEditingJansabha] = useState<Jansabha | null>(null);
   const [viewingJansabha, setViewingJansabha] = useState<Jansabha | null>(null);
-  const [deletingJansabhaId, setDeletingJansabhaId] = useState<string | null>(null);
-  const [editingAgendaItem, setEditingAgendaItem] = useState<JansabhaAgenda | null>(null);
-  const [jansabhaFormData, setJansabhaFormData] = useState<Partial<Jansabha>>({});
-  const [jansabhaFormErrors, setJansabhaFormErrors] = useState<Record<string, string>>({});
+  const [deletingJansabhaId, setDeletingJansabhaId] = useState<string | null>(
+    null,
+  );
+  const [editingAgendaItem, setEditingAgendaItem] =
+    useState<JansabhaAgenda | null>(null);
+  const [jansabhaFormData, setJansabhaFormData] = useState<Partial<Jansabha>>(
+    {},
+  );
+  const [jansabhaFormErrors, setJansabhaFormErrors] = useState<
+    Record<string, string>
+  >({});
   const [jansabhaSubmitting, setJansabhaSubmitting] = useState(false);
 
   // ============================================================
@@ -1061,7 +1224,9 @@ export default function MLAOfficeManagementPage() {
   // ============================================================
   const [visits, setVisits] = useState<Visit[]>([]);
   const [visitsTotal, setVisitsTotal] = useState(0);
-  const [visitsStats, setVisitsStats] = useState<VisitStatsResponse | null>(null);
+  const [visitsStats, setVisitsStats] = useState<VisitStatsResponse | null>(
+    null,
+  );
   const [visitsLoading, setVisitsLoading] = useState(false);
   const [visitSearch, setVisitSearch] = useState("");
   const [visitStatusFilter, setVisitStatusFilter] = useState<string>("");
@@ -1074,12 +1239,15 @@ export default function MLAOfficeManagementPage() {
   const [isVisitDialogOpen, setIsVisitDialogOpen] = useState(false);
   const [isVisitViewDialogOpen, setIsVisitViewDialogOpen] = useState(false);
   const [isVisitDeleteDialogOpen, setIsVisitDeleteDialogOpen] = useState(false);
-  const [isVisitResolutionDialogOpen, setIsVisitResolutionDialogOpen] = useState(false);
+  const [isVisitResolutionDialogOpen, setIsVisitResolutionDialogOpen] =
+    useState(false);
   const [editingVisit, setEditingVisit] = useState<Visit | null>(null);
   const [viewingVisit, setViewingVisit] = useState<Visit | null>(null);
   const [deletingVisitId, setDeletingVisitId] = useState<string | null>(null);
   const [visitFormData, setVisitFormData] = useState<Partial<Visit>>({});
-  const [visitFormErrors, setVisitFormErrors] = useState<Record<string, string>>({});
+  const [visitFormErrors, setVisitFormErrors] = useState<
+    Record<string, string>
+  >({});
   const [visitSubmitting, setVisitSubmitting] = useState(false);
 
   // ============================================================
@@ -1189,7 +1357,14 @@ export default function MLAOfficeManagementPage() {
     } finally {
       setVisitsLoading(false);
     }
-  }, [clientRole, visitPage, visitStatusFilter, visitTypeFilter, visitDirectionFilter, visitSearch]);
+  }, [
+    clientRole,
+    visitPage,
+    visitStatusFilter,
+    visitTypeFilter,
+    visitDirectionFilter,
+    visitSearch,
+  ]);
 
   // ============================================================
   // EFFECTS
@@ -1243,9 +1418,14 @@ export default function MLAOfficeManagementPage() {
 
   const validateVisitorForm = () => {
     const errors: Record<string, string> = {};
-    if (!visitorFormData.full_name?.trim()) errors.full_name = "Full name is required";
-    if (!visitorFormData.phone?.trim()) errors.phone = "Phone number is required";
-    if (visitorFormData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(visitorFormData.email)) {
+    if (!visitorFormData.full_name?.trim())
+      errors.full_name = "Full name is required";
+    if (!visitorFormData.phone?.trim())
+      errors.phone = "Phone number is required";
+    if (
+      visitorFormData.email &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(visitorFormData.email)
+    ) {
       errors.email = "Invalid email format";
     }
     setVisitorFormErrors(errors);
@@ -1341,8 +1521,10 @@ export default function MLAOfficeManagementPage() {
 
   const validateFileForm = () => {
     const errors: Record<string, string> = {};
-    if (!fileFormData.file_name?.trim()) errors.file_name = "File name is required";
-    if (!editingFile && !selectedFile) errors.file = "Please select a file to upload";
+    if (!fileFormData.file_name?.trim())
+      errors.file_name = "File name is required";
+    if (!editingFile && !selectedFile)
+      errors.file = "Please select a file to upload";
     setFileFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -1351,14 +1533,14 @@ export default function MLAOfficeManagementPage() {
     if (!validateFileForm()) return;
     try {
       setFileSubmitting(true);
-      
+
       const formData = new FormData();
-      
+
       // Add file
       if (selectedFile) {
         formData.append("file", selectedFile);
       }
-      
+
       // Add form fields
       if (fileFormData.file_name) {
         formData.append("file_name", fileFormData.file_name);
@@ -1378,7 +1560,7 @@ export default function MLAOfficeManagementPage() {
       if (fileFormData.tags && fileFormData.tags.length > 0) {
         formData.append("tags", fileFormData.tags.join(", "));
       }
-      
+
       if (editingFile) {
         await fileTrackingAPI.update(editingFile.id, formData);
       } else {
@@ -1443,18 +1625,18 @@ export default function MLAOfficeManagementPage() {
       alert("Please select a file to upload as a new version.");
       return;
     }
-    
+
     try {
       setFileSubmitting(true);
       const formData = new FormData();
       formData.append("file", selectedVersionFile);
-      
+
       // Add notes if available
       const notes = prompt("Enter version notes (optional):");
       if (notes !== null) {
         formData.append("notes", notes);
       }
-      
+
       await fileTrackingAPI.createVersion(viewingFile.id, formData);
       setIsFileVersionDialogOpen(false);
       setSelectedVersionFile(null);
@@ -1489,9 +1671,10 @@ export default function MLAOfficeManagementPage() {
       total_expected += item.expected_attendees || 0;
     });
 
-    const registration_rate = total_expected > 0 
-      ? Math.round((total_attendees / total_expected) * 100) 
-      : 0;
+    const registration_rate =
+      total_expected > 0
+        ? Math.round((total_attendees / total_expected) * 100)
+        : 0;
 
     setJansabhaStats({
       total_meetings,
@@ -1545,7 +1728,8 @@ export default function MLAOfficeManagementPage() {
   const validateJansabhaForm = () => {
     const errors: Record<string, string> = {};
     if (!jansabhaFormData.title?.trim()) errors.title = "Title is required";
-    if (!jansabhaFormData.meeting_date) errors.meeting_date = "Meeting date is required";
+    if (!jansabhaFormData.meeting_date)
+      errors.meeting_date = "Meeting date is required";
     if (!jansabhaFormData.venue?.trim()) errors.venue = "Venue is required";
     setJansabhaFormErrors(errors);
     return Object.keys(errors).length === 0;
@@ -1588,8 +1772,8 @@ export default function MLAOfficeManagementPage() {
     if (!editingAgendaItem || !editingAgendaItem.id) return;
     try {
       await jansabhaAPI.updateAgendaMinutes(
-        editingAgendaItem.id, 
-        editingAgendaItem.minutes || ""
+        editingAgendaItem.id,
+        editingAgendaItem.minutes || "",
       );
       await fetchJansabhas();
       setIsMinutesDialogOpen(false);
@@ -1641,11 +1825,15 @@ export default function MLAOfficeManagementPage() {
     const errors: Record<string, string> = {};
     if (!visitFormData.visit_type) errors.visit_type = "Visit type is required";
     if (!visitFormData.direction) errors.direction = "Direction is required";
-    if (!visitFormData.person_level) errors.person_level = "Person level is required";
-    if (!visitFormData.office_level) errors.office_level = "Office level is required";
+    if (!visitFormData.person_level)
+      errors.person_level = "Person level is required";
+    if (!visitFormData.office_level)
+      errors.office_level = "Office level is required";
     if (!visitFormData.visit_date) errors.visit_date = "Visit date is required";
-    if (!visitFormData.location?.trim()) errors.location = "Location is required";
-    if (!visitFormData.mla_name?.trim()) errors.mla_name = "MLA/Minister name is required";
+    if (!visitFormData.location?.trim())
+      errors.location = "Location is required";
+    if (!visitFormData.mla_name?.trim())
+      errors.mla_name = "MLA/Minister name is required";
     if (!visitFormData.purpose?.trim()) errors.purpose = "Purpose is required";
     setVisitFormErrors(errors);
     return Object.keys(errors).length === 0;
@@ -1655,9 +1843,11 @@ export default function MLAOfficeManagementPage() {
     if (!validateVisitForm()) return;
     try {
       setVisitSubmitting(true);
-      
+
+      // Create a copy of the form data
       const data = { ...visitFormData };
-      
+
+      // Remove fields that shouldn't be sent to the API
       delete data.id;
       delete data.created_at;
       delete data.updated_at;
@@ -1668,25 +1858,54 @@ export default function MLAOfficeManagementPage() {
       delete data.team_members;
       delete data.visitor_frequency_count;
       delete data.is_first_visit;
-      
+
+      // Set client_id
       data.client_id = clientRole?.client_id;
-      
-      const cleanData = Object.fromEntries(
-        Object.entries(data).filter(([_, value]) => value !== undefined && value !== null && value !== '')
+
+      // Create clean data by filtering out undefined/null/empty values
+      const cleanData: any = Object.fromEntries(
+        Object.entries(data).filter(
+          ([_, value]) => value !== undefined && value !== null && value !== "",
+        ),
       );
-      
-      cleanData.visit_type = visitFormData.visit_type;
-      cleanData.direction = visitFormData.direction;
-      cleanData.person_level = visitFormData.person_level;
-      cleanData.office_level = visitFormData.office_level;
-      cleanData.visit_date = visitFormData.visit_date;
-      cleanData.location = visitFormData.location;
-      cleanData.mla_name = visitFormData.mla_name;
-      cleanData.purpose = visitFormData.purpose;
-      cleanData.client_id = clientRole?.client_id;
-      
+
+      // Explicitly set required fields with fallback values - using 'as' to cast to the correct type
+      cleanData.visit_type = (visitFormData.visit_type ||
+        "CITIZEN_VISITED_MLA") as
+        | "CITIZEN_VISITED_MLA"
+        | "MLA_VISITED_CITIZEN"
+        | "CITIZEN_VISITED_MINISTER"
+        | "MINISTER_VISITED_CITIZEN";
+      cleanData.direction = (visitFormData.direction || "incoming") as
+        | "incoming"
+        | "outgoing";
+      cleanData.person_level = (visitFormData.person_level || "MLA") as
+        | "MLA"
+        | "MP"
+        | "MINISTER";
+      cleanData.office_level = (visitFormData.office_level ||
+        "VIDHAN_SABHA") as
+        | "VIDHAN_SABHA"
+        | "LOK_SABHA"
+        | "STATE"
+        | "PARLIAMENT";
+      cleanData.visit_date =
+        visitFormData.visit_date || new Date().toISOString().split("T")[0];
+      cleanData.location = visitFormData.location || "Not specified";
+      cleanData.mla_name = visitFormData.mla_name || "Not specified";
+      cleanData.purpose = visitFormData.purpose || "Not specified";
+      cleanData.client_id = clientRole?.client_id || "";
+      cleanData.status = (visitFormData.status || "scheduled") as
+        | "scheduled"
+        | "pending"
+        | "in_progress"
+        | "resolved"
+        | "approved"
+        | "rejected"
+        | "completed";
+
       console.log("📤 Sending visit data with client_id:", cleanData);
-      
+
       if (editingVisit) {
         await visitAPI.update(editingVisit.id, cleanData);
       } else {
@@ -1725,7 +1944,11 @@ export default function MLAOfficeManagementPage() {
     }
   };
 
-  const handleVisitResolution = async (visitId: string, resolution: string, status: string) => {
+  const handleVisitResolution = async (
+    visitId: string,
+    resolution: string,
+    status: string,
+  ) => {
     try {
       await visitAPI.updateResolution(visitId, resolution, status);
       await fetchVisits();
@@ -1744,7 +1967,9 @@ export default function MLAOfficeManagementPage() {
     const colorClass = getStatusColor(status);
     const label = getStatusLabel(status);
     return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${colorClass}`}>
+      <span
+        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${colorClass}`}
+      >
         {label}
       </span>
     );
@@ -1754,7 +1979,9 @@ export default function MLAOfficeManagementPage() {
     const colorClass = getStatusColor(priority);
     const label = getStatusLabel(priority);
     return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${colorClass}`}>
+      <span
+        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${colorClass}`}
+      >
         {label}
       </span>
     );
@@ -1778,7 +2005,9 @@ export default function MLAOfficeManagementPage() {
         <div className="text-center py-8 text-slate-500">
           <Users className="h-12 w-12 mx-auto mb-3 text-slate-300" />
           <p>No visitors found</p>
-          <p className="text-sm text-slate-400">Click "Register Visitor" to add one</p>
+          <p className="text-sm text-slate-400">
+            Click "Register Visitor" to add one
+          </p>
         </div>
       );
     }
@@ -1804,7 +2033,9 @@ export default function MLAOfficeManagementPage() {
                   <div>
                     <div className="font-medium">{visitor.full_name}</div>
                     {visitor.email && (
-                      <div className="text-xs text-slate-500">{visitor.email}</div>
+                      <div className="text-xs text-slate-500">
+                        {visitor.email}
+                      </div>
                     )}
                   </div>
                 </TableCell>
@@ -1818,49 +2049,61 @@ export default function MLAOfficeManagementPage() {
                 <TableCell>
                   {visitor.visit_date ? formatDate(visitor.visit_date) : "N/A"}
                   {visitor.visit_time && (
-                    <div className="text-xs text-slate-500">{visitor.visit_time}</div>
+                    <div className="text-xs text-slate-500">
+                      {visitor.visit_time}
+                    </div>
                   )}
                 </TableCell>
                 <TableCell>{renderStatusBadge(visitor.status)}</TableCell>
                 <TableCell>
                   {visitor.check_ins && visitor.check_ins.length > 0 ? (
                     <div>
-                      {visitor.check_ins[visitor.check_ins.length - 1].check_out_time ? (
-                        <span className="text-green-600 text-sm">Checked Out</span>
+                      {visitor.check_ins[visitor.check_ins.length - 1]
+                        .check_out_time ? (
+                        <span className="text-green-600 text-sm">
+                          Checked Out
+                        </span>
                       ) : (
-                        <span className="text-blue-600 text-sm">Checked In</span>
+                        <span className="text-blue-600 text-sm">
+                          Checked In
+                        </span>
                       )}
                     </div>
                   ) : (
-                    <span className="text-slate-400 text-sm">Not checked in</span>
+                    <span className="text-slate-400 text-sm">
+                      Not checked in
+                    </span>
                   )}
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex items-center justify-end gap-1">
-                    {visitor.status !== "completed" && visitor.status !== "cancelled" && (
-                      <>
-                        {(!visitor.check_ins || visitor.check_ins.length === 0 || 
-                          visitor.check_ins[visitor.check_ins.length - 1].check_out_time) ? (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-green-600 hover:text-green-700 hover:bg-green-50"
-                            onClick={() => handleVisitorCheckIn(visitor.id)}
-                          >
-                            <UserCheck className="h-4 w-4" />
-                          </Button>
-                        ) : (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-orange-600 hover:text-orange-700 hover:bg-orange-50"
-                            onClick={() => handleVisitorCheckOut(visitor.id)}
-                          >
-                            <UserX className="h-4 w-4" />
-                          </Button>
-                        )}
-                      </>
-                    )}
+                    {visitor.status !== "completed" &&
+                      visitor.status !== "cancelled" && (
+                        <>
+                          {!visitor.check_ins ||
+                          visitor.check_ins.length === 0 ||
+                          visitor.check_ins[visitor.check_ins.length - 1]
+                            .check_out_time ? (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-green-600 hover:text-green-700 hover:bg-green-50"
+                              onClick={() => handleVisitorCheckIn(visitor.id)}
+                            >
+                              <UserCheck className="h-4 w-4" />
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-orange-600 hover:text-orange-700 hover:bg-orange-50"
+                              onClick={() => handleVisitorCheckOut(visitor.id)}
+                            >
+                              <UserX className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </>
+                      )}
                     <Button
                       variant="ghost"
                       size="icon"
@@ -1919,7 +2162,9 @@ export default function MLAOfficeManagementPage() {
         <div className="text-center py-8 text-slate-500">
           <File className="h-12 w-12 mx-auto mb-3 text-slate-300" />
           <p>No files found</p>
-          <p className="text-sm text-slate-400">Click "Add File" to upload one</p>
+          <p className="text-sm text-slate-400">
+            Click "Add File" to upload one
+          </p>
         </div>
       );
     }
@@ -1981,11 +2226,17 @@ export default function MLAOfficeManagementPage() {
                 </TableCell>
                 <TableCell>
                   {file.is_archived ? (
-                    <Badge variant="secondary" className="bg-slate-200 dark:bg-slate-700">
+                    <Badge
+                      variant="secondary"
+                      className="bg-slate-200 dark:bg-slate-700"
+                    >
                       Archived
                     </Badge>
                   ) : (
-                    <Badge variant="default" className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                    <Badge
+                      variant="default"
+                      className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+                    >
                       Active
                     </Badge>
                   )}
@@ -1999,7 +2250,7 @@ export default function MLAOfficeManagementPage() {
                         className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
                         onClick={() => handleFileUnarchive(file.id)}
                       >
-                        <Unarchive className="h-4 w-4" />
+                        <Archive className="h-4 w-4" />
                       </Button>
                     ) : (
                       <Button
@@ -2145,7 +2396,9 @@ export default function MLAOfficeManagementPage() {
         <div className="text-center py-8 text-slate-500">
           <Calendar className="h-12 w-12 mx-auto mb-3 text-slate-300" />
           <p>No Jan Sabhas found</p>
-          <p className="text-sm text-slate-400">Click "Schedule Jan Sabha" to create one</p>
+          <p className="text-sm text-slate-400">
+            Click "Schedule Jan Sabha" to create one
+          </p>
         </div>
       );
     }
@@ -2183,23 +2436,29 @@ export default function MLAOfficeManagementPage() {
                   )}
                 </div>
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
+                  <DropdownMenuTrigger>
                     <Button variant="ghost" size="icon" className="h-8 w-8">
                       <MoreVertical className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => openJansabhaViewDialog(jansabha)}>
+                    <DropdownMenuItem
+                      onClick={() => openJansabhaViewDialog(jansabha)}
+                    >
                       <Eye className="h-4 w-4 mr-2" /> View Details
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => openAgendaDialog(jansabha)}>
+                    <DropdownMenuItem
+                      onClick={() => openAgendaDialog(jansabha)}
+                    >
                       <FileText className="h-4 w-4 mr-2" /> Manage Agenda
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => openJansabhaDialog(jansabha)}>
+                    <DropdownMenuItem
+                      onClick={() => openJansabhaDialog(jansabha)}
+                    >
                       <Pencil className="h-4 w-4 mr-2" /> Edit
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem 
+                    <DropdownMenuItem
                       className="text-red-600"
                       onClick={() => {
                         setDeletingJansabhaId(jansabha.id);
@@ -2220,8 +2479,8 @@ export default function MLAOfficeManagementPage() {
                     {calculateAgendaProgress(jansabha.agenda_items)}%
                   </span>
                 </div>
-                <Progress 
-                  value={calculateAgendaProgress(jansabha.agenda_items)} 
+                <Progress
+                  value={calculateAgendaProgress(jansabha.agenda_items)}
                   className="h-2 mt-1"
                 />
               </div>
@@ -2230,11 +2489,7 @@ export default function MLAOfficeManagementPage() {
               {jansabha.agenda_items && jansabha.agenda_items.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-1">
                   {jansabha.agenda_items.slice(0, 4).map((item) => (
-                    <Badge 
-                      key={item.id} 
-                      variant="outline" 
-                      className="text-xs"
-                    >
+                    <Badge key={item.id} variant="outline" className="text-xs">
                       {item.title}
                     </Badge>
                   ))}
@@ -2273,22 +2528,29 @@ export default function MLAOfficeManagementPage() {
     if (!viewingJansabha) return null;
 
     const agendaItems = viewingJansabha.agenda_items || [];
-    const completed = agendaItems.filter(item => item.status === "completed").length;
+    const completed = agendaItems.filter(
+      (item) => item.status === "completed",
+    ).length;
     const total = agendaItems.length;
 
     return (
       <Dialog open={isAgendaDialogOpen} onOpenChange={setIsAgendaDialogOpen}>
         <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl">{viewingJansabha.title}</DialogTitle>
+            <DialogTitle className="text-xl">
+              {viewingJansabha.title}
+            </DialogTitle>
             <DialogDescription>
-              Agenda Progress: {total > 0 ? Math.round((completed / total) * 100) : 0}% 
-              ({completed} completed, {total - completed} pending)
+              Agenda Progress:{" "}
+              {total > 0 ? Math.round((completed / total) * 100) : 0}% (
+              {completed} completed, {total - completed} pending)
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             {agendaItems.length === 0 ? (
-              <p className="text-center text-slate-500 py-4">No agenda items found</p>
+              <p className="text-center text-slate-500 py-4">
+                No agenda items found
+              </p>
             ) : (
               agendaItems.map((item) => (
                 <div key={item.id} className="border rounded-lg p-4">
@@ -2300,18 +2562,23 @@ export default function MLAOfficeManagementPage() {
                         {renderPriorityBadge(item.priority)}
                       </div>
                       {item.description && (
-                        <p className="text-sm text-slate-500 mt-1">{item.description}</p>
+                        <p className="text-sm text-slate-500 mt-1">
+                          {item.description}
+                        </p>
                       )}
                       {item.start_time && item.end_time && (
                         <p className="text-xs text-slate-400 mt-1">
-                          {formatTime(item.start_time)} - {formatTime(item.end_time)}
+                          {formatTime(item.start_time)} -{" "}
+                          {formatTime(item.end_time)}
                           {item.duration && ` (${item.duration})`}
                         </p>
                       )}
                       {item.minutes && (
                         <div className="mt-2 p-2 bg-slate-50 dark:bg-slate-800 rounded-md">
                           <p className="text-sm">
-                            <span className="font-medium text-slate-500">Minutes: </span>
+                            <span className="font-medium text-slate-500">
+                              Minutes:{" "}
+                            </span>
                             {item.minutes}
                           </p>
                         </div>
@@ -2345,13 +2612,18 @@ export default function MLAOfficeManagementPage() {
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsAgendaDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsAgendaDialogOpen(false)}
+            >
               Close
             </Button>
-            <Button onClick={() => {
-              setIsAgendaDialogOpen(false);
-              openJansabhaDialog(viewingJansabha);
-            }}>
+            <Button
+              onClick={() => {
+                setIsAgendaDialogOpen(false);
+                openJansabhaDialog(viewingJansabha);
+              }}
+            >
               <Pencil className="h-4 w-4 mr-2" />
               Edit Agenda
             </Button>
@@ -2371,9 +2643,7 @@ export default function MLAOfficeManagementPage() {
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle>Edit Minutes</DialogTitle>
-            <DialogDescription>
-              {editingAgendaItem?.title}
-            </DialogDescription>
+            <DialogDescription>{editingAgendaItem?.title}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
@@ -2381,17 +2651,22 @@ export default function MLAOfficeManagementPage() {
               <Textarea
                 id="minutes"
                 value={editingAgendaItem?.minutes || ""}
-                onChange={(e) => setEditingAgendaItem({
-                  ...editingAgendaItem!,
-                  minutes: e.target.value
-                })}
+                onChange={(e) =>
+                  setEditingAgendaItem({
+                    ...editingAgendaItem!,
+                    minutes: e.target.value,
+                  })
+                }
                 rows={6}
                 placeholder="Enter detailed minutes for this agenda item..."
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsMinutesDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsMinutesDialogOpen(false)}
+            >
               Cancel
             </Button>
             <Button onClick={handleUpdateMinutes}>
@@ -2422,7 +2697,9 @@ export default function MLAOfficeManagementPage() {
         <div className="text-center py-8 text-slate-500">
           <Briefcase className="h-12 w-12 mx-auto mb-3 text-slate-300" />
           <p>No visits found</p>
-          <p className="text-sm text-slate-400">Click "Create Visit" to add one</p>
+          <p className="text-sm text-slate-400">
+            Click "Create Visit" to add one
+          </p>
         </div>
       );
     }
@@ -2450,7 +2727,9 @@ export default function MLAOfficeManagementPage() {
                       {getVisitTypeLabel(visit.visit_type)}
                     </Badge>
                     <div className="text-xs text-slate-500 mt-0.5">
-                      {visit.direction === "incoming" ? "← Incoming" : "→ Outgoing"}
+                      {visit.direction === "incoming"
+                        ? "← Incoming"
+                        : "→ Outgoing"}
                     </div>
                   </div>
                 </TableCell>
@@ -2468,7 +2747,9 @@ export default function MLAOfficeManagementPage() {
                     <div>
                       <div>{visit.visitor_name}</div>
                       {visit.visitor_phone && (
-                        <div className="text-xs text-slate-500">{visit.visitor_phone}</div>
+                        <div className="text-xs text-slate-500">
+                          {visit.visitor_phone}
+                        </div>
                       )}
                     </div>
                   ) : (
@@ -2478,7 +2759,9 @@ export default function MLAOfficeManagementPage() {
                 <TableCell>
                   {formatDate(visit.visit_date)}
                   {visit.visit_time && (
-                    <div className="text-xs text-slate-500">{visit.visit_time}</div>
+                    <div className="text-xs text-slate-500">
+                      {visit.visit_time}
+                    </div>
                   )}
                 </TableCell>
                 <TableCell>{visit.location}</TableCell>
@@ -2499,39 +2782,65 @@ export default function MLAOfficeManagementPage() {
                       </Button>
                     )}
                     <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
+                      <DropdownMenuTrigger>
                         <Button variant="ghost" size="icon" className="h-8 w-8">
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => {
-                          setViewingVisit(visit);
-                          setIsVisitViewDialogOpen(true);
-                        }}>
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setViewingVisit(visit);
+                            setIsVisitViewDialogOpen(true);
+                          }}
+                        >
                           <Eye className="h-4 w-4 mr-2" /> View Details
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => openVisitDialog(visit)}>
+                        <DropdownMenuItem
+                          onClick={() => openVisitDialog(visit)}
+                        >
                           <Pencil className="h-4 w-4 mr-2" /> Edit
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        {visit.status !== "completed" && visit.status !== "rejected" && (
-                          <>
-                            <DropdownMenuItem onClick={() => handleVisitStatusUpdate(visit.id, "in_progress")}>
-                              <ClockIcon className="h-4 w-4 mr-2" /> Mark In Progress
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleVisitStatusUpdate(visit.id, "resolved")}>
-                              <CheckCircle className="h-4 w-4 mr-2" /> Mark Resolved
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleVisitStatusUpdate(visit.id, "approved")}>
-                              <Check className="h-4 w-4 mr-2" /> Approve
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleVisitStatusUpdate(visit.id, "rejected")}>
-                              <XCircle className="h-4 w-4 mr-2" /> Reject
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                          </>
-                        )}
+                        {visit.status !== "completed" &&
+                          visit.status !== "rejected" && (
+                            <>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  handleVisitStatusUpdate(
+                                    visit.id,
+                                    "in_progress",
+                                  )
+                                }
+                              >
+                                <ClockIcon className="h-4 w-4 mr-2" /> Mark In
+                                Progress
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  handleVisitStatusUpdate(visit.id, "resolved")
+                                }
+                              >
+                                <CheckCircle className="h-4 w-4 mr-2" /> Mark
+                                Resolved
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  handleVisitStatusUpdate(visit.id, "approved")
+                                }
+                              >
+                                <Check className="h-4 w-4 mr-2" /> Approve
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  handleVisitStatusUpdate(visit.id, "rejected")
+                                }
+                              >
+                                <XCircle className="h-4 w-4 mr-2" /> Reject
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                            </>
+                          )}
                         <DropdownMenuItem
                           className="text-red-600"
                           onClick={() => {
@@ -2571,31 +2880,41 @@ export default function MLAOfficeManagementPage() {
         <Card>
           <CardContent className="p-4">
             <p className="text-sm text-slate-500">Pending</p>
-            <p className="text-2xl font-bold text-yellow-600">{visitsStats.pending}</p>
+            <p className="text-2xl font-bold text-yellow-600">
+              {visitsStats.pending}
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
             <p className="text-sm text-slate-500">In Progress</p>
-            <p className="text-2xl font-bold text-blue-600">{visitsStats.in_progress}</p>
+            <p className="text-2xl font-bold text-blue-600">
+              {visitsStats.in_progress}
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
             <p className="text-sm text-slate-500">Completed</p>
-            <p className="text-2xl font-bold text-green-600">{visitsStats.completed}</p>
+            <p className="text-2xl font-bold text-green-600">
+              {visitsStats.completed}
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
             <p className="text-sm text-slate-500">Incoming</p>
-            <p className="text-2xl font-bold text-purple-600">{visitsStats.incoming}</p>
+            <p className="text-2xl font-bold text-purple-600">
+              {visitsStats.incoming}
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
             <p className="text-sm text-slate-500">Outgoing</p>
-            <p className="text-2xl font-bold text-orange-600">{visitsStats.outgoing}</p>
+            <p className="text-2xl font-bold text-orange-600">
+              {visitsStats.outgoing}
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -2620,8 +2939,12 @@ export default function MLAOfficeManagementPage() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
           <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-slate-900">Access Denied</h2>
-          <p className="text-slate-500">You don't have permission to access this page.</p>
+          <h2 className="text-xl font-semibold text-slate-900">
+            Access Denied
+          </h2>
+          <p className="text-slate-500">
+            You don't have permission to access this page.
+          </p>
         </div>
       </div>
     );
@@ -2663,7 +2986,11 @@ export default function MLAOfficeManagementPage() {
       >
         <TabsList className="grid w-full grid-cols-4">
           {tabs.map((tab) => (
-            <TabsTrigger key={tab.id} value={tab.id} className="flex items-center gap-2">
+            <TabsTrigger
+              key={tab.id}
+              value={tab.id}
+              className="flex items-center gap-2"
+            >
               <tab.icon className="h-4 w-4" />
               {tab.label}
             </TabsTrigger>
@@ -2698,10 +3025,14 @@ export default function MLAOfficeManagementPage() {
                 <SelectItem value="cancelled">Cancelled</SelectItem>
               </SelectContent>
             </Select>
-            <Button variant="outline" onClick={() => {
-              setVisitorPage(1);
-              fetchVisitors();
-            }} className="h-10">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setVisitorPage(1);
+                fetchVisitors();
+              }}
+              className="h-10"
+            >
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
             </Button>
@@ -2718,7 +3049,8 @@ export default function MLAOfficeManagementPage() {
             <div className="flex items-center justify-between">
               <p className="text-sm text-slate-500">
                 Showing {(visitorPage - 1) * visitorsPerPage + 1} to{" "}
-                {Math.min(visitorPage * visitorsPerPage, visitorsTotal)} of {visitorsTotal}
+                {Math.min(visitorPage * visitorsPerPage, visitorsTotal)} of{" "}
+                {visitorsTotal}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -2768,10 +3100,14 @@ export default function MLAOfficeManagementPage() {
                 onCheckedChange={(v) => setFileArchiveFilter(v)}
               />
             </div>
-            <Button variant="outline" onClick={() => {
-              setFilePage(1);
-              fetchFiles();
-            }} className="h-10">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setFilePage(1);
+                fetchFiles();
+              }}
+              className="h-10"
+            >
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
             </Button>
@@ -2844,10 +3180,14 @@ export default function MLAOfficeManagementPage() {
                 <SelectItem value="cancelled">Cancelled</SelectItem>
               </SelectContent>
             </Select>
-            <Button variant="outline" onClick={() => {
-              setJansabhaPage(1);
-              fetchJansabhas();
-            }} className="h-10">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setJansabhaPage(1);
+                fetchJansabhas();
+              }}
+              className="h-10"
+            >
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
             </Button>
@@ -2865,7 +3205,8 @@ export default function MLAOfficeManagementPage() {
             <div className="flex items-center justify-between">
               <p className="text-sm text-slate-500">
                 Showing {(jansabhaPage - 1) * jansabhasPerPage + 1} to{" "}
-                {Math.min(jansabhaPage * jansabhasPerPage, jansabhasTotal)} of {jansabhasTotal}
+                {Math.min(jansabhaPage * jansabhasPerPage, jansabhasTotal)} of{" "}
+                {jansabhasTotal}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -2931,10 +3272,18 @@ export default function MLAOfficeManagementPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="">All Types</SelectItem>
-                <SelectItem value="CITIZEN_VISITED_MLA">Citizen → MLA</SelectItem>
-                <SelectItem value="MLA_VISITED_CITIZEN">MLA → Citizen</SelectItem>
-                <SelectItem value="CITIZEN_VISITED_MINISTER">Citizen → Minister</SelectItem>
-                <SelectItem value="MINISTER_VISITED_CITIZEN">Minister → Citizen</SelectItem>
+                <SelectItem value="CITIZEN_VISITED_MLA">
+                  Citizen → MLA
+                </SelectItem>
+                <SelectItem value="MLA_VISITED_CITIZEN">
+                  MLA → Citizen
+                </SelectItem>
+                <SelectItem value="CITIZEN_VISITED_MINISTER">
+                  Citizen → Minister
+                </SelectItem>
+                <SelectItem value="MINISTER_VISITED_CITIZEN">
+                  Minister → Citizen
+                </SelectItem>
               </SelectContent>
             </Select>
             <Select
@@ -2950,10 +3299,14 @@ export default function MLAOfficeManagementPage() {
                 <SelectItem value="outgoing">Outgoing</SelectItem>
               </SelectContent>
             </Select>
-            <Button variant="outline" onClick={() => {
-              setVisitPage(1);
-              fetchVisits();
-            }} className="h-10">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setVisitPage(1);
+                fetchVisits();
+              }}
+              className="h-10"
+            >
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
             </Button>
@@ -2970,7 +3323,8 @@ export default function MLAOfficeManagementPage() {
             <div className="flex items-center justify-between">
               <p className="text-sm text-slate-500">
                 Showing {(visitPage - 1) * visitsPerPage + 1} to{" "}
-                {Math.min(visitPage * visitsPerPage, visitsTotal)} of {visitsTotal}
+                {Math.min(visitPage * visitsPerPage, visitsTotal)} of{" "}
+                {visitsTotal}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -3000,7 +3354,10 @@ export default function MLAOfficeManagementPage() {
           ============================================================ */}
 
       {/* Visitor Create/Edit Dialog */}
-      <Dialog open={isVisitorDialogOpen} onOpenChange={(open) => !open && closeVisitorDialog()}>
+      <Dialog
+        open={isVisitorDialogOpen}
+        onOpenChange={(open) => !open && closeVisitorDialog()}
+      >
         <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
@@ -3019,11 +3376,20 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="full_name"
                   value={visitorFormData.full_name || ""}
-                  onChange={(e) => setVisitorFormData({ ...visitorFormData, full_name: e.target.value })}
-                  className={visitorFormErrors.full_name ? "border-red-500" : ""}
+                  onChange={(e) =>
+                    setVisitorFormData({
+                      ...visitorFormData,
+                      full_name: e.target.value,
+                    })
+                  }
+                  className={
+                    visitorFormErrors.full_name ? "border-red-500" : ""
+                  }
                 />
                 {visitorFormErrors.full_name && (
-                  <p className="text-sm text-red-500">{visitorFormErrors.full_name}</p>
+                  <p className="text-sm text-red-500">
+                    {visitorFormErrors.full_name}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
@@ -3031,11 +3397,18 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="phone"
                   value={visitorFormData.phone || ""}
-                  onChange={(e) => setVisitorFormData({ ...visitorFormData, phone: e.target.value })}
+                  onChange={(e) =>
+                    setVisitorFormData({
+                      ...visitorFormData,
+                      phone: e.target.value,
+                    })
+                  }
                   className={visitorFormErrors.phone ? "border-red-500" : ""}
                 />
                 {visitorFormErrors.phone && (
-                  <p className="text-sm text-red-500">{visitorFormErrors.phone}</p>
+                  <p className="text-sm text-red-500">
+                    {visitorFormErrors.phone}
+                  </p>
                 )}
               </div>
             </div>
@@ -3047,11 +3420,18 @@ export default function MLAOfficeManagementPage() {
                   id="email"
                   type="email"
                   value={visitorFormData.email || ""}
-                  onChange={(e) => setVisitorFormData({ ...visitorFormData, email: e.target.value })}
+                  onChange={(e) =>
+                    setVisitorFormData({
+                      ...visitorFormData,
+                      email: e.target.value,
+                    })
+                  }
                   className={visitorFormErrors.email ? "border-red-500" : ""}
                 />
                 {visitorFormErrors.email && (
-                  <p className="text-sm text-red-500">{visitorFormErrors.email}</p>
+                  <p className="text-sm text-red-500">
+                    {visitorFormErrors.email}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
@@ -3059,7 +3439,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="alternate_phone"
                   value={visitorFormData.alternate_phone || ""}
-                  onChange={(e) => setVisitorFormData({ ...visitorFormData, alternate_phone: e.target.value })}
+                  onChange={(e) =>
+                    setVisitorFormData({
+                      ...visitorFormData,
+                      alternate_phone: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -3069,7 +3454,12 @@ export default function MLAOfficeManagementPage() {
                 <Label htmlFor="gender">Gender</Label>
                 <Select
                   value={visitorFormData.gender || ""}
-                  onValueChange={(v) => setVisitorFormData({ ...visitorFormData, gender: v })}
+                  onValueChange={(v) =>
+                    setVisitorFormData({
+                      ...visitorFormData,
+                      gender: v || undefined,
+                    })
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select Gender" />
@@ -3090,7 +3480,12 @@ export default function MLAOfficeManagementPage() {
                   min={0}
                   max={150}
                   value={visitorFormData.age || ""}
-                  onChange={(e) => setVisitorFormData({ ...visitorFormData, age: parseInt(e.target.value) || undefined })}
+                  onChange={(e) =>
+                    setVisitorFormData({
+                      ...visitorFormData,
+                      age: parseInt(e.target.value) || undefined,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -3100,7 +3495,12 @@ export default function MLAOfficeManagementPage() {
               <Textarea
                 id="address"
                 value={visitorFormData.address || ""}
-                onChange={(e) => setVisitorFormData({ ...visitorFormData, address: e.target.value })}
+                onChange={(e) =>
+                  setVisitorFormData({
+                    ...visitorFormData,
+                    address: e.target.value,
+                  })
+                }
                 rows={2}
               />
             </div>
@@ -3111,7 +3511,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="village"
                   value={visitorFormData.village || ""}
-                  onChange={(e) => setVisitorFormData({ ...visitorFormData, village: e.target.value })}
+                  onChange={(e) =>
+                    setVisitorFormData({
+                      ...visitorFormData,
+                      village: e.target.value,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
@@ -3119,7 +3524,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="district"
                   value={visitorFormData.district || ""}
-                  onChange={(e) => setVisitorFormData({ ...visitorFormData, district: e.target.value })}
+                  onChange={(e) =>
+                    setVisitorFormData({
+                      ...visitorFormData,
+                      district: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -3130,7 +3540,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="constituency"
                   value={visitorFormData.constituency || ""}
-                  onChange={(e) => setVisitorFormData({ ...visitorFormData, constituency: e.target.value })}
+                  onChange={(e) =>
+                    setVisitorFormData({
+                      ...visitorFormData,
+                      constituency: e.target.value,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
@@ -3138,7 +3553,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="pincode"
                   value={visitorFormData.pincode || ""}
-                  onChange={(e) => setVisitorFormData({ ...visitorFormData, pincode: e.target.value })}
+                  onChange={(e) =>
+                    setVisitorFormData({
+                      ...visitorFormData,
+                      pincode: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -3148,7 +3568,12 @@ export default function MLAOfficeManagementPage() {
               <Textarea
                 id="purpose"
                 value={visitorFormData.purpose || ""}
-                onChange={(e) => setVisitorFormData({ ...visitorFormData, purpose: e.target.value })}
+                onChange={(e) =>
+                  setVisitorFormData({
+                    ...visitorFormData,
+                    purpose: e.target.value,
+                  })
+                }
                 rows={2}
               />
             </div>
@@ -3160,7 +3585,12 @@ export default function MLAOfficeManagementPage() {
                   id="visit_date"
                   type="date"
                   value={visitorFormData.visit_date || ""}
-                  onChange={(e) => setVisitorFormData({ ...visitorFormData, visit_date: e.target.value })}
+                  onChange={(e) =>
+                    setVisitorFormData({
+                      ...visitorFormData,
+                      visit_date: e.target.value,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
@@ -3169,7 +3599,12 @@ export default function MLAOfficeManagementPage() {
                   id="visit_time"
                   type="time"
                   value={visitorFormData.visit_time || ""}
-                  onChange={(e) => setVisitorFormData({ ...visitorFormData, visit_time: e.target.value })}
+                  onChange={(e) =>
+                    setVisitorFormData({
+                      ...visitorFormData,
+                      visit_time: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -3180,7 +3615,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="id_proof_type"
                   value={visitorFormData.id_proof_type || ""}
-                  onChange={(e) => setVisitorFormData({ ...visitorFormData, id_proof_type: e.target.value })}
+                  onChange={(e) =>
+                    setVisitorFormData({
+                      ...visitorFormData,
+                      id_proof_type: e.target.value,
+                    })
+                  }
                   placeholder="Aadhar, PAN, Voter ID, etc."
                 />
               </div>
@@ -3189,7 +3629,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="id_proof_number"
                   value={visitorFormData.id_proof_number || ""}
-                  onChange={(e) => setVisitorFormData({ ...visitorFormData, id_proof_number: e.target.value })}
+                  onChange={(e) =>
+                    setVisitorFormData({
+                      ...visitorFormData,
+                      id_proof_number: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -3198,7 +3643,9 @@ export default function MLAOfficeManagementPage() {
               <Label htmlFor="status">Status</Label>
               <Select
                 value={visitorFormData.status || "pending"}
-                onValueChange={(v) => setVisitorFormData({ ...visitorFormData, status: v as any })}
+                onValueChange={(v) =>
+                  setVisitorFormData({ ...visitorFormData, status: v as any })
+                }
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -3213,11 +3660,17 @@ export default function MLAOfficeManagementPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={closeVisitorDialog} disabled={visitorSubmitting}>
+            <Button
+              variant="outline"
+              onClick={closeVisitorDialog}
+              disabled={visitorSubmitting}
+            >
               Cancel
             </Button>
             <Button onClick={handleVisitorSubmit} disabled={visitorSubmitting}>
-              {visitorSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {visitorSubmitting && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
               {editingVisitor ? "Update" : "Register"}
             </Button>
           </DialogFooter>
@@ -3225,10 +3678,15 @@ export default function MLAOfficeManagementPage() {
       </Dialog>
 
       {/* Visitor View Dialog */}
-      <Dialog open={isVisitorViewDialogOpen} onOpenChange={setIsVisitorViewDialogOpen}>
+      <Dialog
+        open={isVisitorViewDialogOpen}
+        onOpenChange={setIsVisitorViewDialogOpen}
+      >
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle className="text-xl">{viewingVisitor?.full_name}</DialogTitle>
+            <DialogTitle className="text-xl">
+              {viewingVisitor?.full_name}
+            </DialogTitle>
             <DialogDescription className="flex items-center gap-2">
               {renderStatusBadge(viewingVisitor?.status || "pending")}
               <span className="text-sm text-slate-500">
@@ -3239,85 +3697,151 @@ export default function MLAOfficeManagementPage() {
           <div className="space-y-4 py-2">
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Email</p>
-                <p className="font-medium mt-0.5">{viewingVisitor?.email || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Email
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingVisitor?.email || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Gender</p>
-                <p className="font-medium mt-0.5">{viewingVisitor?.gender || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Gender
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingVisitor?.gender || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Age</p>
-                <p className="font-medium mt-0.5">{viewingVisitor?.age || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Age
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingVisitor?.age || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Village</p>
-                <p className="font-medium mt-0.5">{viewingVisitor?.village || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Village
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingVisitor?.village || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">District</p>
-                <p className="font-medium mt-0.5">{viewingVisitor?.district || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  District
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingVisitor?.district || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Constituency</p>
-                <p className="font-medium mt-0.5">{viewingVisitor?.constituency || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Constituency
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingVisitor?.constituency || "N/A"}
+                </p>
               </div>
               <div className="col-span-2">
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Address</p>
-                <p className="font-medium mt-0.5">{viewingVisitor?.address || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Address
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingVisitor?.address || "N/A"}
+                </p>
               </div>
               <div className="col-span-2">
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Purpose</p>
-                <p className="font-medium mt-0.5">{viewingVisitor?.purpose || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Purpose
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingVisitor?.purpose || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Visit Date</p>
-                <p className="font-medium mt-0.5">{formatDate(viewingVisitor?.visit_date)}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Visit Date
+                </p>
+                <p className="font-medium mt-0.5">
+                  {formatDate(viewingVisitor?.visit_date)}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Visit Time</p>
-                <p className="font-medium mt-0.5">{viewingVisitor?.visit_time || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Visit Time
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingVisitor?.visit_time || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">ID Proof</p>
-                <p className="font-medium mt-0.5">{viewingVisitor?.id_proof_type || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  ID Proof
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingVisitor?.id_proof_type || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">ID Proof Number</p>
-                <p className="font-medium mt-0.5">{viewingVisitor?.id_proof_number || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  ID Proof Number
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingVisitor?.id_proof_number || "N/A"}
+                </p>
               </div>
             </div>
 
-            {viewingVisitor?.check_ins && viewingVisitor.check_ins.length > 0 && (
-              <div className="border-t pt-4">
-                <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">Check-in History</p>
-                <div className="space-y-2">
-                  {viewingVisitor.check_ins.map((checkIn) => (
-                    <div key={checkIn.id} className="flex items-center justify-between text-sm border-b pb-2">
-                      <div>
-                        <p className="font-medium">Check-in: {formatDateTime(checkIn.check_in_time)}</p>
-                        {checkIn.check_out_time && (
-                          <p className="text-slate-500">Check-out: {formatDateTime(checkIn.check_out_time)}</p>
+            {viewingVisitor?.check_ins &&
+              viewingVisitor.check_ins.length > 0 && (
+                <div className="border-t pt-4">
+                  <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">
+                    Check-in History
+                  </p>
+                  <div className="space-y-2">
+                    {viewingVisitor.check_ins.map((checkIn) => (
+                      <div
+                        key={checkIn.id}
+                        className="flex items-center justify-between text-sm border-b pb-2"
+                      >
+                        <div>
+                          <p className="font-medium">
+                            Check-in: {formatDateTime(checkIn.check_in_time)}
+                          </p>
+                          {checkIn.check_out_time && (
+                            <p className="text-slate-500">
+                              Check-out:{" "}
+                              {formatDateTime(checkIn.check_out_time)}
+                            </p>
+                          )}
+                        </div>
+                        {checkIn.notes && (
+                          <p className="text-xs text-slate-400">
+                            {checkIn.notes}
+                          </p>
                         )}
                       </div>
-                      {checkIn.notes && (
-                        <p className="text-xs text-slate-400">{checkIn.notes}</p>
-                      )}
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsVisitorViewDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsVisitorViewDialogOpen(false)}
+            >
               Close
             </Button>
             {viewingVisitor?.id && (
-              <Button onClick={() => {
-                setIsVisitorViewDialogOpen(false);
-                openVisitorDialog(viewingVisitor);
-              }}>
+              <Button
+                onClick={() => {
+                  setIsVisitorViewDialogOpen(false);
+                  openVisitorDialog(viewingVisitor);
+                }}
+              >
                 <Pencil className="h-4 w-4 mr-2" />
                 Edit
               </Button>
@@ -3327,19 +3851,28 @@ export default function MLAOfficeManagementPage() {
       </Dialog>
 
       {/* Visitor Delete Dialog - Using custom AlertDialog */}
-      <AlertDialog open={isVisitorDeleteDialogOpen} onOpenChange={setIsVisitorDeleteDialogOpen}>
+      <AlertDialog
+        open={isVisitorDeleteDialogOpen}
+        onOpenChange={setIsVisitorDeleteDialogOpen}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Visitor</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this visitor? This action cannot be undone.
+              Are you sure you want to delete this visitor? This action cannot
+              be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setIsVisitorDeleteDialogOpen(false)}>
+            <AlertDialogCancel
+              onClick={() => setIsVisitorDeleteDialogOpen(false)}
+            >
               Cancel
             </AlertDialogCancel>
-            <AlertDialogAction onClick={handleVisitorDelete} className="bg-red-600 hover:bg-red-700 text-white">
+            <AlertDialogAction
+              onClick={handleVisitorDelete}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -3351,12 +3884,13 @@ export default function MLAOfficeManagementPage() {
           ============================================================ */}
 
       {/* File Create/Edit Dialog */}
-      <Dialog open={isFileDialogOpen} onOpenChange={(open) => !open && closeFileDialog()}>
+      <Dialog
+        open={isFileDialogOpen}
+        onOpenChange={(open) => !open && closeFileDialog()}
+      >
         <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>
-              {editingFile ? "Edit File" : "Add File"}
-            </DialogTitle>
+            <DialogTitle>{editingFile ? "Edit File" : "Add File"}</DialogTitle>
             <DialogDescription>
               {editingFile
                 ? "Update the file details below. Select a new file to replace the existing one."
@@ -3369,11 +3903,18 @@ export default function MLAOfficeManagementPage() {
               <Input
                 id="file_name"
                 value={fileFormData.file_name || ""}
-                onChange={(e) => setFileFormData({ ...fileFormData, file_name: e.target.value })}
+                onChange={(e) =>
+                  setFileFormData({
+                    ...fileFormData,
+                    file_name: e.target.value,
+                  })
+                }
                 className={fileFormErrors.file_name ? "border-red-500" : ""}
               />
               {fileFormErrors.file_name && (
-                <p className="text-sm text-red-500">{fileFormErrors.file_name}</p>
+                <p className="text-sm text-red-500">
+                  {fileFormErrors.file_name}
+                </p>
               )}
             </div>
 
@@ -3382,7 +3923,12 @@ export default function MLAOfficeManagementPage() {
               <Textarea
                 id="file_description"
                 value={fileFormData.file_description || ""}
-                onChange={(e) => setFileFormData({ ...fileFormData, file_description: e.target.value })}
+                onChange={(e) =>
+                  setFileFormData({
+                    ...fileFormData,
+                    file_description: e.target.value,
+                  })
+                }
                 rows={2}
               />
             </div>
@@ -3420,14 +3966,17 @@ export default function MLAOfficeManagementPage() {
               </div>
               {selectedFile && (
                 <p className="text-sm text-green-600">
-                  Selected: {selectedFile.name} ({formatFileSize(selectedFile.size)})
+                  Selected: {selectedFile.name} (
+                  {formatFileSize(selectedFile.size)})
                 </p>
               )}
               {fileFormErrors.file && (
                 <p className="text-sm text-red-500">{fileFormErrors.file}</p>
               )}
               {editingFile && (
-                <p className="text-sm text-slate-400">Leave empty to keep the current file</p>
+                <p className="text-sm text-slate-400">
+                  Leave empty to keep the current file
+                </p>
               )}
             </div>
 
@@ -3437,7 +3986,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="file_type"
                   value={fileFormData.file_type || ""}
-                  onChange={(e) => setFileFormData({ ...fileFormData, file_type: e.target.value })}
+                  onChange={(e) =>
+                    setFileFormData({
+                      ...fileFormData,
+                      file_type: e.target.value,
+                    })
+                  }
                   placeholder="pdf, docx, jpg, etc."
                 />
               </div>
@@ -3446,7 +4000,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="category"
                   value={fileFormData.category || ""}
-                  onChange={(e) => setFileFormData({ ...fileFormData, category: e.target.value })}
+                  onChange={(e) =>
+                    setFileFormData({
+                      ...fileFormData,
+                      category: e.target.value,
+                    })
+                  }
                   placeholder="Reports, Documents, etc."
                 />
               </div>
@@ -3457,7 +4016,12 @@ export default function MLAOfficeManagementPage() {
               <Input
                 id="sub_category"
                 value={fileFormData.sub_category || ""}
-                onChange={(e) => setFileFormData({ ...fileFormData, sub_category: e.target.value })}
+                onChange={(e) =>
+                  setFileFormData({
+                    ...fileFormData,
+                    sub_category: e.target.value,
+                  })
+                }
               />
             </div>
 
@@ -3466,20 +4030,31 @@ export default function MLAOfficeManagementPage() {
               <Input
                 id="tags"
                 value={fileFormData.tags?.join(", ") || ""}
-                onChange={(e) => setFileFormData({
-                  ...fileFormData,
-                  tags: e.target.value.split(",").map(t => t.trim()).filter(Boolean)
-                })}
+                onChange={(e) =>
+                  setFileFormData({
+                    ...fileFormData,
+                    tags: e.target.value
+                      .split(",")
+                      .map((t) => t.trim())
+                      .filter(Boolean),
+                  })
+                }
                 placeholder="important, report, 2024"
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={closeFileDialog} disabled={fileSubmitting}>
+            <Button
+              variant="outline"
+              onClick={closeFileDialog}
+              disabled={fileSubmitting}
+            >
               Cancel
             </Button>
             <Button onClick={handleFileSubmit} disabled={fileSubmitting}>
-              {fileSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {fileSubmitting && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
               {editingFile ? "Update" : "Upload"}
             </Button>
           </DialogFooter>
@@ -3487,48 +4062,82 @@ export default function MLAOfficeManagementPage() {
       </Dialog>
 
       {/* File View Dialog */}
-      <Dialog open={isFileViewDialogOpen} onOpenChange={setIsFileViewDialogOpen}>
+      <Dialog
+        open={isFileViewDialogOpen}
+        onOpenChange={setIsFileViewDialogOpen}
+      >
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle className="text-xl">{viewingFile?.file_name}</DialogTitle>
+            <DialogTitle className="text-xl">
+              {viewingFile?.file_name}
+            </DialogTitle>
             <DialogDescription className="flex items-center gap-2 flex-wrap">
               <Badge variant="outline">v{viewingFile?.version}</Badge>
               {viewingFile?.category && (
                 <Badge variant="secondary">{viewingFile.category}</Badge>
               )}
               {viewingFile?.is_archived ? (
-                <Badge variant="secondary" className="bg-slate-200">Archived</Badge>
+                <Badge variant="secondary" className="bg-slate-200">
+                  Archived
+                </Badge>
               ) : (
-                <Badge variant="default" className="bg-green-100 text-green-800">Active</Badge>
+                <Badge
+                  variant="default"
+                  className="bg-green-100 text-green-800"
+                >
+                  Active
+                </Badge>
               )}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
             {viewingFile?.file_description && (
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Description</p>
-                <p className="font-medium mt-0.5">{viewingFile.file_description}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Description
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingFile.file_description}
+                </p>
               </div>
             )}
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">File Type</p>
-                <p className="font-medium mt-0.5">{viewingFile?.file_type || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  File Type
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingFile?.file_type || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">File Size</p>
-                <p className="font-medium mt-0.5">{formatFileSize(viewingFile?.file_size)}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  File Size
+                </p>
+                <p className="font-medium mt-0.5">
+                  {formatFileSize(viewingFile?.file_size)}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Category</p>
-                <p className="font-medium mt-0.5">{viewingFile?.category || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Category
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingFile?.category || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Sub Category</p>
-                <p className="font-medium mt-0.5">{viewingFile?.sub_category || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Sub Category
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingFile?.sub_category || "N/A"}
+                </p>
               </div>
               <div className="col-span-2">
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Tags</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Tags
+                </p>
                 <div className="flex flex-wrap gap-1 mt-0.5">
                   {viewingFile?.tags?.length ? (
                     viewingFile.tags.map((tag) => (
@@ -3542,12 +4151,20 @@ export default function MLAOfficeManagementPage() {
                 </div>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Uploaded At</p>
-                <p className="font-medium mt-0.5">{formatDateTime(viewingFile?.created_at)}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Uploaded At
+                </p>
+                <p className="font-medium mt-0.5">
+                  {formatDateTime(viewingFile?.created_at)}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Updated At</p>
-                <p className="font-medium mt-0.5">{formatDateTime(viewingFile?.updated_at)}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Updated At
+                </p>
+                <p className="font-medium mt-0.5">
+                  {formatDateTime(viewingFile?.updated_at)}
+                </p>
               </div>
             </div>
             {viewingFile?.file_url && (
@@ -3564,13 +4181,24 @@ export default function MLAOfficeManagementPage() {
             )}
             {viewingFile?.versions && viewingFile.versions.length > 0 && (
               <div className="border-t pt-4">
-                <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">Version History</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">
+                  Version History
+                </p>
                 <div className="space-y-1">
                   {viewingFile.versions.map((v) => (
-                    <div key={v.id} className="flex items-center justify-between text-sm border-b pb-1">
+                    <div
+                      key={v.id}
+                      className="flex items-center justify-between text-sm border-b pb-1"
+                    >
                       <span className="font-medium">v{v.version_number}</span>
-                      <span className="text-slate-500">{formatDateTime(v.uploaded_at)}</span>
-                      {v.notes && <span className="text-xs text-slate-400">{v.notes}</span>}
+                      <span className="text-slate-500">
+                        {formatDateTime(v.uploaded_at)}
+                      </span>
+                      {v.notes && (
+                        <span className="text-xs text-slate-400">
+                          {v.notes}
+                        </span>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -3578,7 +4206,10 @@ export default function MLAOfficeManagementPage() {
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsFileViewDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsFileViewDialogOpen(false)}
+            >
               Close
             </Button>
             {viewingFile?.id && (
@@ -3593,10 +4224,12 @@ export default function MLAOfficeManagementPage() {
                   <Upload className="h-4 w-4 mr-2" />
                   New Version
                 </Button>
-                <Button onClick={() => {
-                  setIsFileViewDialogOpen(false);
-                  openFileDialog(viewingFile);
-                }}>
+                <Button
+                  onClick={() => {
+                    setIsFileViewDialogOpen(false);
+                    openFileDialog(viewingFile);
+                  }}
+                >
                   <Pencil className="h-4 w-4 mr-2" />
                   Edit
                 </Button>
@@ -3607,14 +4240,21 @@ export default function MLAOfficeManagementPage() {
       </Dialog>
 
       {/* File Versions Dialog - Updated for multipart/form-data */}
-      <Dialog open={isFileVersionDialogOpen} onOpenChange={setIsFileVersionDialogOpen}>
+      <Dialog
+        open={isFileVersionDialogOpen}
+        onOpenChange={setIsFileVersionDialogOpen}
+      >
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle>
-              {viewingFile ? `New Version - ${viewingFile.file_name}` : "File Versions"}
+              {viewingFile
+                ? `New Version - ${viewingFile.file_name}`
+                : "File Versions"}
             </DialogTitle>
             <DialogDescription>
-              {viewingFile ? "Upload a new version of this file" : "Version history for this file"}
+              {viewingFile
+                ? "Upload a new version of this file"
+                : "Version history for this file"}
             </DialogDescription>
           </DialogHeader>
           {viewingFile ? (
@@ -3632,22 +4272,31 @@ export default function MLAOfficeManagementPage() {
                 />
                 {selectedVersionFile && (
                   <p className="text-sm text-green-600">
-                    Selected: {selectedVersionFile.name} ({formatFileSize(selectedVersionFile.size)})
+                    Selected: {selectedVersionFile.name} (
+                    {formatFileSize(selectedVersionFile.size)})
                   </p>
                 )}
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => {
-                  setIsFileVersionDialogOpen(false);
-                  setSelectedVersionFile(null);
-                  if (versionFileInputRef.current) {
-                    versionFileInputRef.current.value = "";
-                  }
-                }}>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setIsFileVersionDialogOpen(false);
+                    setSelectedVersionFile(null);
+                    if (versionFileInputRef.current) {
+                      versionFileInputRef.current.value = "";
+                    }
+                  }}
+                >
                   Cancel
                 </Button>
-                <Button onClick={handleVersionSubmit} disabled={!selectedVersionFile || fileSubmitting}>
-                  {fileSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                <Button
+                  onClick={handleVersionSubmit}
+                  disabled={!selectedVersionFile || fileSubmitting}
+                >
+                  {fileSubmitting && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
                   Upload Version
                 </Button>
               </DialogFooter>
@@ -3655,17 +4304,28 @@ export default function MLAOfficeManagementPage() {
           ) : (
             <div className="space-y-2 py-2">
               {fileVersions.length === 0 ? (
-                <p className="text-center text-slate-500 py-4">No versions found</p>
+                <p className="text-center text-slate-500 py-4">
+                  No versions found
+                </p>
               ) : (
                 fileVersions.map((v) => (
-                  <div key={v.id} className="flex items-center justify-between border-b pb-2">
+                  <div
+                    key={v.id}
+                    className="flex items-center justify-between border-b pb-2"
+                  >
                     <div>
                       <p className="font-medium">v{v.version_number}</p>
-                      {v.notes && <p className="text-sm text-slate-500">{v.notes}</p>}
+                      {v.notes && (
+                        <p className="text-sm text-slate-500">{v.notes}</p>
+                      )}
                     </div>
                     <div className="text-right">
-                      <p className="text-sm text-slate-500">{formatDateTime(v.uploaded_at)}</p>
-                      <p className="text-xs text-slate-400">{formatFileSize(v.file_size)}</p>
+                      <p className="text-sm text-slate-500">
+                        {formatDateTime(v.uploaded_at)}
+                      </p>
+                      <p className="text-xs text-slate-400">
+                        {formatFileSize(v.file_size)}
+                      </p>
                     </div>
                   </div>
                 ))
@@ -3673,13 +4333,16 @@ export default function MLAOfficeManagementPage() {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => {
-              setIsFileVersionDialogOpen(false);
-              setSelectedVersionFile(null);
-              if (versionFileInputRef.current) {
-                versionFileInputRef.current.value = "";
-              }
-            }}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsFileVersionDialogOpen(false);
+                setSelectedVersionFile(null);
+                if (versionFileInputRef.current) {
+                  versionFileInputRef.current.value = "";
+                }
+              }}
+            >
               Close
             </Button>
           </DialogFooter>
@@ -3687,19 +4350,26 @@ export default function MLAOfficeManagementPage() {
       </Dialog>
 
       {/* File Delete Dialog - Using custom AlertDialog */}
-      <AlertDialog open={isFileDeleteDialogOpen} onOpenChange={setIsFileDeleteDialogOpen}>
+      <AlertDialog
+        open={isFileDeleteDialogOpen}
+        onOpenChange={setIsFileDeleteDialogOpen}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete File</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this file? This action cannot be undone.
+              Are you sure you want to delete this file? This action cannot be
+              undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setIsFileDeleteDialogOpen(false)}>
               Cancel
             </AlertDialogCancel>
-            <AlertDialogAction onClick={handleFileDelete} className="bg-red-600 hover:bg-red-700 text-white">
+            <AlertDialogAction
+              onClick={handleFileDelete}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -3711,7 +4381,10 @@ export default function MLAOfficeManagementPage() {
           ============================================================ */}
 
       {/* Jan Sabha Create/Edit Dialog */}
-      <Dialog open={isJansabhaDialogOpen} onOpenChange={(open) => !open && closeJansabhaDialog()}>
+      <Dialog
+        open={isJansabhaDialogOpen}
+        onOpenChange={(open) => !open && closeJansabhaDialog()}
+      >
         <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
@@ -3729,11 +4402,18 @@ export default function MLAOfficeManagementPage() {
               <Input
                 id="title"
                 value={jansabhaFormData.title || ""}
-                onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, title: e.target.value })}
+                onChange={(e) =>
+                  setJansabhaFormData({
+                    ...jansabhaFormData,
+                    title: e.target.value,
+                  })
+                }
                 className={jansabhaFormErrors.title ? "border-red-500" : ""}
               />
               {jansabhaFormErrors.title && (
-                <p className="text-sm text-red-500">{jansabhaFormErrors.title}</p>
+                <p className="text-sm text-red-500">
+                  {jansabhaFormErrors.title}
+                </p>
               )}
             </div>
 
@@ -3742,7 +4422,12 @@ export default function MLAOfficeManagementPage() {
               <Textarea
                 id="description"
                 value={jansabhaFormData.description || ""}
-                onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, description: e.target.value })}
+                onChange={(e) =>
+                  setJansabhaFormData({
+                    ...jansabhaFormData,
+                    description: e.target.value,
+                  })
+                }
                 rows={2}
               />
             </div>
@@ -3752,7 +4437,12 @@ export default function MLAOfficeManagementPage() {
               <Textarea
                 id="purpose"
                 value={jansabhaFormData.purpose || ""}
-                onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, purpose: e.target.value })}
+                onChange={(e) =>
+                  setJansabhaFormData({
+                    ...jansabhaFormData,
+                    purpose: e.target.value,
+                  })
+                }
                 rows={2}
               />
             </div>
@@ -3764,11 +4454,20 @@ export default function MLAOfficeManagementPage() {
                   id="meeting_date"
                   type="date"
                   value={jansabhaFormData.meeting_date || ""}
-                  onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, meeting_date: e.target.value })}
-                  className={jansabhaFormErrors.meeting_date ? "border-red-500" : ""}
+                  onChange={(e) =>
+                    setJansabhaFormData({
+                      ...jansabhaFormData,
+                      meeting_date: e.target.value,
+                    })
+                  }
+                  className={
+                    jansabhaFormErrors.meeting_date ? "border-red-500" : ""
+                  }
                 />
                 {jansabhaFormErrors.meeting_date && (
-                  <p className="text-sm text-red-500">{jansabhaFormErrors.meeting_date}</p>
+                  <p className="text-sm text-red-500">
+                    {jansabhaFormErrors.meeting_date}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
@@ -3776,11 +4475,18 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="venue"
                   value={jansabhaFormData.venue || ""}
-                  onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, venue: e.target.value })}
+                  onChange={(e) =>
+                    setJansabhaFormData({
+                      ...jansabhaFormData,
+                      venue: e.target.value,
+                    })
+                  }
                   className={jansabhaFormErrors.venue ? "border-red-500" : ""}
                 />
                 {jansabhaFormErrors.venue && (
-                  <p className="text-sm text-red-500">{jansabhaFormErrors.venue}</p>
+                  <p className="text-sm text-red-500">
+                    {jansabhaFormErrors.venue}
+                  </p>
                 )}
               </div>
             </div>
@@ -3792,7 +4498,12 @@ export default function MLAOfficeManagementPage() {
                   id="start_time"
                   type="time"
                   value={jansabhaFormData.start_time || ""}
-                  onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, start_time: e.target.value })}
+                  onChange={(e) =>
+                    setJansabhaFormData({
+                      ...jansabhaFormData,
+                      start_time: e.target.value,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
@@ -3801,7 +4512,12 @@ export default function MLAOfficeManagementPage() {
                   id="end_time"
                   type="time"
                   value={jansabhaFormData.end_time || ""}
-                  onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, end_time: e.target.value })}
+                  onChange={(e) =>
+                    setJansabhaFormData({
+                      ...jansabhaFormData,
+                      end_time: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -3812,7 +4528,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="district"
                   value={jansabhaFormData.district || ""}
-                  onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, district: e.target.value })}
+                  onChange={(e) =>
+                    setJansabhaFormData({
+                      ...jansabhaFormData,
+                      district: e.target.value,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
@@ -3820,7 +4541,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="constituency"
                   value={jansabhaFormData.constituency || ""}
-                  onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, constituency: e.target.value })}
+                  onChange={(e) =>
+                    setJansabhaFormData({
+                      ...jansabhaFormData,
+                      constituency: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -3831,7 +4557,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="organizer"
                   value={jansabhaFormData.organizer || ""}
-                  onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, organizer: e.target.value })}
+                  onChange={(e) =>
+                    setJansabhaFormData({
+                      ...jansabhaFormData,
+                      organizer: e.target.value,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
@@ -3839,7 +4570,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="contact_person"
                   value={jansabhaFormData.contact_person || ""}
-                  onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, contact_person: e.target.value })}
+                  onChange={(e) =>
+                    setJansabhaFormData({
+                      ...jansabhaFormData,
+                      contact_person: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -3850,7 +4586,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="contact_phone"
                   value={jansabhaFormData.contact_phone || ""}
-                  onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, contact_phone: e.target.value })}
+                  onChange={(e) =>
+                    setJansabhaFormData({
+                      ...jansabhaFormData,
+                      contact_phone: e.target.value,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
@@ -3859,7 +4600,12 @@ export default function MLAOfficeManagementPage() {
                   id="contact_email"
                   type="email"
                   value={jansabhaFormData.contact_email || ""}
-                  onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, contact_email: e.target.value })}
+                  onChange={(e) =>
+                    setJansabhaFormData({
+                      ...jansabhaFormData,
+                      contact_email: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -3872,14 +4618,24 @@ export default function MLAOfficeManagementPage() {
                   type="number"
                   min={0}
                   value={jansabhaFormData.expected_attendees || ""}
-                  onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, expected_attendees: parseInt(e.target.value) || undefined })}
+                  onChange={(e) =>
+                    setJansabhaFormData({
+                      ...jansabhaFormData,
+                      expected_attendees: parseInt(e.target.value) || undefined,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="status">Status</Label>
                 <Select
                   value={jansabhaFormData.status || "scheduled"}
-                  onValueChange={(v) => setJansabhaFormData({ ...jansabhaFormData, status: v as any })}
+                  onValueChange={(v) =>
+                    setJansabhaFormData({
+                      ...jansabhaFormData,
+                      status: v as any,
+                    })
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -3895,14 +4651,21 @@ export default function MLAOfficeManagementPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="key_highlights">Key Highlights (comma separated)</Label>
+              <Label htmlFor="key_highlights">
+                Key Highlights (comma separated)
+              </Label>
               <Input
                 id="key_highlights"
                 value={jansabhaFormData.key_highlights?.join(", ") || ""}
-                onChange={(e) => setJansabhaFormData({
-                  ...jansabhaFormData,
-                  key_highlights: e.target.value.split(",").map(h => h.trim()).filter(Boolean)
-                })}
+                onChange={(e) =>
+                  setJansabhaFormData({
+                    ...jansabhaFormData,
+                    key_highlights: e.target.value
+                      .split(",")
+                      .map((h) => h.trim())
+                      .filter(Boolean),
+                  })
+                }
                 placeholder="Highlight 1, Highlight 2, ..."
               />
             </div>
@@ -3912,17 +4675,31 @@ export default function MLAOfficeManagementPage() {
               <Input
                 id="image_url"
                 value={jansabhaFormData.image_url || ""}
-                onChange={(e) => setJansabhaFormData({ ...jansabhaFormData, image_url: e.target.value })}
+                onChange={(e) =>
+                  setJansabhaFormData({
+                    ...jansabhaFormData,
+                    image_url: e.target.value,
+                  })
+                }
                 placeholder="https://example.com/image.jpg"
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={closeJansabhaDialog} disabled={jansabhaSubmitting}>
+            <Button
+              variant="outline"
+              onClick={closeJansabhaDialog}
+              disabled={jansabhaSubmitting}
+            >
               Cancel
             </Button>
-            <Button onClick={handleJansabhaSubmit} disabled={jansabhaSubmitting}>
-              {jansabhaSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            <Button
+              onClick={handleJansabhaSubmit}
+              disabled={jansabhaSubmitting}
+            >
+              {jansabhaSubmitting && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
               {editingJansabha ? "Update" : "Schedule"}
             </Button>
           </DialogFooter>
@@ -3930,133 +4707,191 @@ export default function MLAOfficeManagementPage() {
       </Dialog>
 
       {/* Jan Sabha View Dialog */}
-      <Dialog open={isJansabhaViewDialogOpen} onOpenChange={setIsJansabhaViewDialogOpen}>
+      <Dialog
+        open={isJansabhaViewDialogOpen}
+        onOpenChange={setIsJansabhaViewDialogOpen}
+      >
         <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl">{viewingJansabha?.title}</DialogTitle>
+            <DialogTitle className="text-xl">
+              {viewingJansabha?.title}
+            </DialogTitle>
             <DialogDescription className="flex items-center gap-2 flex-wrap">
               {renderStatusBadge(viewingJansabha?.status || "scheduled")}
-              <span className="text-sm text-slate-500">{formatDate(viewingJansabha?.meeting_date)}</span>
+              <span className="text-sm text-slate-500">
+                {formatDate(viewingJansabha?.meeting_date)}
+              </span>
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
             {viewingJansabha?.description && (
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Description</p>
-                <p className="font-medium mt-0.5">{viewingJansabha.description}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Description
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingJansabha.description}
+                </p>
               </div>
             )}
             {viewingJansabha?.purpose && (
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Purpose</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Purpose
+                </p>
                 <p className="font-medium mt-0.5">{viewingJansabha.purpose}</p>
               </div>
             )}
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Venue</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Venue
+                </p>
                 <p className="font-medium mt-0.5">{viewingJansabha?.venue}</p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Time</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Time
+                </p>
                 <p className="font-medium mt-0.5">
                   {viewingJansabha?.start_time || "N/A"}
-                  {viewingJansabha?.end_time && ` - ${viewingJansabha.end_time}`}
+                  {viewingJansabha?.end_time &&
+                    ` - ${viewingJansabha.end_time}`}
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">District</p>
-                <p className="font-medium mt-0.5">{viewingJansabha?.district || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  District
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingJansabha?.district || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Constituency</p>
-                <p className="font-medium mt-0.5">{viewingJansabha?.constituency || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Constituency
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingJansabha?.constituency || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Organizer</p>
-                <p className="font-medium mt-0.5">{viewingJansabha?.organizer || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Organizer
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingJansabha?.organizer || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Attendees</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Attendees
+                </p>
                 <p className="font-medium mt-0.5">
                   {viewingJansabha?.registered_attendees || 0}
-                  {viewingJansabha?.expected_attendees && ` / ${viewingJansabha.expected_attendees}`}
+                  {viewingJansabha?.expected_attendees &&
+                    ` / ${viewingJansabha.expected_attendees}`}
                 </p>
               </div>
             </div>
 
-            {viewingJansabha?.key_highlights && viewingJansabha.key_highlights.length > 0 && (
-              <div className="border-t pt-4">
-                <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">Key Highlights</p>
-                <ul className="list-disc list-inside space-y-1">
-                  {viewingJansabha.key_highlights.map((highlight, index) => (
-                    <li key={index} className="text-sm">{highlight}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {viewingJansabha?.agenda_items && viewingJansabha.agenda_items.length > 0 && (
-              <div className="border-t pt-4">
-                <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">Agenda</p>
-                <div className="space-y-2">
-                  {viewingJansabha.agenda_items.map((item) => (
-                    <div key={item.id} className="border rounded-lg p-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium">{item.title}</span>
-                          {renderPriorityBadge(item.priority)}
-                          {renderStatusBadge(item.status)}
-                        </div>
-                        <span className="text-sm text-slate-500">{item.order}</span>
-                      </div>
-                      {item.description && (
-                        <p className="text-sm text-slate-500 mt-1">{item.description}</p>
-                      )}
-                      {item.minutes && (
-                        <p className="text-sm mt-1">
-                          <span className="text-slate-500">Minutes: </span>
-                          {item.minutes}
-                        </p>
-                      )}
-                    </div>
-                  ))}
+            {viewingJansabha?.key_highlights &&
+              viewingJansabha.key_highlights.length > 0 && (
+                <div className="border-t pt-4">
+                  <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">
+                    Key Highlights
+                  </p>
+                  <ul className="list-disc list-inside space-y-1">
+                    {viewingJansabha.key_highlights.map((highlight, index) => (
+                      <li key={index} className="text-sm">
+                        {highlight}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
-            )}
+              )}
 
-            {viewingJansabha?.attendees && viewingJansabha.attendees.length > 0 && (
-              <div className="border-t pt-4">
-                <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">Attendees</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {viewingJansabha.attendees.map((attendee) => (
-                    <div key={attendee.id} className="flex items-center justify-between border-b pb-1">
-                      <div>
-                        <p className="font-medium text-sm">{attendee.name}</p>
-                        {attendee.designation && (
-                          <p className="text-xs text-slate-500">{attendee.designation}</p>
+            {viewingJansabha?.agenda_items &&
+              viewingJansabha.agenda_items.length > 0 && (
+                <div className="border-t pt-4">
+                  <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">
+                    Agenda
+                  </p>
+                  <div className="space-y-2">
+                    {viewingJansabha.agenda_items.map((item) => (
+                      <div key={item.id} className="border rounded-lg p-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium">{item.title}</span>
+                            {renderPriorityBadge(item.priority)}
+                            {renderStatusBadge(item.status)}
+                          </div>
+                          <span className="text-sm text-slate-500">
+                            {item.order}
+                          </span>
+                        </div>
+                        {item.description && (
+                          <p className="text-sm text-slate-500 mt-1">
+                            {item.description}
+                          </p>
+                        )}
+                        {item.minutes && (
+                          <p className="text-sm mt-1">
+                            <span className="text-slate-500">Minutes: </span>
+                            {item.minutes}
+                          </p>
                         )}
                       </div>
-                      {attendee.is_present ? (
-                        <CheckCircle className="h-4 w-4 text-green-500" />
-                      ) : (
-                        <Clock className="h-4 w-4 text-slate-300" />
-                      )}
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+
+            {viewingJansabha?.attendees &&
+              viewingJansabha.attendees.length > 0 && (
+                <div className="border-t pt-4">
+                  <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">
+                    Attendees
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {viewingJansabha.attendees.map((attendee) => (
+                      <div
+                        key={attendee.id}
+                        className="flex items-center justify-between border-b pb-1"
+                      >
+                        <div>
+                          <p className="font-medium text-sm">{attendee.name}</p>
+                          {attendee.designation && (
+                            <p className="text-xs text-slate-500">
+                              {attendee.designation}
+                            </p>
+                          )}
+                        </div>
+                        {attendee.is_present ? (
+                          <CheckCircle className="h-4 w-4 text-green-500" />
+                        ) : (
+                          <Clock className="h-4 w-4 text-slate-300" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsJansabhaViewDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsJansabhaViewDialogOpen(false)}
+            >
               Close
             </Button>
             {viewingJansabha?.id && (
-              <Button onClick={() => {
-                setIsJansabhaViewDialogOpen(false);
-                openJansabhaDialog(viewingJansabha);
-              }}>
+              <Button
+                onClick={() => {
+                  setIsJansabhaViewDialogOpen(false);
+                  openJansabhaDialog(viewingJansabha);
+                }}
+              >
                 <Pencil className="h-4 w-4 mr-2" />
                 Edit
               </Button>
@@ -4066,19 +4901,28 @@ export default function MLAOfficeManagementPage() {
       </Dialog>
 
       {/* Jan Sabha Delete Dialog - Using custom AlertDialog */}
-      <AlertDialog open={isJansabhaDeleteDialogOpen} onOpenChange={setIsJansabhaDeleteDialogOpen}>
+      <AlertDialog
+        open={isJansabhaDeleteDialogOpen}
+        onOpenChange={setIsJansabhaDeleteDialogOpen}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Jan Sabha</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this Jan Sabha? This action cannot be undone.
+              Are you sure you want to delete this Jan Sabha? This action cannot
+              be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setIsJansabhaDeleteDialogOpen(false)}>
+            <AlertDialogCancel
+              onClick={() => setIsJansabhaDeleteDialogOpen(false)}
+            >
               Cancel
             </AlertDialogCancel>
-            <AlertDialogAction onClick={handleJansabhaDelete} className="bg-red-600 hover:bg-red-700 text-white">
+            <AlertDialogAction
+              onClick={handleJansabhaDelete}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -4096,7 +4940,10 @@ export default function MLAOfficeManagementPage() {
           ============================================================ */}
 
       {/* Visit Create/Edit Dialog */}
-      <Dialog open={isVisitDialogOpen} onOpenChange={(open) => !open && closeVisitDialog()}>
+      <Dialog
+        open={isVisitDialogOpen}
+        onOpenChange={(open) => !open && closeVisitDialog()}
+      >
         <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
@@ -4115,29 +4962,62 @@ export default function MLAOfficeManagementPage() {
                 <Label htmlFor="visit_type">Visit Type *</Label>
                 <Select
                   value={visitFormData.visit_type || ""}
-                  onValueChange={(v) => setVisitFormData({ ...visitFormData, visit_type: v })}
+                  onValueChange={(v) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      visit_type:
+                        (v as
+                          | "CITIZEN_VISITED_MLA"
+                          | "MLA_VISITED_CITIZEN"
+                          | "CITIZEN_VISITED_MINISTER"
+                          | "MINISTER_VISITED_CITIZEN") || undefined,
+                    })
+                  }
                 >
-                  <SelectTrigger className={visitFormErrors.visit_type ? "border-red-500" : ""}>
+                  <SelectTrigger
+                    className={
+                      visitFormErrors.visit_type ? "border-red-500" : ""
+                    }
+                  >
                     <SelectValue placeholder="Select Visit Type" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="CITIZEN_VISITED_MLA">Citizen → MLA</SelectItem>
-                    <SelectItem value="MLA_VISITED_CITIZEN">MLA → Citizen</SelectItem>
-                    <SelectItem value="CITIZEN_VISITED_MINISTER">Citizen → Minister</SelectItem>
-                    <SelectItem value="MINISTER_VISITED_CITIZEN">Minister → Citizen</SelectItem>
+                    <SelectItem value="CITIZEN_VISITED_MLA">
+                      Citizen → MLA
+                    </SelectItem>
+                    <SelectItem value="MLA_VISITED_CITIZEN">
+                      MLA → Citizen
+                    </SelectItem>
+                    <SelectItem value="CITIZEN_VISITED_MINISTER">
+                      Citizen → Minister
+                    </SelectItem>
+                    <SelectItem value="MINISTER_VISITED_CITIZEN">
+                      Minister → Citizen
+                    </SelectItem>
                   </SelectContent>
                 </Select>
                 {visitFormErrors.visit_type && (
-                  <p className="text-sm text-red-500">{visitFormErrors.visit_type}</p>
+                  <p className="text-sm text-red-500">
+                    {visitFormErrors.visit_type}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="direction">Direction *</Label>
                 <Select
                   value={visitFormData.direction || "incoming"}
-                  onValueChange={(v) => setVisitFormData({ ...visitFormData, direction: v })}
+                  onValueChange={(v) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      direction: v as "incoming" | "outgoing",
+                    })
+                  }
                 >
-                  <SelectTrigger className={visitFormErrors.direction ? "border-red-500" : ""}>
+                  <SelectTrigger
+                    className={
+                      visitFormErrors.direction ? "border-red-500" : ""
+                    }
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -4146,7 +5026,9 @@ export default function MLAOfficeManagementPage() {
                   </SelectContent>
                 </Select>
                 {visitFormErrors.direction && (
-                  <p className="text-sm text-red-500">{visitFormErrors.direction}</p>
+                  <p className="text-sm text-red-500">
+                    {visitFormErrors.direction}
+                  </p>
                 )}
               </div>
             </div>
@@ -4157,9 +5039,18 @@ export default function MLAOfficeManagementPage() {
                 <Label htmlFor="person_level">Person Level *</Label>
                 <Select
                   value={visitFormData.person_level || ""}
-                  onValueChange={(v) => setVisitFormData({ ...visitFormData, person_level: v })}
+                  onValueChange={(v) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      person_level: v as "MLA" | "MP" | "MINISTER",
+                    })
+                  }
                 >
-                  <SelectTrigger className={visitFormErrors.person_level ? "border-red-500" : ""}>
+                  <SelectTrigger
+                    className={
+                      visitFormErrors.person_level ? "border-red-500" : ""
+                    }
+                  >
                     <SelectValue placeholder="Select Person Level" />
                   </SelectTrigger>
                   <SelectContent>
@@ -4169,16 +5060,31 @@ export default function MLAOfficeManagementPage() {
                   </SelectContent>
                 </Select>
                 {visitFormErrors.person_level && (
-                  <p className="text-sm text-red-500">{visitFormErrors.person_level}</p>
+                  <p className="text-sm text-red-500">
+                    {visitFormErrors.person_level}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="office_level">Office Level *</Label>
                 <Select
                   value={visitFormData.office_level || ""}
-                  onValueChange={(v) => setVisitFormData({ ...visitFormData, office_level: v })}
+                  onValueChange={(v) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      office_level: v as
+                        | "VIDHAN_SABHA"
+                        | "LOK_SABHA"
+                        | "STATE"
+                        | "PARLIAMENT",
+                    })
+                  }
                 >
-                  <SelectTrigger className={visitFormErrors.office_level ? "border-red-500" : ""}>
+                  <SelectTrigger
+                    className={
+                      visitFormErrors.office_level ? "border-red-500" : ""
+                    }
+                  >
                     <SelectValue placeholder="Select Office Level" />
                   </SelectTrigger>
                   <SelectContent>
@@ -4189,7 +5095,9 @@ export default function MLAOfficeManagementPage() {
                   </SelectContent>
                 </Select>
                 {visitFormErrors.office_level && (
-                  <p className="text-sm text-red-500">{visitFormErrors.office_level}</p>
+                  <p className="text-sm text-red-500">
+                    {visitFormErrors.office_level}
+                  </p>
                 )}
               </div>
             </div>
@@ -4200,11 +5108,18 @@ export default function MLAOfficeManagementPage() {
               <Input
                 id="mla_name"
                 value={visitFormData.mla_name || ""}
-                onChange={(e) => setVisitFormData({ ...visitFormData, mla_name: e.target.value })}
+                onChange={(e) =>
+                  setVisitFormData({
+                    ...visitFormData,
+                    mla_name: e.target.value,
+                  })
+                }
                 className={visitFormErrors.mla_name ? "border-red-500" : ""}
               />
               {visitFormErrors.mla_name && (
-                <p className="text-sm text-red-500">{visitFormErrors.mla_name}</p>
+                <p className="text-sm text-red-500">
+                  {visitFormErrors.mla_name}
+                </p>
               )}
             </div>
 
@@ -4214,7 +5129,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="mla_role"
                   value={visitFormData.mla_role || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, mla_role: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      mla_role: e.target.value,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
@@ -4222,7 +5142,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="mla_constituency"
                   value={visitFormData.mla_constituency || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, mla_constituency: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      mla_constituency: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -4232,20 +5157,32 @@ export default function MLAOfficeManagementPage() {
               <Input
                 id="mla_department"
                 value={visitFormData.mla_department || ""}
-                onChange={(e) => setVisitFormData({ ...visitFormData, mla_department: e.target.value })}
+                onChange={(e) =>
+                  setVisitFormData({
+                    ...visitFormData,
+                    mla_department: e.target.value,
+                  })
+                }
               />
             </div>
 
             {/* Visitor Details (if citizen visited) */}
             <Separator />
-            <p className="text-sm font-medium text-slate-500">Visitor Details</p>
+            <p className="text-sm font-medium text-slate-500">
+              Visitor Details
+            </p>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="visitor_name">Visitor Name</Label>
                 <Input
                   id="visitor_name"
                   value={visitFormData.visitor_name || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, visitor_name: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      visitor_name: e.target.value,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
@@ -4253,7 +5190,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="visitor_phone"
                   value={visitFormData.visitor_phone || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, visitor_phone: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      visitor_phone: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -4264,7 +5206,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="visitor_voter_id"
                   value={visitFormData.visitor_voter_id || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, visitor_voter_id: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      visitor_voter_id: e.target.value,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
@@ -4272,7 +5219,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="visitor_village"
                   value={visitFormData.visitor_village || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, visitor_village: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      visitor_village: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -4283,7 +5235,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="visitor_district"
                   value={visitFormData.visitor_district || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, visitor_district: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      visitor_district: e.target.value,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
@@ -4291,7 +5248,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="visitor_constituency"
                   value={visitFormData.visitor_constituency || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, visitor_constituency: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      visitor_constituency: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -4302,7 +5264,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="visitor_occupation"
                   value={visitFormData.visitor_occupation || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, visitor_occupation: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      visitor_occupation: e.target.value,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
@@ -4313,7 +5280,12 @@ export default function MLAOfficeManagementPage() {
                   min={0}
                   max={150}
                   value={visitFormData.visitor_age || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, visitor_age: parseInt(e.target.value) || undefined })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      visitor_age: parseInt(e.target.value) || undefined,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -4323,7 +5295,12 @@ export default function MLAOfficeManagementPage() {
                 <Label htmlFor="visitor_gender">Gender</Label>
                 <Select
                   value={visitFormData.visitor_gender || ""}
-                  onValueChange={(v) => setVisitFormData({ ...visitFormData, visitor_gender: v })}
+                  onValueChange={(v) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      visitor_gender: v || "",
+                    })
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select Gender" />
@@ -4341,7 +5318,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="visitor_caste"
                   value={visitFormData.visitor_caste || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, visitor_caste: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      visitor_caste: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -4352,7 +5334,12 @@ export default function MLAOfficeManagementPage() {
                 id="visitor_email"
                 type="email"
                 value={visitFormData.visitor_email || ""}
-                onChange={(e) => setVisitFormData({ ...visitFormData, visitor_email: e.target.value })}
+                onChange={(e) =>
+                  setVisitFormData({
+                    ...visitFormData,
+                    visitor_email: e.target.value,
+                  })
+                }
               />
             </div>
 
@@ -4365,11 +5352,18 @@ export default function MLAOfficeManagementPage() {
                   id="visit_date"
                   type="date"
                   value={visitFormData.visit_date || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, visit_date: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      visit_date: e.target.value,
+                    })
+                  }
                   className={visitFormErrors.visit_date ? "border-red-500" : ""}
                 />
                 {visitFormErrors.visit_date && (
-                  <p className="text-sm text-red-500">{visitFormErrors.visit_date}</p>
+                  <p className="text-sm text-red-500">
+                    {visitFormErrors.visit_date}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
@@ -4378,7 +5372,12 @@ export default function MLAOfficeManagementPage() {
                   id="visit_time"
                   type="time"
                   value={visitFormData.visit_time || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, visit_time: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      visit_time: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -4389,11 +5388,18 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="location"
                   value={visitFormData.location || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, location: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      location: e.target.value,
+                    })
+                  }
                   className={visitFormErrors.location ? "border-red-500" : ""}
                 />
                 {visitFormErrors.location && (
-                  <p className="text-sm text-red-500">{visitFormErrors.location}</p>
+                  <p className="text-sm text-red-500">
+                    {visitFormErrors.location}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
@@ -4401,7 +5407,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="venue"
                   value={visitFormData.venue || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, venue: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      venue: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -4411,12 +5422,19 @@ export default function MLAOfficeManagementPage() {
               <Textarea
                 id="purpose"
                 value={visitFormData.purpose || ""}
-                onChange={(e) => setVisitFormData({ ...visitFormData, purpose: e.target.value })}
+                onChange={(e) =>
+                  setVisitFormData({
+                    ...visitFormData,
+                    purpose: e.target.value,
+                  })
+                }
                 rows={2}
                 className={visitFormErrors.purpose ? "border-red-500" : ""}
               />
               {visitFormErrors.purpose && (
-                <p className="text-sm text-red-500">{visitFormErrors.purpose}</p>
+                <p className="text-sm text-red-500">
+                  {visitFormErrors.purpose}
+                </p>
               )}
             </div>
 
@@ -4425,7 +5443,12 @@ export default function MLAOfficeManagementPage() {
               <Textarea
                 id="remarks"
                 value={visitFormData.remarks || ""}
-                onChange={(e) => setVisitFormData({ ...visitFormData, remarks: e.target.value })}
+                onChange={(e) =>
+                  setVisitFormData({
+                    ...visitFormData,
+                    remarks: e.target.value,
+                  })
+                }
                 rows={2}
               />
             </div>
@@ -4435,7 +5458,9 @@ export default function MLAOfficeManagementPage() {
                 <Label htmlFor="status">Status</Label>
                 <Select
                   value={visitFormData.status || "scheduled"}
-                  onValueChange={(v) => setVisitFormData({ ...visitFormData, status: v as any })}
+                  onValueChange={(v) =>
+                    setVisitFormData({ ...visitFormData, status: v as any })
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -4456,7 +5481,12 @@ export default function MLAOfficeManagementPage() {
                 <Input
                   id="duration"
                   value={visitFormData.duration || ""}
-                  onChange={(e) => setVisitFormData({ ...visitFormData, duration: e.target.value })}
+                  onChange={(e) =>
+                    setVisitFormData({
+                      ...visitFormData,
+                      duration: e.target.value,
+                    })
+                  }
                   placeholder="e.g., 30 mins, 1 hour"
                 />
               </div>
@@ -4468,16 +5498,27 @@ export default function MLAOfficeManagementPage() {
                 id="follow_up_date"
                 type="date"
                 value={visitFormData.follow_up_date || ""}
-                onChange={(e) => setVisitFormData({ ...visitFormData, follow_up_date: e.target.value })}
+                onChange={(e) =>
+                  setVisitFormData({
+                    ...visitFormData,
+                    follow_up_date: e.target.value,
+                  })
+                }
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={closeVisitDialog} disabled={visitSubmitting}>
+            <Button
+              variant="outline"
+              onClick={closeVisitDialog}
+              disabled={visitSubmitting}
+            >
               Cancel
             </Button>
             <Button onClick={handleVisitSubmit} disabled={visitSubmitting}>
-              {visitSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {visitSubmitting && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
               {editingVisit ? "Update" : "Create"}
             </Button>
           </DialogFooter>
@@ -4485,7 +5526,10 @@ export default function MLAOfficeManagementPage() {
       </Dialog>
 
       {/* Visit View Dialog */}
-      <Dialog open={isVisitViewDialogOpen} onOpenChange={setIsVisitViewDialogOpen}>
+      <Dialog
+        open={isVisitViewDialogOpen}
+        onOpenChange={setIsVisitViewDialogOpen}
+      >
         <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl">
@@ -4493,40 +5537,66 @@ export default function MLAOfficeManagementPage() {
             </DialogTitle>
             <DialogDescription className="flex items-center gap-2 flex-wrap">
               {renderStatusBadge(viewingVisit?.status || "scheduled")}
-              <span className="text-sm text-slate-500">{formatDate(viewingVisit?.visit_date)}</span>
+              <span className="text-sm text-slate-500">
+                {formatDate(viewingVisit?.visit_date)}
+              </span>
               <Badge variant="outline" className="text-xs">
-                {viewingVisit?.direction === "incoming" ? "← Incoming" : "→ Outgoing"}
+                {viewingVisit?.direction === "incoming"
+                  ? "← Incoming"
+                  : "→ Outgoing"}
               </Badge>
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">MLA/Minister</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  MLA/Minister
+                </p>
                 <p className="font-medium mt-0.5">{viewingVisit?.mla_name}</p>
                 {viewingVisit?.mla_role && (
-                  <p className="text-xs text-slate-500">{viewingVisit.mla_role}</p>
+                  <p className="text-xs text-slate-500">
+                    {viewingVisit.mla_role}
+                  </p>
                 )}
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Person Level</p>
-                <p className="font-medium mt-0.5">{getPersonLevelLabel(viewingVisit?.person_level || "")}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Person Level
+                </p>
+                <p className="font-medium mt-0.5">
+                  {getPersonLevelLabel(viewingVisit?.person_level || "")}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Office Level</p>
-                <p className="font-medium mt-0.5">{getOfficeLevelLabel(viewingVisit?.office_level || "")}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Office Level
+                </p>
+                <p className="font-medium mt-0.5">
+                  {getOfficeLevelLabel(viewingVisit?.office_level || "")}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Constituency</p>
-                <p className="font-medium mt-0.5">{viewingVisit?.mla_constituency || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Constituency
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingVisit?.mla_constituency || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Location</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Location
+                </p>
                 <p className="font-medium mt-0.5">{viewingVisit?.location}</p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Venue</p>
-                <p className="font-medium mt-0.5">{viewingVisit?.venue || "N/A"}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Venue
+                </p>
+                <p className="font-medium mt-0.5">
+                  {viewingVisit?.venue || "N/A"}
+                </p>
               </div>
             </div>
 
@@ -4534,7 +5604,9 @@ export default function MLAOfficeManagementPage() {
               <>
                 <Separator />
                 <div>
-                  <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">Visitor Details</p>
+                  <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">
+                    Visitor Details
+                  </p>
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
                       <p className="text-slate-500 text-xs">Name</p>
@@ -4543,31 +5615,41 @@ export default function MLAOfficeManagementPage() {
                     {viewingVisit.visitor_phone && (
                       <div>
                         <p className="text-slate-500 text-xs">Phone</p>
-                        <p className="font-medium">{viewingVisit.visitor_phone}</p>
+                        <p className="font-medium">
+                          {viewingVisit.visitor_phone}
+                        </p>
                       </div>
                     )}
                     {viewingVisit.visitor_voter_id && (
                       <div>
                         <p className="text-slate-500 text-xs">Voter ID</p>
-                        <p className="font-medium">{viewingVisit.visitor_voter_id}</p>
+                        <p className="font-medium">
+                          {viewingVisit.visitor_voter_id}
+                        </p>
                       </div>
                     )}
                     {viewingVisit.visitor_village && (
                       <div>
                         <p className="text-slate-500 text-xs">Village</p>
-                        <p className="font-medium">{viewingVisit.visitor_village}</p>
+                        <p className="font-medium">
+                          {viewingVisit.visitor_village}
+                        </p>
                       </div>
                     )}
                     {viewingVisit.visitor_district && (
                       <div>
                         <p className="text-slate-500 text-xs">District</p>
-                        <p className="font-medium">{viewingVisit.visitor_district}</p>
+                        <p className="font-medium">
+                          {viewingVisit.visitor_district}
+                        </p>
                       </div>
                     )}
                     {viewingVisit.visitor_constituency && (
                       <div>
                         <p className="text-slate-500 text-xs">Constituency</p>
-                        <p className="font-medium">{viewingVisit.visitor_constituency}</p>
+                        <p className="font-medium">
+                          {viewingVisit.visitor_constituency}
+                        </p>
                       </div>
                     )}
                   </div>
@@ -4577,83 +5659,118 @@ export default function MLAOfficeManagementPage() {
 
             <Separator />
             <div>
-              <p className="text-slate-500 text-xs uppercase tracking-wider">Purpose</p>
+              <p className="text-slate-500 text-xs uppercase tracking-wider">
+                Purpose
+              </p>
               <p className="font-medium mt-0.5">{viewingVisit?.purpose}</p>
             </div>
 
             {viewingVisit?.remarks && (
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Remarks</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Remarks
+                </p>
                 <p className="font-medium mt-0.5">{viewingVisit.remarks}</p>
               </div>
             )}
 
             {viewingVisit?.resolution && (
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Resolution</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Resolution
+                </p>
                 <p className="font-medium mt-0.5">{viewingVisit.resolution}</p>
               </div>
             )}
 
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider">Frequency</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider">
+                  Frequency
+                </p>
                 <p className="font-medium mt-0.5">
-                  {viewingVisit?.visitor_frequency_count} visit{viewingVisit?.visitor_frequency_count !== 1 ? "s" : ""}
+                  {viewingVisit?.visitor_frequency_count} visit
+                  {viewingVisit?.visitor_frequency_count !== 1 ? "s" : ""}
                   {viewingVisit?.is_first_visit && " (First Visit)"}
                 </p>
               </div>
               {viewingVisit?.follow_up_date && (
                 <div>
-                  <p className="text-slate-500 text-xs uppercase tracking-wider">Follow-up Date</p>
-                  <p className="font-medium mt-0.5">{formatDate(viewingVisit.follow_up_date)}</p>
+                  <p className="text-slate-500 text-xs uppercase tracking-wider">
+                    Follow-up Date
+                  </p>
+                  <p className="font-medium mt-0.5">
+                    {formatDate(viewingVisit.follow_up_date)}
+                  </p>
                 </div>
               )}
               {viewingVisit?.duration && (
                 <div>
-                  <p className="text-slate-500 text-xs uppercase tracking-wider">Duration</p>
+                  <p className="text-slate-500 text-xs uppercase tracking-wider">
+                    Duration
+                  </p>
                   <p className="font-medium mt-0.5">{viewingVisit.duration}</p>
                 </div>
               )}
             </div>
 
-            {viewingVisit?.team_members && viewingVisit.team_members.length > 0 && (
-              <div className="border-t pt-4">
-                <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">Team Members</p>
-                <div className="space-y-1">
-                  {viewingVisit.team_members.map((member) => (
-                    <div key={member.id} className="flex items-center justify-between text-sm border-b pb-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">{member.member_name}</span>
-                        {member.is_lead && (
-                          <Badge variant="default" className="text-xs bg-blue-100 text-blue-800">
-                            Lead
-                          </Badge>
-                        )}
+            {viewingVisit?.team_members &&
+              viewingVisit.team_members.length > 0 && (
+                <div className="border-t pt-4">
+                  <p className="text-slate-500 text-xs uppercase tracking-wider mb-2">
+                    Team Members
+                  </p>
+                  <div className="space-y-1">
+                    {viewingVisit.team_members.map((member) => (
+                      <div
+                        key={member.id}
+                        className="flex items-center justify-between text-sm border-b pb-1"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium">
+                            {member.member_name}
+                          </span>
+                          {member.is_lead && (
+                            <Badge
+                              variant="default"
+                              className="text-xs bg-blue-100 text-blue-800"
+                            >
+                              Lead
+                            </Badge>
+                          )}
+                        </div>
+                        <div className="text-right">
+                          {member.member_role && (
+                            <span className="text-slate-500 text-xs">
+                              {member.member_role}
+                            </span>
+                          )}
+                          {member.member_phone && (
+                            <span className="text-slate-400 text-xs ml-2">
+                              {member.member_phone}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <div className="text-right">
-                        {member.member_role && (
-                          <span className="text-slate-500 text-xs">{member.member_role}</span>
-                        )}
-                        {member.member_phone && (
-                          <span className="text-slate-400 text-xs ml-2">{member.member_phone}</span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsVisitViewDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsVisitViewDialogOpen(false)}
+            >
               Close
             </Button>
             {viewingVisit?.id && (
-              <Button onClick={() => {
-                setIsVisitViewDialogOpen(false);
-                openVisitDialog(viewingVisit);
-              }}>
+              <Button
+                onClick={() => {
+                  setIsVisitViewDialogOpen(false);
+                  openVisitDialog(viewingVisit);
+                }}
+              >
                 <Pencil className="h-4 w-4 mr-2" />
                 Edit
               </Button>
@@ -4663,19 +5780,28 @@ export default function MLAOfficeManagementPage() {
       </Dialog>
 
       {/* Visit Delete Dialog - Using custom AlertDialog */}
-      <AlertDialog open={isVisitDeleteDialogOpen} onOpenChange={setIsVisitDeleteDialogOpen}>
+      <AlertDialog
+        open={isVisitDeleteDialogOpen}
+        onOpenChange={setIsVisitDeleteDialogOpen}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Visit</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this visit? This action cannot be undone.
+              Are you sure you want to delete this visit? This action cannot be
+              undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setIsVisitDeleteDialogOpen(false)}>
+            <AlertDialogCancel
+              onClick={() => setIsVisitDeleteDialogOpen(false)}
+            >
               Cancel
             </AlertDialogCancel>
-            <AlertDialogAction onClick={handleVisitDelete} className="bg-red-600 hover:bg-red-700 text-white">
+            <AlertDialogAction
+              onClick={handleVisitDelete}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -4683,7 +5809,10 @@ export default function MLAOfficeManagementPage() {
       </AlertDialog>
 
       {/* Visit Resolution Dialog */}
-      <Dialog open={isVisitResolutionDialogOpen} onOpenChange={setIsVisitResolutionDialogOpen}>
+      <Dialog
+        open={isVisitResolutionDialogOpen}
+        onOpenChange={setIsVisitResolutionDialogOpen}
+      >
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle>Resolve Visit</DialogTitle>
@@ -4699,14 +5828,21 @@ export default function MLAOfficeManagementPage() {
                 placeholder="Describe the resolution..."
                 rows={4}
                 value={visitFormData.resolution || ""}
-                onChange={(e) => setVisitFormData({ ...visitFormData, resolution: e.target.value })}
+                onChange={(e) =>
+                  setVisitFormData({
+                    ...visitFormData,
+                    resolution: e.target.value,
+                  })
+                }
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="resolution_status">Status</Label>
               <Select
                 value={visitFormData.status || "resolved"}
-                onValueChange={(v) => setVisitFormData({ ...visitFormData, status: v as any })}
+                onValueChange={(v) =>
+                  setVisitFormData({ ...visitFormData, status: v as any })
+                }
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -4721,13 +5857,20 @@ export default function MLAOfficeManagementPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsVisitResolutionDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsVisitResolutionDialogOpen(false)}
+            >
               Cancel
             </Button>
             <Button
               onClick={() => {
                 if (editingVisit && visitFormData.resolution) {
-                  handleVisitResolution(editingVisit.id, visitFormData.resolution, visitFormData.status || "resolved");
+                  handleVisitResolution(
+                    editingVisit.id,
+                    visitFormData.resolution,
+                    visitFormData.status || "resolved",
+                  );
                 }
               }}
               disabled={!visitFormData.resolution}
