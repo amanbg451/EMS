@@ -163,14 +163,13 @@ interface ProjectImage {
   created_at: string;
 }
 
-// Image item for edit modal
-interface EditImageItem {
+// Image item for upload modal
+interface UploadImageItem {
   id: string;
   image_url: string;
   caption: string;
   is_primary: boolean;
-  file: File | null;
-  is_existing: boolean;
+  file: File;
 }
 
 // Status badge component
@@ -308,7 +307,241 @@ const Skeleton = ({ className }: { className?: string }) => (
   />
 );
 
-// Edit Modal Component
+// Image Upload Modal Component
+const ImageUploadModal = ({
+  isOpen,
+  onClose,
+  projectId,
+  onUploadComplete,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  projectId: string;
+  onUploadComplete: () => void;
+}) => {
+  const [uploadImages, setUploadImages] = useState<UploadImageItem[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const imageUrl = event.target?.result as string;
+        setUploadImages((prev) => [
+          ...prev,
+          {
+            id: `upload_${Date.now()}_${i}`,
+            image_url: imageUrl,
+            caption: file.name,
+            is_primary: prev.length === 0 && i === 0,
+            file: file,
+          },
+        ]);
+      };
+      reader.readAsDataURL(file);
+    }
+    // Reset the input
+    e.target.value = "";
+  };
+
+  const handleRemoveImage = (id: string) => {
+    setUploadImages((prev) => prev.filter((img) => img.id !== id));
+  };
+
+  const handleSetPrimary = (id: string) => {
+    setUploadImages((prev) =>
+      prev.map((img) => ({
+        ...img,
+        is_primary: img.id === id,
+      })),
+    );
+  };
+
+  const handleUpdateCaption = (id: string, caption: string) => {
+    setUploadImages((prev) =>
+      prev.map((img) => (img.id === id ? { ...img, caption } : img)),
+    );
+  };
+
+  const handleUpload = async () => {
+    if (uploadImages.length === 0) {
+      setFormErrors({ images: "Please select at least one image to upload" });
+      return;
+    }
+
+    try {
+      setUploading(true);
+      setFormErrors({});
+
+      const formData = new FormData();
+      
+      // Append each image file
+      uploadImages.forEach((image) => {
+        if (image.file) {
+          formData.append("images", image.file);
+        }
+      });
+
+      // Add captions if needed
+      const captions = uploadImages.map((img) => img.caption);
+      formData.append("captions", JSON.stringify(captions));
+
+      // Upload using the existing API
+      await developmentProjectsAPI.addImage(projectId, formData);
+      
+      onUploadComplete();
+      onClose();
+      setUploadImages([]);
+    } catch (error: any) {
+      console.error("Error uploading images:", error);
+      const errorMsg =
+        error.response?.data?.detail ||
+        error.response?.data?.message ||
+        "Failed to upload images. Please try again.";
+      setFormErrors({ submit: typeof errorMsg === "string" ? errorMsg : JSON.stringify(errorMsg) });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Upload Images</DialogTitle>
+          <DialogDescription>
+            Add new images to the project. You can upload multiple images at once.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-4">
+          {/* Upload Button */}
+          <div className="flex items-center justify-between">
+            <Label>Select Images</Label>
+            <div className="relative">
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleFileUpload}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              />
+              <Button variant="outline" type="button">
+                <Upload className="h-4 w-4 mr-2" />
+                Choose Images
+              </Button>
+            </div>
+          </div>
+
+          {formErrors.images && (
+            <p className="text-sm text-red-500">{formErrors.images}</p>
+          )}
+
+          {/* Image Preview Grid */}
+          {uploadImages.length > 0 ? (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {uploadImages.map((image) => (
+                <div
+                  key={image.id}
+                  className={`relative group border rounded-lg overflow-hidden ${
+                    image.is_primary
+                      ? "ring-2 ring-blue-500 border-blue-500"
+                      : "border-slate-200 dark:border-slate-700"
+                  }`}
+                >
+                  <img
+                    src={image.image_url}
+                    alt={image.caption || "Uploaded image"}
+                    className="w-full h-32 object-cover"
+                  />
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-white hover:text-white hover:bg-white/20"
+                      onClick={() => handleSetPrimary(image.id)}
+                      title="Set as primary"
+                    >
+                      <CheckCircle className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-red-400 hover:text-red-300 hover:bg-red-500/20"
+                      onClick={() => handleRemoveImage(image.id)}
+                      title="Remove image"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  {image.is_primary && (
+                    <div className="absolute top-2 left-2">
+                      <Badge className="bg-blue-500 text-white text-xs">
+                        Primary
+                      </Badge>
+                    </div>
+                  )}
+                  <div className="p-2">
+                    <Input
+                      value={image.caption}
+                      onChange={(e) => handleUpdateCaption(image.id, e.target.value)}
+                      placeholder="Add caption..."
+                      className="h-7 text-xs"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg p-12 text-center">
+              <ImageIcon className="h-16 w-16 text-slate-400 mx-auto mb-4" />
+              <p className="text-slate-500">No images selected</p>
+              <p className="text-sm text-slate-400 mt-1">
+                Click "Choose Images" to select images to upload
+              </p>
+            </div>
+          )}
+
+          {formErrors.submit && (
+            <div className="bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 p-3 rounded-lg text-sm">
+              {formErrors.submit}
+            </div>
+          )}
+
+          <p className="text-xs text-slate-400">
+            Note: Images will be appended to the existing images. You can set one image as primary.
+          </p>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={uploading}>
+            Cancel
+          </Button>
+          <Button onClick={handleUpload} disabled={uploading || uploadImages.length === 0}>
+            {uploading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Uploading...
+              </>
+            ) : (
+              <>
+                <Upload className="mr-2 h-4 w-4" />
+                Upload {uploadImages.length} Image{uploadImages.length > 1 ? 's' : ''}
+              </>
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// Edit Project Modal Component
 const EditProjectModal = ({
   isOpen,
   onClose,
@@ -694,7 +927,6 @@ const EditProjectModal = ({
     const [tempLat, setTempLat] = useState(latitude || 12.9716);
     const [tempLng, setTempLng] = useState(longitude || 77.5946);
 
-    // Add the MapClickHandler component inside LocationPicker
     const MapClickHandler = ({
       onMapClick,
     }: {
@@ -1545,6 +1777,7 @@ export default function ProjectDetailsPage() {
   const [deleting, setDeleting] = useState(false);
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isImageUploadModalOpen, setIsImageUploadModalOpen] = useState(false);
 
   const [activeTab, setActiveTab] = useState<"overview" | "visits" | "images">(
     "overview",
@@ -1768,6 +2001,10 @@ export default function ProjectDetailsPage() {
 
   const handleProjectUpdate = () => {
     fetchProject();
+    fetchImages();
+  };
+
+  const handleImageUploadComplete = () => {
     fetchImages();
   };
 
@@ -2664,14 +2901,9 @@ export default function ProjectDetailsPage() {
                   All images uploaded for this project
                 </p>
               </div>
-              <Button
-                variant="outline"
-                onClick={() =>
-                  router.push(`/election/development/${projectId}/images/add`)
-                }
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Add Images
+              <Button onClick={() => setIsImageUploadModalOpen(true)}>
+                <Upload className="h-4 w-4 mr-2" />
+                Upload Images
               </Button>
             </div>
 
@@ -2683,7 +2915,7 @@ export default function ProjectDetailsPage() {
                     No images uploaded yet
                   </p>
                   <p className="text-sm text-slate-400 text-center mt-1">
-                    Click "Add Images" to upload project images
+                    Click "Upload Images" to add project images
                   </p>
                 </CardContent>
               </Card>
@@ -2739,6 +2971,14 @@ export default function ProjectDetailsPage() {
           onUpdate={handleProjectUpdate}
         />
       )}
+
+      {/* Image Upload Modal */}
+      <ImageUploadModal
+        isOpen={isImageUploadModalOpen}
+        onClose={() => setIsImageUploadModalOpen(false)}
+        projectId={projectId}
+        onUploadComplete={handleImageUploadComplete}
+      />
 
       {/* Create Visit Dialog */}
       <Dialog open={isVisitDialogOpen} onOpenChange={setIsVisitDialogOpen}>

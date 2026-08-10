@@ -154,12 +154,33 @@ platformUsersClient.interceptors.response.use(
   },
 );
 
+// ✅ FIXED: This is the correct login function that stores user_type in the user object
 export const authAPI = {
   login: async (email: string, password: string) => {
     const response = await retryRequest(() =>
-      apiClient.post("/auth/login", { email, password }),
+      apiClient.post("api/auth/login", { email, password }),
     );
-    return response.data;
+    
+    const data = response.data;
+    if (data.access_token) {
+      localStorage.setItem("access_token", data.access_token);
+      
+      // Store user data with user_type INSIDE the user object
+      const userData = {
+        ...data.user,
+        user_type: data.user_type, // PLATFORM_ADMIN, CLIENT_ADMIN, etc.
+        client_id: data.client_id || null,
+      };
+      localStorage.setItem("user", JSON.stringify(userData));
+      
+      // Also store user_type separately for backwards compatibility
+      localStorage.setItem("user_type", data.user_type);
+      
+      console.log("✅ User data stored in localStorage:", userData);
+      console.log("✅ User type:", data.user_type);
+    }
+    
+    return data;
   },
 };
 
@@ -370,7 +391,7 @@ export const platformUsersAPI = {
 export const clientsAPI = {
   getAll: async (skip: number = 0, limit: number = 10) => {
     const response = await retryRequest(() =>
-      platformUsersClient.get(`/clients/?skip=${skip}&limit=${limit}`),
+      platformUsersClient.get(`api/clients/?skip=${skip}&limit=${limit}`),
     );
     return response.data;
   },
