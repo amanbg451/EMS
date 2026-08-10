@@ -27,6 +27,7 @@ import {
   Users,
   Briefcase,
   WifiOff,
+  Building,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,6 +62,7 @@ import {
   developmentProjectsAPI,
   flatHierarchyAPI,
   apiClient,
+  clientsAPI,
 } from "@/app/services/api";
 import type {
   DevelopmentProject,
@@ -103,6 +105,23 @@ const Popup = dynamic(() => import("react-leaflet").then((mod) => mod.Popup), {
 // TYPES
 // ============================================================
 
+interface Client {
+  id: string;
+  client_code: string;
+  client_name: string;
+  party?: string;
+  email: string;
+  phone?: string;
+  is_mp: boolean;
+  is_mla: boolean;
+  is_minister: boolean;
+  is_party_president: boolean;
+  constituency?: string;
+  state?: string;
+  district?: string;
+  is_active: boolean;
+}
+
 interface ClientRoleResponse {
   client_id: string;
   client_name: string;
@@ -141,6 +160,20 @@ const clientRoleAPI = {
         window.location.href = "/login";
         throw new Error("Session expired. Please log in again.");
       }
+      throw error;
+    }
+  },
+
+  getClientRole: async (clientId: string): Promise<ClientRoleResponse> => {
+    try {
+      const token = localStorage.getItem("access_token");
+      if (!token) {
+        throw new Error("No authentication token found. Please log in.");
+      }
+      const response = await apiClient.get(`/api/client-role/${clientId}`);
+      return response.data;
+    } catch (error: any) {
+      console.error("Error fetching client role:", error);
       throw error;
     }
   },
@@ -914,11 +947,22 @@ export default function DevelopmentProjectsPage() {
   const router = useRouter();
 
   // ============================================================
+  // USER TYPE STATE
+  // ============================================================
+  const [userType, setUserType] = useState<string>("");
+  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
+
+  // ============================================================
   // CLIENT ROLE STATE
   // ============================================================
   const [clientRole, setClientRole] = useState<ClientRoleResponse | null>(null);
   const [loadingRole, setLoadingRole] = useState(true);
   const [roleError, setRoleError] = useState<string | null>(null);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [selectedClientId, setSelectedClientId] = useState<string>("");
+  const [loadingClients, setLoadingClients] = useState(false);
+  const [selectedClientRole, setSelectedClientRole] = useState<ClientRoleResponse | null>(null);
+  const [loadingClientRole, setLoadingClientRole] = useState(false);
 
   // ============================================================
   // PROJECTS STATE
@@ -1014,6 +1058,7 @@ export default function DevelopmentProjectsPage() {
     progress_percentage: 0,
     project_status: "Planning",
     fund_source: "General",
+    client_id: "",
   });
 
   const [formImages, setFormImages] = useState<ImageItem[]>([]);
@@ -1047,7 +1092,60 @@ export default function DevelopmentProjectsPage() {
   // FETCH FUNCTIONS
   // ============================================================
 
-  const fetchClientRole = useCallback(async () => {
+  const fetchClients = async () => {
+    try {
+      setLoadingClients(true);
+      const response = await clientsAPI.getAll(0, 100);
+      console.log("📋 Clients response:", response);
+      setClients(response.items || []);
+    } catch (error) {
+      console.error("Error fetching clients:", error);
+    } finally {
+      setLoadingClients(false);
+    }
+  };
+
+  const fetchClientRoleForSelectedClient = async (clientId: string) => {
+    try {
+      setLoadingClientRole(true);
+      const role = await clientRoleAPI.getClientRole(clientId);
+      setSelectedClientRole(role);
+      
+      // Update available project types based on client role
+      let types: string[];
+      if (role.available_project_types && role.available_project_types.length > 0) {
+        types = role.available_project_types;
+      } else {
+        types = getProjectTypesForRole(role.role);
+      }
+      
+      // For Platform Admin, add "General Project" as an option too
+      if (isPlatformAdmin) {
+        // Add all project types for Platform Admin
+        const allTypes = ["Assembly Project", "State Project", "Parliament Project", "Country Project", "Party Project", "General Project"];
+        // Merge with the role-specific types, ensuring no duplicates
+        const mergedTypes = [...new Set([...allTypes, ...types])];
+        setAvailableProjectTypes(mergedTypes);
+      } else {
+        setAvailableProjectTypes(types);
+      }
+      
+      const defaultType = role.default_project_type || getDefaultProjectTypeForRole(role.role);
+      setSelectedProjectType(defaultType);
+      setFormData(prev => ({ ...prev, project_type: defaultType }));
+      
+      console.log("📋 Client role loaded:", role);
+      console.log("📋 Available project types:", types);
+      console.log("📋 Default project type:", defaultType);
+      
+    } catch (error) {
+      console.error("Error fetching client role:", error);
+    } finally {
+      setLoadingClientRole(false);
+    }
+  };
+
+  const fetchClientRole = async () => {
     try {
       setLoadingRole(true);
       setRoleError(null);
@@ -1063,7 +1161,15 @@ export default function DevelopmentProjectsPage() {
       } else {
         types = getProjectTypesForRole(role.role);
       }
-      setAvailableProjectTypes(types);
+      
+      // For Platform Admin, add all project types
+      if (isPlatformAdmin) {
+        const allTypes = ["Assembly Project", "State Project", "Parliament Project", "Country Project", "Party Project", "General Project"];
+        const mergedTypes = [...new Set([...allTypes, ...types])];
+        setAvailableProjectTypes(mergedTypes);
+      } else {
+        setAvailableProjectTypes(types);
+      }
 
       const defaultType =
         role.default_project_type || getDefaultProjectTypeForRole(role.role);
@@ -1157,6 +1263,12 @@ export default function DevelopmentProjectsPage() {
         limit: 100,
       };
 
+      // For Platform Admin, use selected client_id
+      if (isPlatformAdmin && selectedClientId) {
+        params.client_id = selectedClientId;
+        console.log(`📡 Filtering projects by client_id: ${selectedClientId}`);
+      }
+
       if (filters.district_id) params.district_id = filters.district_id;
       if (filters.assembly_id) params.assembly_id = filters.assembly_id;
       if (filters.block_id) params.block_id = filters.block_id;
@@ -1236,15 +1348,53 @@ export default function DevelopmentProjectsPage() {
   // ============================================================
 
   useEffect(() => {
+    // Check user type from localStorage - both from user object and separate key
+    const userStr = localStorage.getItem("user");
+    const userTypeFromKey = localStorage.getItem("user_type");
+    
+    console.log("📋 User string from localStorage:", userStr);
+    console.log("📋 user_type from separate key:", userTypeFromKey);
+    
+    let isPA = false;
+    let type = "";
+    
+    if (userStr) {
+      try {
+        const user = JSON.parse(userStr);
+        console.log("📋 User object:", user);
+        
+        // Try to get user_type from user object first, then from separate key
+        type = user.user_type || userTypeFromKey || "";
+        console.log("📋 Final user type:", type);
+        
+        isPA = type === "PLATFORM_ADMIN" || type === "PlatformAdmin";
+        console.log("📋 Is Platform Admin:", isPA);
+      } catch (error) {
+        console.error("Error parsing user data:", error);
+      }
+    } else {
+      // If no user object but user_type exists
+      if (userTypeFromKey) {
+        type = userTypeFromKey;
+        isPA = type === "PLATFORM_ADMIN" || type === "PlatformAdmin";
+        console.log("📋 User type from key:", type);
+        console.log("📋 Is Platform Admin:", isPA);
+      }
+    }
+    
+    setUserType(type);
+    setIsPlatformAdmin(isPA);
+    
     fetchClientRole();
     fetchHierarchyData();
   }, [fetchClientRole, fetchHierarchyData]);
 
+  // Effect to fetch clients when Platform Admin is detected
   useEffect(() => {
     if (clientRole) {
       fetchProjects();
     }
-  }, [filters, clientRole, activeTab, fetchProjects]);
+  }, [filters, clientRole, activeTab]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -1278,6 +1428,9 @@ export default function DevelopmentProjectsPage() {
     const projectType = formData.project_type || selectedProjectType;
     if (!projectType || projectType === "") {
       errors.project_type = "Project Type is required";
+      console.log("❌ project_type is missing");
+    } else {
+      console.log("✅ project_type:", projectType);
     }
 
     const needsAssembly = ["Assembly Project", "State Project"].includes(
@@ -1369,9 +1522,19 @@ export default function DevelopmentProjectsPage() {
         formDataObj.append("project_name", projectName);
         formDataObj.append("project_type", projectType);
 
+        // Project category - optional
         if (formData.project_category) {
           formDataObj.append("project_category", formData.project_category);
         }
+          console.log(`Project Category: ${formData.project_category}`);
+        }
+
+        console.log(`Project Code: ${projectCode}`);
+        console.log(`Project Name: ${projectName}`);
+        console.log(`Project Type: ${projectType}`);
+        console.log(`Client ID: ${formData.client_id || clientRole?.client_id || 'Not set'}`);
+
+        // Optional location fields
         if (formData.district_id) {
           formDataObj.append("district_id", formData.district_id);
         }
@@ -1497,6 +1660,7 @@ export default function DevelopmentProjectsPage() {
       progress_percentage: 0,
       project_status: "Planning",
       fund_source: "General",
+      client_id: isPlatformAdmin ? "" : clientRole?.client_id || "",
     });
     setFormImages([]);
     setFormErrors({});
@@ -1539,6 +1703,7 @@ export default function DevelopmentProjectsPage() {
       progress_percentage: 0,
       project_status: "Planning",
       fund_source: "General",
+      client_id: isPlatformAdmin ? "" : clientRole?.client_id || "",
     });
     setFormImages([]);
     setFormErrors({});
@@ -2498,6 +2663,11 @@ export default function DevelopmentProjectsPage() {
               Development Projects
             </h1>
             {clientRole && <RoleBadge role={clientRole.role} />}
+            {isPlatformAdmin && (
+              <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400">
+                Platform Admin
+              </Badge>
+            )}
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2">
             <span>{clientRole?.client_name || "Client"}</span>
@@ -2523,6 +2693,43 @@ export default function DevelopmentProjectsPage() {
           Create Project
         </Button>
       </div>
+
+      {/* Platform Admin - Client Selection */}
+      {isPlatformAdmin && (
+        <Card className="border-0 shadow-sm bg-blue-50 dark:bg-blue-950/20">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-4">
+              <Building className="h-5 w-5 text-blue-600" />
+              <div className="flex-1">
+                <Label className="text-sm font-medium text-blue-700 dark:text-blue-400">
+                  Select Client
+                </Label>
+                <Select
+                  value={selectedClientId}
+                  onValueChange={(value) => {
+                    setSelectedClientId(value);
+                    setProjects([]);
+                    setStats(null);
+                  }}
+                >
+                  <SelectTrigger className="w-full max-w-md bg-white dark:bg-slate-800">
+                    <SelectValue placeholder="Select a client to view projects" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">Select a client...</SelectItem>
+                    {clients.map((client) => (
+                      <SelectItem key={client.id} value={client.id}>
+                        {client.client_name} ({client.client_code})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {loadingClients && <Loader2 className="h-5 w-5 animate-spin text-blue-500" />}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Stats */}
       {loading ? (
@@ -2636,11 +2843,21 @@ export default function DevelopmentProjectsPage() {
             </Button>
           </div>
 
-          {renderHierarchyFilters()}
-        </CardContent>
-      </Card>
+              {renderHierarchyFilters()}
+            </CardContent>
+          </Card>
 
-      {renderTabs()}
+          {renderTabs()}
+        </>
+      ) : (
+        <div className="text-center py-12 text-slate-500">
+          <Building className="h-12 w-12 mx-auto mb-4 text-slate-400" />
+          <p className="text-lg font-medium">Select a client to view projects</p>
+          <p className="text-sm text-slate-400 mt-1">
+            Please select a client from the dropdown above to see their development projects.
+          </p>
+        </div>
+      )}
 
       {/* ============================================================
           DIALOGS
