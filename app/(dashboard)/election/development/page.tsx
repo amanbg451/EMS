@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useMapEvents } from "react-leaflet";
 import dynamic from "next/dynamic";
@@ -650,24 +650,36 @@ const MapClickHandler = ({ onMapClick }: { onMapClick: (e: any) => void }) => {
   return null;
 };
 
+// ============================================================
+// ENHANCED LOCATION PICKER WITH AUTO-SUGGESTIONS & AUTO-CENTER
+// ============================================================
+
 interface LocationPickerProps {
   latitude: number | undefined;
   longitude: number | undefined;
   onLocationChange: (lat: number, lng: number) => void;
+  onAddressChange?: (address: string) => void;
 }
 
 const LocationPicker = ({
   latitude,
   longitude,
   onLocationChange,
+  onAddressChange,
 }: LocationPickerProps) => {
   const [isMapReady, setIsMapReady] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searching, setSearching] = useState(false);
+  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [currentLat, setCurrentLat] = useState(latitude || 12.9716);
   const [currentLng, setCurrentLng] = useState(longitude || 77.5946);
   const [tempLat, setTempLat] = useState(latitude || 12.9716);
   const [tempLng, setTempLng] = useState(longitude || 77.5946);
+  const [address, setAddress] = useState("");
+  const [isSearchingAddress, setIsSearchingAddress] = useState(false);
+  const [mapRef, setMapRef] = useState<any>(null);
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     const initLeaflet = async () => {
@@ -696,8 +708,117 @@ const LocationPicker = ({
       setCurrentLng(longitude);
       setTempLat(latitude);
       setTempLng(longitude);
+      if (latitude && longitude) {
+        getAddressFromCoords(latitude, longitude);
+        if (mapRef) {
+          mapRef.setView([latitude, longitude], 15);
+        }
+      }
     }
   }, [latitude, longitude]);
+
+  // Debounced search for suggestions
+  useEffect(() => {
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+
+    if (searchQuery.length < 2) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+
+    searchTimeoutRef.current = setTimeout(() => {
+      fetchSuggestions(searchQuery);
+    }, 500);
+
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+    };
+  }, [searchQuery]);
+
+  const fetchSuggestions = async (query: string) => {
+    try {
+      setSearching(true);
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&addressdetails=1&polygon_geojson=0&featuretype=settlement&featuretype=city&featuretype=town&featuretype=village`,
+      );
+      const data = await response.json();
+      setSuggestions(data);
+      setShowSuggestions(true);
+    } catch (error) {
+      console.error("Error fetching suggestions:", error);
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const getAddressFromCoords = async (lat: number, lng: number) => {
+    try {
+      setIsSearchingAddress(true);
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`,
+      );
+      const data = await response.json();
+
+      if (data && data.display_name) {
+        const formattedAddress = data.display_name;
+        setAddress(formattedAddress);
+        if (onAddressChange) {
+          onAddressChange(formattedAddress);
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching address:", error);
+    } finally {
+      setIsSearchingAddress(false);
+    }
+  };
+
+  const handleSuggestionSelect = (suggestion: any) => {
+    const lat = parseFloat(suggestion.lat);
+    const lng = parseFloat(suggestion.lon);
+
+    setCurrentLat(lat);
+    setCurrentLng(lng);
+    setTempLat(lat);
+    setTempLng(lng);
+
+    if (mapRef) {
+      mapRef.setView([lat, lng], 15);
+    }
+
+    if (suggestion.display_name) {
+      setAddress(suggestion.display_name);
+      if (onAddressChange) {
+        onAddressChange(suggestion.display_name);
+      }
+    } else if (suggestion.address) {
+      const addressParts = [];
+      if (suggestion.address.road) addressParts.push(suggestion.address.road);
+      if (suggestion.address.village || suggestion.address.town || suggestion.address.city) {
+        addressParts.push(suggestion.address.village || suggestion.address.town || suggestion.address.city);
+      }
+      if (suggestion.address.state) addressParts.push(suggestion.address.state);
+      if (suggestion.address.country) addressParts.push(suggestion.address.country);
+      const formattedAddress = addressParts.join(", ");
+      setAddress(formattedAddress);
+      if (onAddressChange) {
+        onAddressChange(formattedAddress);
+      }
+    }
+
+    onLocationChange(lat, lng);
+    setShowSuggestions(false);
+    setSearchQuery(suggestion.display_name || suggestion.address?.road || "");
+
+    toast.success("Location Found", {
+      description: `Selected: ${suggestion.display_name || suggestion.address?.road || "Location"}`,
+    });
+  };
 
   const handleMapClick = (e: any) => {
     const { lat, lng } = e.latlng;
@@ -706,6 +827,7 @@ const LocationPicker = ({
     setTempLat(lat);
     setTempLng(lng);
     onLocationChange(lat, lng);
+    getAddressFromCoords(lat, lng);
   };
 
   const handleSearch = async () => {
@@ -714,7 +836,7 @@ const LocationPicker = ({
     setSearching(true);
     try {
       const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}&limit=1`,
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}&limit=1&addressdetails=1`,
       );
       const data = await response.json();
 
@@ -726,6 +848,22 @@ const LocationPicker = ({
         setTempLat(lat);
         setTempLng(lng);
         onLocationChange(lat, lng);
+
+        if (mapRef) {
+          mapRef.setView([lat, lng], 15);
+        }
+
+        if (data[0].display_name) {
+          setAddress(data[0].display_name);
+          if (onAddressChange) {
+            onAddressChange(data[0].display_name);
+          }
+        }
+
+        setShowSuggestions(false);
+        toast.success("Location Found", {
+          description: "Map has been centered to the location.",
+        });
       } else {
         toast.error("Location Not Found", {
           description: "Please try a different search term.",
@@ -758,6 +896,12 @@ const LocationPicker = ({
         setTempLat(lat);
         setTempLng(lng);
         onLocationChange(lat, lng);
+        getAddressFromCoords(lat, lng);
+
+        if (mapRef) {
+          mapRef.setView([lat, lng], 15);
+        }
+
         toast.success("Location Found", {
           description: "Your current location has been set.",
         });
@@ -775,6 +919,12 @@ const LocationPicker = ({
     onLocationChange(tempLat, tempLng);
     setCurrentLat(tempLat);
     setCurrentLng(tempLng);
+    getAddressFromCoords(tempLat, tempLng);
+
+    if (mapRef) {
+      mapRef.setView([tempLat, tempLng], 15);
+    }
+
     toast.success("Location Set", {
       description: `Coordinates: ${tempLat.toFixed(6)}, ${tempLng.toFixed(6)}`,
     });
@@ -782,46 +932,108 @@ const LocationPicker = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <div className="flex-1 flex gap-2">
-          <Input
-            placeholder="Search for a location (e.g., New Delhi, India)"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-            className="flex-1"
-          />
+      {/* Search with Autocomplete */}
+      <div className="relative z-50">
+        <div className="flex items-center gap-2">
+          <div className="flex-1 relative">
+            <Input
+              placeholder="Search for a location (e.g., New Delhi, India)"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (e.target.value.length < 2) {
+                  setSuggestions([]);
+                  setShowSuggestions(false);
+                }
+              }}
+              onFocus={() => {
+                if (suggestions.length > 0 && searchQuery.length >= 2) {
+                  setShowSuggestions(true);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleSearch();
+                }
+                if (e.key === "Escape") {
+                  setShowSuggestions(false);
+                }
+              }}
+              className="flex-1 h-10"
+            />
+            {searching && (
+              <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                <Loader2 className="h-4 w-4 animate-spin text-slate-400" />
+              </div>
+            )}
+
+            {/* Suggestions Dropdown */}
+            {showSuggestions && suggestions.length > 0 && (
+              <div
+                className="absolute z-[9999] w-full mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-2xl max-h-60 overflow-y-auto"
+                style={{ position: 'absolute', top: '100%', left: 0, right: 0 }}
+              >
+                {suggestions.map((suggestion, index) => (
+                  <button
+                    key={index}
+                    className="w-full text-left px-4 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-start gap-2 border-b border-slate-100 dark:border-slate-700 last:border-0 cursor-pointer"
+                    onClick={() => handleSuggestionSelect(suggestion)}
+                  >
+                    <MapPin className="h-4 w-4 text-slate-400 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <p className="text-sm font-medium text-slate-900 dark:text-white">
+                        {suggestion.display_name || suggestion.name || "Unknown"}
+                      </p>
+                      {suggestion.address && (
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {suggestion.address.city || suggestion.address.town || suggestion.address.village || ""}
+                          {suggestion.address.state && `, ${suggestion.address.state}`}
+                          {suggestion.address.country && `, ${suggestion.address.country}`}
+                        </p>
+                      )}
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        {suggestion.type || suggestion.category || "Location"}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <Button
             variant="outline"
             onClick={handleSearch}
             disabled={searching}
             size="sm"
-            className="cursor-pointer"
+            className="h-10 cursor-pointer"
           >
-            {searching ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Search className="h-4 w-4" />
-            )}
+            <Search className="h-4 w-4" />
           </Button>
           <Button
             variant="outline"
             onClick={handleUseCurrentLocation}
             size="sm"
             title="Use my current location"
-            className="cursor-pointer"
+            className="h-10 cursor-pointer"
           >
             <Crosshair className="h-4 w-4" />
           </Button>
         </div>
+        {suggestions.length === 0 && searchQuery.length >= 2 && !searching && (
+          <p className="text-xs text-slate-400 mt-1">
+            No suggestions found. Press Enter to search directly.
+          </p>
+        )}
       </div>
 
-      <div className="h-[300px] w-full rounded-md overflow-hidden border border-slate-200 dark:border-slate-700">
+      {/* Map */}
+      <div className="relative z-10 h-[300px] w-full rounded-md overflow-hidden border border-slate-200 dark:border-slate-700">
         {isMapReady ? (
           <MapContainer
             center={[currentLat, currentLng]}
-            zoom={13}
+            zoom={15}
             style={{ height: "100%", width: "100%" }}
+            ref={setMapRef}
           >
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -840,14 +1052,22 @@ const LocationPicker = ({
                   setTempLat(position.lat);
                   setTempLng(position.lng);
                   onLocationChange(position.lat, position.lng);
+                  getAddressFromCoords(position.lat, position.lng);
                 },
               }}
             >
               <Popup>
-                <div className="text-sm">
-                  <p className="font-medium">Selected Location</p>
-                  <p className="text-slate-600">Lat: {currentLat.toFixed(6)}</p>
-                  <p className="text-slate-600">Lng: {currentLng.toFixed(6)}</p>
+                <div className="text-sm max-w-[200px]">
+                  <p className="font-medium">📍 Selected Location</p>
+                  <p className="text-slate-600 text-xs truncate">
+                    {address || "No address available"}
+                  </p>
+                  <p className="text-slate-500 text-xs mt-1">
+                    Lat: {currentLat.toFixed(6)}
+                  </p>
+                  <p className="text-slate-500 text-xs">
+                    Lng: {currentLng.toFixed(6)}
+                  </p>
                 </div>
               </Popup>
             </Marker>
@@ -859,7 +1079,25 @@ const LocationPicker = ({
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      {/* Address Display */}
+      <div className="space-y-1 relative z-10">
+        <div className="flex items-center justify-between">
+          <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+            Address
+          </Label>
+          {isSearchingAddress && (
+            <Loader2 className="h-3 w-3 animate-spin text-slate-400" />
+          )}
+        </div>
+        <div className="p-2 bg-slate-50 dark:bg-slate-800 rounded-md border border-slate-200 dark:border-slate-700 min-h-[40px]">
+          <p className="text-sm text-slate-700 dark:text-slate-300">
+            {address || "Click on the map or search for a location to get the address"}
+          </p>
+        </div>
+      </div>
+
+      {/* Coordinates Input */}
+      <div className="grid grid-cols-2 gap-4 relative z-10">
         <div className="space-y-1">
           <Label className="text-xs text-slate-500 cursor-pointer">
             Latitude
@@ -869,7 +1107,7 @@ const LocationPicker = ({
             step="any"
             value={tempLat}
             onChange={(e) => setTempLat(parseFloat(e.target.value) || 0)}
-            className="font-mono"
+            className="font-mono h-9 text-sm"
           />
         </div>
         <div className="space-y-1">
@@ -881,12 +1119,32 @@ const LocationPicker = ({
             step="any"
             value={tempLng}
             onChange={(e) => setTempLng(parseFloat(e.target.value) || 0)}
-            className="font-mono"
+            className="font-mono h-9 text-sm"
           />
         </div>
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2 relative z-10">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            if (latitude !== undefined && longitude !== undefined) {
+              setTempLat(latitude);
+              setTempLng(longitude);
+              setCurrentLat(latitude);
+              setCurrentLng(longitude);
+              onLocationChange(latitude, longitude);
+              getAddressFromCoords(latitude, longitude);
+              if (mapRef) {
+                mapRef.setView([latitude, longitude], 15);
+              }
+            }
+          }}
+          className="cursor-pointer"
+        >
+          Reset
+        </Button>
         <Button
           variant="default"
           size="sm"
@@ -898,13 +1156,17 @@ const LocationPicker = ({
         </Button>
       </div>
 
-      <p className="text-xs text-slate-400">
-        Click on the map to select a location, drag the marker to adjust, or
-        search for a place.
+      <p className="text-xs text-slate-400 relative z-10">
+        💡 Click on the map to select a location, drag the marker to adjust, 
+        or search for a place. The address will be automatically filled.
       </p>
     </div>
   );
 };
+
+// ============================================================
+// MAIN COMPONENT
+// ============================================================
 
 export default function DevelopmentProjectsPage() {
   const router = useRouter();
@@ -1014,6 +1276,7 @@ export default function DevelopmentProjectsPage() {
   const [formImages, setFormImages] = useState<ImageItem[]>([]);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isLocationPickerOpen, setIsLocationPickerOpen] = useState(false);
+  const [locationAddress, setLocationAddress] = useState("");
 
   const fundSources = [
     "General",
@@ -1057,7 +1320,6 @@ export default function DevelopmentProjectsPage() {
       const role = await clientRoleAPI.getClientRole(clientId);
       setSelectedClientRole(role);
 
-      // Update available project types based on client role
       let types: string[];
       if (
         role.available_project_types &&
@@ -1068,9 +1330,7 @@ export default function DevelopmentProjectsPage() {
         types = getProjectTypesForRole(role.role);
       }
 
-      // For Platform Admin, add "General Project" as an option too
       if (isPlatformAdmin) {
-        // Add all project types for Platform Admin
         const allTypes = [
           "Assembly Project",
           "State Project",
@@ -1079,7 +1339,6 @@ export default function DevelopmentProjectsPage() {
           "Party Project",
           "General Project",
         ];
-        // Merge with the role-specific types, ensuring no duplicates
         const mergedTypes = [...new Set([...allTypes, ...types])];
         setAvailableProjectTypes(mergedTypes);
       } else {
@@ -1118,7 +1377,6 @@ export default function DevelopmentProjectsPage() {
         types = getProjectTypesForRole(role.role);
       }
 
-      // For Platform Admin, add all project types
       if (isPlatformAdmin) {
         const allTypes = [
           "Assembly Project",
@@ -1226,7 +1484,6 @@ export default function DevelopmentProjectsPage() {
         limit: 100,
       };
 
-      // For Platform Admin, use selected client_id
       if (isPlatformAdmin && selectedClientId) {
         params.client_id = selectedClientId;
         console.log(`📡 Filtering projects by client_id: ${selectedClientId}`);
@@ -1307,7 +1564,6 @@ export default function DevelopmentProjectsPage() {
   }, [clientRole, searchTerm, filters, isPlatformAdmin, selectedClientId]);
 
   useEffect(() => {
-    // Check user type from localStorage - both from user object and separate key
     const userStr = localStorage.getItem("user");
     const userTypeFromKey = localStorage.getItem("user_type");
 
@@ -1322,7 +1578,6 @@ export default function DevelopmentProjectsPage() {
         const user = JSON.parse(userStr);
         console.log("📋 User object:", user);
 
-        // Try to get user_type from user object first, then from separate key
         type = user.user_type || userTypeFromKey || "";
         console.log("📋 Final user type:", type);
 
@@ -1332,7 +1587,6 @@ export default function DevelopmentProjectsPage() {
         console.error("Error parsing user data:", error);
       }
     } else {
-      // If no user object but user_type exists
       if (userTypeFromKey) {
         type = userTypeFromKey;
         isPA = type === "PLATFORM_ADMIN" || type === "PlatformAdmin";
@@ -1347,13 +1601,11 @@ export default function DevelopmentProjectsPage() {
     fetchClientRole();
     fetchHierarchyData();
 
-    // Fetch clients if Platform Admin
     if (isPA) {
       fetchClients();
     }
   }, []);
 
-  // Effect to fetch projects when clientRole or filters change
   useEffect(() => {
     if (clientRole) {
       fetchProjects();
@@ -1375,7 +1627,6 @@ export default function DevelopmentProjectsPage() {
   }, [error, retryCount, fetchProjects]);
 
   useEffect(() => {
-    // Fetch client role when a client is selected
     if (isPlatformAdmin && selectedClientId) {
       fetchClientRoleForSelectedClient(selectedClientId);
       fetchProjects();
@@ -1490,7 +1741,6 @@ export default function DevelopmentProjectsPage() {
         formDataObj.append("project_name", projectName);
         formDataObj.append("project_type", projectType);
 
-        // Project category - optional
         if (formData.project_category) {
           formDataObj.append("project_category", formData.project_category);
           console.log(`Project Category: ${formData.project_category}`);
@@ -1503,7 +1753,6 @@ export default function DevelopmentProjectsPage() {
           `Client ID: ${formData.client_id || clientRole?.client_id || "Not set"}`,
         );
 
-        // Optional location fields
         if (formData.district_id) {
           formDataObj.append("district_id", formData.district_id);
         }
@@ -1629,6 +1878,7 @@ export default function DevelopmentProjectsPage() {
         ? selectedClientId
         : clientRole?.client_id || "",
     });
+    setLocationAddress("");
     setFormImages([]);
     setFormErrors({});
     setIsDialogOpen(true);
@@ -1637,6 +1887,7 @@ export default function DevelopmentProjectsPage() {
   const openEditDialog = (item: DevelopmentProject) => {
     setEditingItem(item);
     setFormData({ ...item });
+    setLocationAddress(item.location_address || "");
     setFormImages([]);
     setFormErrors({});
     setIsDialogOpen(true);
@@ -1674,6 +1925,7 @@ export default function DevelopmentProjectsPage() {
         ? selectedClientId
         : clientRole?.client_id || "",
     });
+    setLocationAddress("");
     setFormImages([]);
     setFormErrors({});
   };
@@ -1694,6 +1946,15 @@ export default function DevelopmentProjectsPage() {
     });
     setSearchTerm("");
     setCurrentPage(1);
+  };
+
+  const handleLocationChange = (lat: number, lng: number) => {
+    setFormData({ ...formData, latitude: lat, longitude: lng });
+  };
+
+  const handleAddressChange = (address: string) => {
+    setLocationAddress(address);
+    setFormData({ ...formData, location_address: address });
   };
 
   const getDistrictName = (id: string) => {
@@ -1738,30 +1999,6 @@ export default function DevelopmentProjectsPage() {
     return item?.name || id;
   };
 
-  const getFilteredProjectsForTab = (tab: string): DevelopmentProject[] => {
-    if (!Array.isArray(projects)) return [];
-
-    const projectTypesForTab = TAB_TO_PROJECT_TYPES[tab];
-
-    if (!projectTypesForTab || projectTypesForTab.length === 0) {
-      return projects;
-    }
-
-    return projects.filter(
-      (project) =>
-        !!project.project_type &&
-        projectTypesForTab.includes(project.project_type),
-    );
-  };
-
-  const handleRowClick = (projectId: string) => {
-    router.push(`/election/development/${projectId}`);
-  };
-
-  const handleLocationChange = (lat: number, lng: number) => {
-    setFormData({ ...formData, latitude: lat, longitude: lng });
-  };
-
   const handleAddImage = (image: ImageItem) => {
     setFormImages((prev) => [...prev, image]);
   };
@@ -1783,6 +2020,26 @@ export default function DevelopmentProjectsPage() {
     setFormImages((prev) =>
       prev.map((img) => (img.id === id ? { ...img, caption } : img)),
     );
+  };
+
+  const getFilteredProjectsForTab = (tab: string): DevelopmentProject[] => {
+    if (!Array.isArray(projects)) return [];
+
+    const projectTypesForTab = TAB_TO_PROJECT_TYPES[tab];
+
+    if (!projectTypesForTab || projectTypesForTab.length === 0) {
+      return projects;
+    }
+
+    return projects.filter(
+      (project) =>
+        !!project.project_type &&
+        projectTypesForTab.includes(project.project_type),
+    );
+  };
+
+  const handleRowClick = (projectId: string) => {
+    router.push(`/election/development/${projectId}`);
   };
 
   const renderHierarchyFilters = () => {
@@ -1962,6 +2219,7 @@ export default function DevelopmentProjectsPage() {
       </Select>
     );
 
+    // Render based on role
     if (role === "MLA") {
       return (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 mt-4">
@@ -2186,6 +2444,7 @@ export default function DevelopmentProjectsPage() {
       );
     }
 
+    // Default: OTHER
     return (
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 mt-4">
         {renderSelect(
@@ -3416,7 +3675,7 @@ export default function DevelopmentProjectsPage() {
                   size="sm"
                   type="button"
                   onClick={() => setIsLocationPickerOpen(true)}
-                  className="h-8 text-xs"
+                  className="h-8 text-xs cursor-pointer"
                 >
                   <MapPin className="h-3.5 w-3.5 mr-1.5" />
                   Pick Location
@@ -3469,12 +3728,18 @@ export default function DevelopmentProjectsPage() {
               <Input
                 id="location_address"
                 placeholder="Enter location address"
-                value={formData.location_address || ""}
-                onChange={(e) =>
-                  setFormData({ ...formData, location_address: e.target.value })
-                }
+                value={formData.location_address || locationAddress || ""}
+                onChange={(e) => {
+                  setFormData({ ...formData, location_address: e.target.value });
+                  setLocationAddress(e.target.value);
+                }}
                 className="h-9 text-sm"
               />
+              {locationAddress && !formData.location_address && (
+                <p className="text-xs text-green-600">
+                  Address auto-filled from map
+                </p>
+              )}
             </div>
 
             {/* ===== DESCRIPTION ===== */}
@@ -3542,6 +3807,7 @@ export default function DevelopmentProjectsPage() {
               latitude={formData.latitude}
               longitude={formData.longitude}
               onLocationChange={handleLocationChange}
+              onAddressChange={handleAddressChange}
             />
           </div>
           <DialogFooter>

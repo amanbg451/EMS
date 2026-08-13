@@ -128,7 +128,7 @@ const operationsMenu = [
   },
   { name: "Development", href: "/election/development", icon: Building },
   { name: "Social Media", href: "/election/social-media", icon: Share2 },
-  { name: "Suveksha Anuadan", href: "/election/suveksha", icon: Award },
+  { name: "Sveksha anudan", href: "/election/sveksha-anudan", icon: Award },
 ];
 
 const financialMenu = [

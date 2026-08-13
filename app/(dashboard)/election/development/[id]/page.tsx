@@ -177,7 +177,7 @@ interface UploadImageItem {
   file: File | null;
 }
 
-// Image item for edit modal - ADD THIS TYPE DEFINITION
+// Image item for edit modal
 interface EditImageItem {
   id: string;
   image_url: string;
@@ -322,7 +322,10 @@ const Skeleton = ({ className }: { className?: string }) => (
   />
 );
 
-// Image Upload Modal Component
+// ============================================================
+// IMAGE UPLOAD MODAL - FIXED
+// ============================================================
+
 const ImageUploadModal = ({
   isOpen,
   onClose,
@@ -395,32 +398,52 @@ const ImageUploadModal = ({
 
       const formData = new FormData();
 
-      // Append each image file
+      // ✅ FIX: Use "files" as the field name (matches backend expectation)
       uploadImages.forEach((image) => {
         if (image.file) {
-          formData.append("images", image.file);
+          formData.append("files", image.file);
         }
       });
 
-      // Add captions if needed
-      const captions = uploadImages.map((img) => img.caption);
+      // Add captions as JSON array
+      const captions = uploadImages.map((img) => img.caption || img.file?.name || "");
       formData.append("captions", JSON.stringify(captions));
 
-      // Upload using the existing API
-      await developmentProjectsAPI.addImage(projectId, formData);
+      // Call the API
+      const response = await developmentProjectsAPI.addImage(projectId, formData);
 
       onUploadComplete();
       onClose();
       setUploadImages([]);
+      toast.success("Images Uploaded", {
+        description: `${uploadImages.length} image(s) uploaded successfully.`,
+      });
     } catch (error: any) {
       console.error("Error uploading images:", error);
-      const errorMsg =
-        error.response?.data?.detail ||
-        error.response?.data?.message ||
-        "Failed to upload images. Please try again.";
-      setFormErrors({
-        submit:
-          typeof errorMsg === "string" ? errorMsg : JSON.stringify(errorMsg),
+
+      // Better error handling
+      let errorMsg = "Failed to upload images. Please try again.";
+
+      if (error.response?.data) {
+        const data = error.response.data;
+        if (typeof data === "string") {
+          errorMsg = data;
+        } else if (data.detail) {
+          if (Array.isArray(data.detail)) {
+            errorMsg = data.detail.map((d: any) => d.msg || d).join(", ");
+          } else {
+            errorMsg = data.detail;
+          }
+        } else if (data.message) {
+          errorMsg = data.message;
+        }
+      } else if (error.message) {
+        errorMsg = error.message;
+      }
+
+      setFormErrors({ submit: errorMsg });
+      toast.error("Upload Failed", {
+        description: errorMsg,
       });
     } finally {
       setUploading(false);
@@ -450,7 +473,7 @@ const ImageUploadModal = ({
                 onChange={handleFileUpload}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
               />
-              <Button variant="outline" type="button">
+              <Button variant="outline" type="button" className="cursor-pointer">
                 <Upload className="h-4 w-4 mr-2" />
                 Choose Images
               </Button>
@@ -461,7 +484,7 @@ const ImageUploadModal = ({
             <p className="text-sm text-red-500">{formErrors.images}</p>
           )}
 
-          {/* Image Preview Grid - FIXED: Use ternary operator */}
+          {/* Image Preview Grid */}
           {uploadImages.length > 0 ? (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {uploadImages.map((image) => (
@@ -482,7 +505,7 @@ const ImageUploadModal = ({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-white hover:text-white hover:bg-white/20"
+                      className="h-8 w-8 text-white hover:text-white hover:bg-white/20 cursor-pointer"
                       onClick={() => handleSetPrimary(image.id)}
                       title="Set as primary"
                     >
@@ -491,7 +514,7 @@ const ImageUploadModal = ({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-red-400 hover:text-red-300 hover:bg-red-500/20"
+                      className="h-8 w-8 text-red-400 hover:text-red-300 hover:bg-red-500/20 cursor-pointer"
                       onClick={() => handleRemoveImage(image.id)}
                       title="Remove image"
                     >
@@ -541,12 +564,18 @@ const ImageUploadModal = ({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={uploading}>
+          <Button
+            variant="outline"
+            onClick={onClose}
+            disabled={uploading}
+            className="cursor-pointer"
+          >
             Cancel
           </Button>
           <Button
             onClick={handleUpload}
             disabled={uploading || uploadImages.length === 0}
+            className="cursor-pointer"
           >
             {uploading ? (
               <>
@@ -567,7 +596,10 @@ const ImageUploadModal = ({
   );
 };
 
-// Edit Project Modal Component
+// ============================================================
+// EDIT PROJECT MODAL
+// ============================================================
+
 const EditProjectModal = ({
   isOpen,
   onClose,
@@ -942,7 +974,7 @@ const EditProjectModal = ({
         return;
       }
 
-      const response = await developmentProjectsAPI.patchProjectWithImages(
+      await developmentProjectsAPI.patchProjectWithImages(
         project.id!,
         formDataObj,
       );
@@ -967,6 +999,7 @@ const EditProjectModal = ({
     }
   };
 
+  // Location Picker Component
   const LocationPicker = ({ latitude, longitude, onLocationChange }: any) => {
     const [isMapReady, setIsMapReady] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
@@ -1345,7 +1378,7 @@ const EditProjectModal = ({
             </div>
           </div>
 
-          {/* Row 3: Fund Source (Edit modal may have fewer fields) */}
+          {/* Row 3: Fund Source */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="edit_fund_source" className="text-xs font-medium">
@@ -1475,7 +1508,7 @@ const EditProjectModal = ({
             </div>
           </div>
 
-          {/* ===== LOCATION HIERARCHY ===== */}
+          {/* Location Hierarchy */}
           <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
             <div className="mb-3">
               <Label className="text-sm font-semibold">
@@ -1688,7 +1721,7 @@ const EditProjectModal = ({
             </div>
           </div>
 
-          {/* ===== LOCATION PICKER ===== */}
+          {/* Location Picker */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-medium">Location</Label>
@@ -1742,7 +1775,7 @@ const EditProjectModal = ({
             )}
           </div>
 
-          {/* ===== ADDRESS & DESCRIPTION ===== */}
+          {/* Address & Description */}
           <div className="space-y-1.5">
             <Label
               htmlFor="edit_location_address"
@@ -1775,8 +1808,7 @@ const EditProjectModal = ({
             />
           </div>
 
-          {/* ===== IMAGES SECTION ===== */}
-          {/* Existing Images */}
+          {/* Images Section */}
           {existingImages.length > 0 && (
             <div className="space-y-2">
               <Label className="text-xs font-medium">Existing Images</Label>
@@ -1975,6 +2007,10 @@ const EditProjectModal = ({
   );
 };
 
+// ============================================================
+// MAIN PROJECT DETAILS PAGE
+// ============================================================
+
 export default function ProjectDetailsPage() {
   const params = useParams();
   const router = useRouter();
@@ -2047,7 +2083,6 @@ export default function ProjectDetailsPage() {
 
   const [isMapReady, setIsMapReady] = useState(false);
 
-  // Define the handleImageUploadComplete function
   const handleImageUploadComplete = () => {
     fetchImages();
     toast.success("Images Uploaded", {
@@ -2272,7 +2307,6 @@ export default function ProjectDetailsPage() {
     });
   };
 
-  // Handle checkpoint status update
   const handleUpdateCheckpointStatus = async (
     checkpointId: string,
     status: string,

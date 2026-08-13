@@ -1,3 +1,5 @@
+// app/services/api.ts - UPDATED WITH ALL VOTER APIS
+
 import axios from "axios";
 
 const API_BASE_URL =
@@ -35,7 +37,7 @@ export const apiClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-  timeout: 30000,
+  timeout: 60000,
 });
 
 apiClient.interceptors.request.use(
@@ -97,7 +99,7 @@ export const platformUsersClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-  timeout: 30000,
+  timeout: 60000,
 });
 
 platformUsersClient.interceptors.request.use(
@@ -154,26 +156,26 @@ platformUsersClient.interceptors.response.use(
   },
 );
 
-// ✅ FIXED: This is the correct login function that stores user_type in the user object
+// ============================================================
+// AUTH API
+// ============================================================
+
 export const authAPI = {
   login: async (email: string, password: string) => {
     const response = await retryRequest(() =>
-      apiClient.post("api/auth/login", { email, password }),
+      apiClient.post("/api/auth/login", { email, password }),
     );
     
     const data = response.data;
     if (data.access_token) {
       localStorage.setItem("access_token", data.access_token);
       
-      // Store user data with user_type INSIDE the user object
       const userData = {
         ...data.user,
-        user_type: data.user_type, // PLATFORM_ADMIN, CLIENT_ADMIN, etc.
+        user_type: data.user_type,
         client_id: data.client_id || null,
       };
       localStorage.setItem("user", JSON.stringify(userData));
-      
-      // Also store user_type separately for backwards compatibility
       localStorage.setItem("user_type", data.user_type);
       
       console.log("✅ User data stored in localStorage:", userData);
@@ -183,6 +185,10 @@ export const authAPI = {
     return data;
   },
 };
+
+// ============================================================
+// HIERARCHY API
+// ============================================================
 
 const createHierarchyAPI = (basePath: string) => ({
   getAll: async () => {
@@ -234,17 +240,21 @@ export const hierarchyAPI = {
   pollingBooths: createHierarchyAPI("/api/v1/hierarchy/polling-booths/"),
 };
 
+// ============================================================
+// PLATFORM ADMIN API
+// ============================================================
+
 export const platformAdminAPI = {
   getAll: async (skip: number = 0, limit: number = 100) => {
     const response = await retryRequest(() =>
-      apiClient.get(`/platform-admins/?skip=${skip}&limit=${limit}`),
+      apiClient.get(`/api/platform-admins/?skip=${skip}&limit=${limit}`),
     );
     return response.data;
   },
 
   getById: async (id: string) => {
     const response = await retryRequest(() =>
-      apiClient.get(`/platform-admins/${id}`),
+      apiClient.get(`/api/platform-admins/${id}`),
     );
     return response.data;
   },
@@ -257,7 +267,7 @@ export const platformAdminAPI = {
     profile_image?: string;
   }) => {
     const response = await retryRequest(() =>
-      apiClient.post("/platform-admins/", data),
+      apiClient.post("/api/platform-admins/", data),
     );
     return response.data;
   },
@@ -272,58 +282,62 @@ export const platformAdminAPI = {
     },
   ) => {
     const response = await retryRequest(() =>
-      apiClient.patch(`/platform-admins/${id}`, data),
+      apiClient.patch(`/api/platform-admins/${id}`, data),
     );
     return response.data;
   },
 
   softDelete: async (id: string) => {
     const response = await retryRequest(() =>
-      apiClient.delete(`/platform-admins/${id}`),
+      apiClient.delete(`/api/platform-admins/${id}`),
     );
     return response.data;
   },
 
   permanentDelete: async (id: string) => {
     const response = await retryRequest(() =>
-      apiClient.delete(`/platform-admins/${id}/permanent`),
+      apiClient.delete(`/api/platform-admins/${id}/permanent`),
     );
     return response.data;
   },
 
   activate: async (id: string) => {
     const response = await retryRequest(() =>
-      apiClient.patch(`/platform-admins/${id}/activate`),
+      apiClient.patch(`/api/platform-admins/${id}/activate`),
     );
     return response.data;
   },
 
   deactivate: async (id: string) => {
     const response = await retryRequest(() =>
-      apiClient.patch(`/platform-admins/${id}/deactivate`),
+      apiClient.patch(`/api/platform-admins/${id}/deactivate`),
     );
     return response.data;
   },
 };
 
+// ============================================================
+// PLATFORM USERS API
+// ============================================================
+
 export const platformUsersAPI = {
   getAll: async (skip: number = 0, limit: number = 10) => {
     const response = await retryRequest(() =>
-      platformUsersClient.get(`/platform-users/?skip=${skip}&limit=${limit}`),
+      platformUsersClient.get(`/api/platform-users/?skip=${skip}&limit=${limit}`),
     );
     return response.data;
   },
 
   getCount: async () => {
     const response = await retryRequest(() =>
-      platformUsersClient.get("/platform-users/count"),
+      platformUsersClient.get("/api/platform-users/count"),
     );
     return response.data;
   },
 
   getById: async (id: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.get(`/platform-users/${id}`),
+      platformUsersClient.get(`/api/platform-users/${id}`),
     );
     return response.data;
   },
@@ -338,7 +352,7 @@ export const platformUsersAPI = {
     permissions?: string[];
   }) => {
     const response = await retryRequest(() =>
-      platformUsersClient.post("/platform-users/", data),
+      platformUsersClient.post("/api/platform-users/", data),
     );
     return response.data;
   },
@@ -354,21 +368,21 @@ export const platformUsersAPI = {
     },
   ) => {
     const response = await retryRequest(() =>
-      platformUsersClient.put(`/platform-users/${id}`, data),
+      platformUsersClient.put(`/api/platform-users/${id}`, data),
     );
     return response.data;
   },
 
   delete: async (id: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.delete(`/platform-users/${id}`),
+      platformUsersClient.delete(`/api/platform-users/${id}`),
     );
     return response.data;
   },
 
   restore: async (id: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.patch(`/platform-users/${id}/restore`),
+      platformUsersClient.patch(`/api/platform-users/${id}/restore`),
     );
     return response.data;
   },
@@ -382,25 +396,123 @@ export const platformUsersAPI = {
     },
   ) => {
     const response = await retryRequest(() =>
-      platformUsersClient.patch(`/platform-users/${id}/change-password`, data),
+      platformUsersClient.patch(`/api/platform-users/${id}/change-password`, data),
+    );
+    return response.data;
+  },
+
+  login: async (email: string, password: string) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.post("/api/platform-users/login", { email, password }),
+    );
+    return response.data;
+  },
+
+  getPermissions: async (id: string) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.get(`/api/platform-users/${id}/permissions`),
+    );
+    return response.data;
+  },
+
+  updatePermissions: async (id: string, permissions: any) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.put(`/api/platform-users/${id}/permissions`, permissions),
+    );
+    return response.data;
+  },
+
+  getMe: async () => {
+    const response = await retryRequest(() =>
+      platformUsersClient.get("/api/platform-users/me"),
     );
     return response.data;
   },
 };
 
+// ============================================================
+// CLIENTS API
+// ============================================================
+
+const getClientId = (): string | null => {
+  if (typeof window === "undefined") return null;
+  const userStr = localStorage.getItem("user");
+  if (userStr) {
+    try {
+      const user = JSON.parse(userStr);
+      return user.client_id || null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+};
+
 export const clientsAPI = {
   getAll: async (skip: number = 0, limit: number = 10) => {
+    const userType =
+      typeof window !== "undefined"
+        ? localStorage.getItem("user_type")
+        : null;
+
+    if (userType === "CLIENT_ADMIN") {
+      const clientId = getClientId();
+
+      if (!clientId) {
+        throw new Error(
+          "CLIENT_ADMIN has no client_id in the authenticated user data.",
+        );
+      }
+
+      const response = await retryRequest(() =>
+        platformUsersClient.get(`/api/clients/${clientId}`),
+      );
+
+      const client = response.data?.data ?? response.data;
+
+      return {
+        total: 1,
+        skip: 0,
+        limit,
+        has_more: false,
+        items: client ? [client] : [],
+      };
+    }
+
     const response = await retryRequest(() =>
-      platformUsersClient.get(`api/clients/?skip=${skip}&limit=${limit}`),
+      platformUsersClient.get(`/api/clients/?skip=${skip}&limit=${limit}`),
     );
+
     return response.data;
   },
 
   getById: async (id: string) => {
+    const userType =
+      typeof window !== "undefined"
+        ? localStorage.getItem("user_type")
+        : null;
+
+    if (userType === "CLIENT_ADMIN") {
+      const ownClientId = getClientId();
+
+      if (!ownClientId) {
+        throw new Error(
+          "CLIENT_ADMIN has no client_id in the authenticated user data.",
+        );
+      }
+
+      if (id !== ownClientId) {
+        throw new Error("CLIENT_ADMIN can only access their own client.");
+      }
+
+      id = ownClientId;
+    }
+
     const response = await retryRequest(() =>
-      platformUsersClient.get(`/clients/${id}`),
+      platformUsersClient.get(`/api/clients/${id}`),
     );
-    return response.data;
+
+    return response.data?.data ?? response.data;
   },
 
   create: async (data: {
@@ -425,7 +537,7 @@ export const clientsAPI = {
     ministries?: string[];
   }) => {
     const response = await retryRequest(() =>
-      platformUsersClient.post("/clients/", data),
+      platformUsersClient.post("/api/clients/", data),
     );
     return response.data;
   },
@@ -455,51 +567,69 @@ export const clientsAPI = {
     },
   ) => {
     const response = await retryRequest(() =>
-      platformUsersClient.put(`/clients/${id}`, data),
+      platformUsersClient.put(`/api/clients/${id}`, data),
     );
     return response.data;
   },
 
   delete: async (id: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.delete(`/clients/${id}`),
+      platformUsersClient.delete(`/api/clients/${id}`),
     );
     return response.data;
   },
 
   restore: async (id: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.patch(`/clients/${id}/restore`),
+      platformUsersClient.patch(`/api/clients/${id}/restore`),
     );
     return response.data;
   },
 
   getMinistries: async (id: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.get(`/clients/${id}/ministries`),
+      platformUsersClient.get(`/api/clients/${id}/ministries`),
+    );
+    return response.data;
+  },
+
+  updateMinistries: async (id: string, ministries: string[]) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.put(`/api/clients/${id}/ministries`, { ministries }),
     );
     return response.data;
   },
 };
 
+// ============================================================
+// CLIENT ADMINS API
+// ============================================================
+
 export const clientAdminsAPI = {
   getAll: async (skip: number = 0, limit: number = 10) => {
     const response = await retryRequest(() =>
-      platformUsersClient.get(`/client-admins/?skip=${skip}&limit=${limit}`),
+      platformUsersClient.get(`/api/client-admins/?skip=${skip}&limit=${limit}`),
     );
     return response.data;
   },
 
   getCount: async () => {
     const response = await retryRequest(() =>
-      platformUsersClient.get("/client-admins/count"),
+      platformUsersClient.get("/api/client-admins/count"),
+    );
+    return response.data;
+  },
+
+  login: async (email: string, password: string) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.post("/api/client-admins/login", { email, password }),
     );
     return response.data;
   },
 
   getById: async (id: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.get(`/client-admins/${id}`),
+      platformUsersClient.get(`/api/client-admins/${id}`),
     );
     return response.data;
   },
@@ -514,7 +644,7 @@ export const clientAdminsAPI = {
     profile_image?: string;
   }) => {
     const response = await retryRequest(() =>
-      platformUsersClient.post("/client-admins/", data),
+      platformUsersClient.post("/api/client-admins/", data),
     );
     return response.data;
   },
@@ -530,21 +660,21 @@ export const clientAdminsAPI = {
     },
   ) => {
     const response = await retryRequest(() =>
-      platformUsersClient.put(`/client-admins/${id}`, data),
+      platformUsersClient.put(`/api/client-admins/${id}`, data),
     );
     return response.data;
   },
 
   delete: async (id: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.delete(`/client-admins/${id}`),
+      platformUsersClient.delete(`/api/client-admins/${id}`),
     );
     return response.data;
   },
 
   restore: async (id: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.patch(`/client-admins/${id}/restore`),
+      platformUsersClient.patch(`/api/client-admins/${id}/restore`),
     );
     return response.data;
   },
@@ -558,11 +688,15 @@ export const clientAdminsAPI = {
     },
   ) => {
     const response = await retryRequest(() =>
-      platformUsersClient.patch(`/client-admins/${id}/change-password`, data),
+      platformUsersClient.patch(`/api/client-admins/${id}/change-password`, data),
     );
     return response.data;
   },
 };
+
+// ============================================================
+// CLIENT USERS API
+// ============================================================
 
 export interface ClientUser {
   id: string;
@@ -592,7 +726,7 @@ export const clientUsersAPI = {
     search?: string;
   }): Promise<ClientUsersListResponse> => {
     const response = await retryRequest(() =>
-      platformUsersClient.get("/client-users/", {
+      platformUsersClient.get("/api/client-users/", {
         params: {
           client_id: params?.client_id,
           skip: params?.skip || 0,
@@ -605,9 +739,37 @@ export const clientUsersAPI = {
     return response.data;
   },
 
+  simpleCreate: async (data: any): Promise<ClientUser> => {
+    const response = await retryRequest(() =>
+      platformUsersClient.post("/api/client-users/simple", data),
+    );
+    return response.data;
+  },
+
+  login: async (email: string, password: string) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.post("/api/client-users/login", { email, password }),
+    );
+    return response.data;
+  },
+
+  getCount: async () => {
+    const response = await retryRequest(() =>
+      platformUsersClient.get("/api/client-users/count"),
+    );
+    return response.data;
+  },
+
+  getAvailablePermissions: async () => {
+    const response = await retryRequest(() =>
+      platformUsersClient.get("/api/client-users/available-permissions"),
+    );
+    return response.data;
+  },
+
   getById: async (id: string): Promise<ClientUser> => {
     const response = await retryRequest(() =>
-      platformUsersClient.get(`/client-users/${id}`),
+      platformUsersClient.get(`/api/client-users/${id}`),
     );
     return response.data;
   },
@@ -622,7 +784,7 @@ export const clientUsersAPI = {
     password: string;
   }): Promise<ClientUser> => {
     const response = await retryRequest(() =>
-      platformUsersClient.post("/client-users/", data),
+      platformUsersClient.post("/api/client-users/", data),
     );
     return response.data;
   },
@@ -638,18 +800,18 @@ export const clientUsersAPI = {
     },
   ): Promise<ClientUser> => {
     const response = await retryRequest(() =>
-      platformUsersClient.put(`/client-users/${id}`, data),
+      platformUsersClient.put(`/api/client-users/${id}`, data),
     );
     return response.data;
   },
 
   delete: async (id: string): Promise<void> => {
-    await retryRequest(() => platformUsersClient.delete(`/client-users/${id}`));
+    await retryRequest(() => platformUsersClient.delete(`/api/client-users/${id}`));
   },
 
   restore: async (id: string): Promise<ClientUser> => {
     const response = await retryRequest(() =>
-      platformUsersClient.patch(`/client-users/${id}/restore`),
+      platformUsersClient.patch(`/api/client-users/${id}/restore`),
     );
     return response.data;
   },
@@ -663,68 +825,125 @@ export const clientUsersAPI = {
     },
   ): Promise<void> => {
     await retryRequest(() =>
-      platformUsersClient.patch(`/client-users/${id}/change-password`, data),
+      platformUsersClient.post(`/api/client-users/${id}/change-password`, data),
     );
   },
+
+  getPermissions: async (id: string) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.get(`/api/client-users/${id}/permissions`),
+    );
+    return response.data;
+  },
+
+  updatePermissions: async (id: string, permissions: any) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.put(`/api/client-users/${id}/permissions`, permissions),
+    );
+    return response.data;
+  },
 };
+
+// ============================================================
+// SERVICES API
+// ============================================================
 
 export const servicesAPI = {
   getAll: async () => {
     const response = await retryRequest(() =>
-      platformUsersClient.get("/services"),
+      platformUsersClient.get("/api/services"),
     );
     return response.data;
   },
 
   getClientServices: async (clientId: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.get(`/clients/${clientId}/services`),
+      platformUsersClient.get(`/api/clients/${clientId}/services`),
     );
     return response.data;
   },
 
   assignServices: async (clientId: string, services: string[]) => {
     const response = await retryRequest(() =>
-      platformUsersClient.post(`/clients/${clientId}/services`, { services }),
+      platformUsersClient.post(`/api/clients/${clientId}/services`, { services }),
     );
     return response.data;
   },
 
   updateServices: async (clientId: string, services: string[]) => {
     const response = await retryRequest(() =>
-      platformUsersClient.put(`/clients/${clientId}/services`, { services }),
+      platformUsersClient.post(`/api/clients/${clientId}/services/ids`, { services }),
     );
     return response.data;
   },
 
   removeAllServices: async (clientId: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.delete(`/clients/${clientId}/services`),
+      platformUsersClient.delete(`/api/clients/${clientId}/services/clear/all`),
     );
     return response.data;
   },
 
   removeService: async (clientId: string, serviceId: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.delete(`/clients/${clientId}/services/${serviceId}`),
+      platformUsersClient.delete(`/api/clients/${clientId}/services/${serviceId}`),
+    );
+    return response.data;
+  },
+
+  assignServicesByIds: async (clientId: string, serviceIds: string[]) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.post(`/api/clients/${clientId}/services/ids`, { service_ids: serviceIds }),
+    );
+    return response.data;
+  },
+
+  getServiceSummary: async (clientId: string) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.get(`/api/clients/${clientId}/services/summary`),
+    );
+    return response.data;
+  },
+
+  getServiceById: async (clientId: string, serviceId: string) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.get(`/api/clients/${clientId}/services/${serviceId}`),
+    );
+    return response.data;
+  },
+
+  getServiceByCode: async (clientId: string, serviceCode: string) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.get(`/api/clients/${clientId}/services/code/${serviceCode}`),
+    );
+    return response.data;
+  },
+
+  removeServiceByCode: async (clientId: string, serviceCode: string) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.delete(`/api/clients/${clientId}/services/code/${serviceCode}`),
+    );
+    return response.data;
+  },
+
+  checkServiceAccess: async (clientId: string, serviceCode: string) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.get(`/api/clients/${clientId}/services/check/${serviceCode}`),
+    );
+    return response.data;
+  },
+
+  toggleService: async (clientId: string, serviceId: string) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.patch(`/api/clients/${clientId}/services/${serviceId}/toggle`),
     );
     return response.data;
   },
 };
 
-const getClientId = (): string | null => {
-  if (typeof window === "undefined") return null;
-  const userStr = localStorage.getItem("user");
-  if (userStr) {
-    try {
-      const user = JSON.parse(userStr);
-      return user.client_id || null;
-    } catch {
-      return null;
-    }
-  }
-  return null;
-};
+// ============================================================
+// MLA LAD PROJECT API
+// ============================================================
 
 export interface MlaLadProject {
   id: string;
@@ -993,6 +1212,10 @@ export const mlaladAPI = {
   },
 };
 
+// ============================================================
+// CLIENT ROLE API
+// ============================================================
+
 export interface ClientRoleResponse {
   client_id: string;
   client_name: string;
@@ -1027,6 +1250,10 @@ export const clientRoleAPI = {
     return response.data;
   },
 };
+
+// ============================================================
+// DEVELOPMENT PROJECTS API
+// ============================================================
 
 export interface DevelopmentProject {
   id?: string;
@@ -1124,11 +1351,6 @@ export interface CreateVisitWithCheckpointsPayload {
   findings?: string;
   recommendations?: string;
   team_members?: VisitTeamMemberPayload[];
-}
-
-export interface CheckpointStatusUpdatePayload {
-  checkpoint_status: string;
-  remarks?: string;
 }
 
 export const developmentProjectsAPI = {
@@ -1502,6 +1724,10 @@ export const developmentProjectsAPI = {
   },
 };
 
+// ============================================================
+// FLAT HIERARCHY API
+// ============================================================
+
 export const flatHierarchyAPI = {
   getFlatHierarchy: async (
     isActive: boolean = true,
@@ -1515,7 +1741,108 @@ export const flatHierarchyAPI = {
   },
 };
 
+// ============================================================
+// HIERARCHY MASTER API
+// ============================================================
+
+export const hierarchyMasterAPI = {
+  getTree: async (countryId?: string, isActive: boolean = true) => {
+    const queryParams = new URLSearchParams();
+    queryParams.append("is_active", String(isActive));
+    if (countryId) queryParams.append("country_id", countryId);
+
+    const response = await retryRequest(() =>
+      platformUsersClient.get(
+        `/api/v1/hierarchy/master/tree?${queryParams.toString()}`,
+      ),
+    );
+    return response.data;
+  },
+
+  getFlat: async (isActive: boolean = true) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.get(
+        `/api/v1/hierarchy/master/flat?is_active=${isActive}`,
+      ),
+    );
+    return response.data;
+  },
+
+  getCountryTree: async (countryId: string, isActive: boolean = true) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.get(
+        `/api/v1/hierarchy/master/country/${countryId}/tree?is_active=${isActive}`,
+      ),
+    );
+    return response.data;
+  },
+};
+
+// ============================================================
+// HIERARCHY IMPORT API
+// ============================================================
+
+export const hierarchyImportAPI = {
+  importExcel: async (file: File, updateMode: boolean = false) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await retryRequest(() =>
+      platformUsersClient.post(
+        `/api/v1/hierarchy/import/assembly-blocks?update_mode=${updateMode}`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        },
+      ),
+    );
+    return response.data;
+  },
+
+  importCSV: async (file: File, updateMode: boolean = false) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await retryRequest(() =>
+      platformUsersClient.post(
+        `/api/v1/hierarchy/import/assembly-blocks/csv?update_mode=${updateMode}`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        },
+      ),
+    );
+    return response.data;
+  },
+
+  downloadTemplate: async () => {
+    const response = await retryRequest(() =>
+      platformUsersClient.get(
+        "/api/v1/hierarchy/import/assembly-blocks/template",
+        {
+          responseType: "blob",
+        },
+      ),
+    );
+    return response.data;
+  },
+
+  getStatus: async () => {
+    const response = await retryRequest(() =>
+      platformUsersClient.get("/api/v1/hierarchy/import/status"),
+    );
+    return response.data;
+  },
+};
+
+// ============================================================
+// VOTER API - UPDATED WITH ALL ENDPOINTS
+// ============================================================
+
 export const voterAPI = {
+  // Search with pagination and filters
   search: async (params: {
     search?: string;
     voter_id?: string;
@@ -1546,6 +1873,7 @@ export const voterAPI = {
     return response.data;
   },
 
+  // Get client voters with stats (combined)
   getClientVoters: async (clientId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(`/api/voters/client/${clientId}`),
@@ -1553,6 +1881,15 @@ export const voterAPI = {
     return response.data;
   },
 
+  // Get ALL voters for a client (no pagination)
+  getAllVoters: async (clientId: string) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.get(`/api/voters/client/${clientId}/all`),
+    );
+    return response.data;
+  },
+
+  // Get stats only
   getStats: async (clientId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(`/api/voters/client/${clientId}/stats`),
@@ -1560,6 +1897,7 @@ export const voterAPI = {
     return response.data;
   },
 
+  // Import Excel
   importExcel: async (clientId: string, file: File) => {
     const formData = new FormData();
     formData.append("file", file);
@@ -1577,6 +1915,21 @@ export const voterAPI = {
     return response.data;
   },
 
+  // Export voters
+  exportVoters: async (clientId: string, fields?: string[], filters?: any) => {
+    const response = await retryRequest(() =>
+      platformUsersClient.post(
+        `/api/voters/export/${clientId}`,
+        { fields, filters },
+        {
+          responseType: "blob",
+        },
+      ),
+    );
+    return response.data;
+  },
+
+  // Assign voters to client
   assignVoters: async (clientId: string, voterIds: string[]) => {
     const response = await retryRequest(() =>
       platformUsersClient.post(`/api/voters/client/${clientId}/assign`, {
@@ -1586,6 +1939,7 @@ export const voterAPI = {
     return response.data;
   },
 
+  // Delete single voter
   deleteVoter: async (clientId: string, voterId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.delete(
@@ -1595,6 +1949,7 @@ export const voterAPI = {
     return response.data;
   },
 
+  // Bulk delete voters
   bulkDelete: async (clientId: string, voterIds: string[]) => {
     const response = await retryRequest(() =>
       platformUsersClient.delete(`/api/voters/client/${clientId}/voters/bulk`, {
@@ -1604,6 +1959,10 @@ export const voterAPI = {
     return response.data;
   },
 };
+
+// ============================================================
+// BOOTH MANAGEMENT APIS
+// ============================================================
 
 export const boothPresidentAPI = {
   getAll: async (params?: {
@@ -2263,6 +2622,10 @@ export const countingAgentAPI = {
   },
 };
 
+// ============================================================
+// BOOTH DASHBOARD API
+// ============================================================
+
 export const boothDashboardAPI = {
   getDashboard: async (clientId: string, boothId: string) => {
     const response = await retryRequest(() =>
@@ -2337,6 +2700,10 @@ export const boothDashboardAPI = {
     return response.data;
   },
 };
+
+// ============================================================
+// NEWS API
+// ============================================================
 
 export const newsAPI = {
   getAll: async (params?: {
@@ -2439,6 +2806,10 @@ export const newsAPI = {
     return response.data;
   },
 };
+
+// ============================================================
+// SOCIAL MEDIA API
+// ============================================================
 
 export const socialMediaAPI = {
   getAll: async (params?: {
@@ -2549,60 +2920,9 @@ export const socialMediaAPI = {
   },
 };
 
-export const hierarchyImportAPI = {
-  importExcel: async (file: File, updateMode: boolean = false) => {
-    const formData = new FormData();
-    formData.append("file", file);
-    const response = await retryRequest(() =>
-      platformUsersClient.post(
-        `/api/v1/hierarchy/import/assembly-blocks?update_mode=${updateMode}`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        },
-      ),
-    );
-    return response.data;
-  },
-
-  importCSV: async (file: File, updateMode: boolean = false) => {
-    const formData = new FormData();
-    formData.append("file", file);
-    const response = await retryRequest(() =>
-      platformUsersClient.post(
-        `/api/v1/hierarchy/import/assembly-blocks/csv?update_mode=${updateMode}`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        },
-      ),
-    );
-    return response.data;
-  },
-
-  downloadTemplate: async () => {
-    const response = await retryRequest(() =>
-      platformUsersClient.get(
-        "/api/v1/hierarchy/import/assembly-blocks/template",
-        {
-          responseType: "blob",
-        },
-      ),
-    );
-    return response.data;
-  },
-
-  getStatus: async () => {
-    const response = await retryRequest(() =>
-      platformUsersClient.get("/api/v1/hierarchy/import/status"),
-    );
-    return response.data;
-  },
-};
+// ============================================================
+// ISSUES API
+// ============================================================
 
 export const issuesAPI = {
   getAll: async (params?: {
@@ -2728,51 +3048,11 @@ export const issuesAPI = {
   },
 };
 
-export const hierarchyMasterAPI = {
-  getTree: async (countryId?: string, isActive: boolean = true) => {
-    const queryParams = new URLSearchParams();
-    queryParams.append("is_active", String(isActive));
-    if (countryId) queryParams.append("country_id", countryId);
-
-    const response = await retryRequest(() =>
-      platformUsersClient.get(
-        `/api/v1/hierarchy/master/tree?${queryParams.toString()}`,
-      ),
-    );
-    return response.data;
-  },
-
-  getFlat: async (isActive: boolean = true) => {
-    const response = await retryRequest(() =>
-      platformUsersClient.get(
-        `/api/v1/hierarchy/master/flat?is_active=${isActive}`,
-      ),
-    );
-    return response.data;
-  },
-
-  getCountryTree: async (countryId: string, isActive: boolean = true) => {
-    const response = await retryRequest(() =>
-      platformUsersClient.get(
-        `/api/v1/hierarchy/master/country/${countryId}/tree?is_active=${isActive}`,
-      ),
-    );
-    return response.data;
-  },
-};
-
-// ============================================
+// ============================================================
 // SCHEMES API
-// ============================================
-
-// ============================================
-// SCHEMES API - COMPLETE
-// ============================================
+// ============================================================
 
 export const schemesAPI = {
-  // ========== SCHEME CRUD ==========
-
-  // Get all schemes
   getAll: async (params?: {
     client_id?: string;
     scheme_type?: string;
@@ -2795,7 +3075,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Get scheme by ID
   getById: async (schemeId: string, clientId?: string) => {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
@@ -2805,7 +3084,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Create scheme
   create: async (data: FormData) => {
     const response = await platformUsersClient.post('/api/schemes/', data, {
       headers: {
@@ -2815,7 +3093,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Update scheme
   update: async (schemeId: string, data: FormData, clientId?: string) => {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
@@ -2831,7 +3108,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Delete scheme
   delete: async (schemeId: string, clientId?: string) => {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
@@ -2841,9 +3117,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // ========== IMAGE MANAGEMENT ==========
-
-  // Upload scheme image
   uploadImage: async (schemeId: string, imageFile: File, altText?: string, clientId?: string) => {
     const formData = new FormData();
     formData.append('image_file', imageFile);
@@ -2863,7 +3136,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Remove scheme image
   removeImage: async (schemeId: string, clientId?: string) => {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
@@ -2873,9 +3145,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // ========== VOTER MANAGEMENT ==========
-
-  // Get scheme voters
   getVoters: async (schemeId: string, params?: {
     client_id?: string;
     status?: string;
@@ -2896,7 +3165,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Upload voters for scheme
   uploadVoters: async (schemeId: string, file: File, defaultStatus?: string, clientId?: string) => {
     const formData = new FormData();
     formData.append('file', file);
@@ -2917,7 +3185,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Upload scheme with voters (single Excel)
   uploadSchemeWithVoters: async (file: File, defaultStatus?: string, clientId?: string) => {
     const formData = new FormData();
     formData.append('file', file);
@@ -2938,9 +3205,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // ========== DASHBOARD & KPI ==========
-
-  // Get dashboard graphs
   getDashboardGraphs: async (clientId?: string) => {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
@@ -2950,7 +3214,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Get dashboard KPI
   getDashboardKPI: async (clientId?: string) => {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
@@ -2960,7 +3223,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Get scheme-specific KPI
   getSchemeKPI: async (schemeId: string, clientId?: string) => {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
@@ -2970,9 +3232,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // ========== REPORTS ==========
-
-  // Get scheme report
   getReport: async (schemeId: string, clientId?: string) => {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
@@ -2982,7 +3241,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Get all schemes report (paginated)
   getAllReports: async (params?: { client_id?: string; skip?: number; limit?: number }) => {
     const queryParams = new URLSearchParams();
     if (params?.client_id) queryParams.append('client_id', params.client_id);
@@ -2994,7 +3252,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Get date range reports
   getDateRangeReports: async (startDate: string, endDate: string, clientId?: string) => {
     const queryParams = new URLSearchParams();
     queryParams.append('start_date', startDate);
@@ -3006,9 +3263,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // ========== EXPORTS ==========
-
-  // Export scheme report (Excel)
   exportReport: async (schemeId: string, clientId?: string) => {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
@@ -3019,7 +3273,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Export all schemes report (Excel)
   exportAllReports: async (clientId?: string) => {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
@@ -3030,7 +3283,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Export all schemes (Excel)
   exportAllSchemes: async (clientId?: string) => {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
@@ -3041,7 +3293,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Export scheme voters (Excel)
   exportSchemeVoters: async (schemeId: string, status?: string, clientId?: string) => {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
@@ -3053,7 +3304,6 @@ export const schemesAPI = {
     return response.data;
   },
 
-  // Export date range report (Excel)
   exportDateRangeReport: async (startDate: string, endDate: string, clientId?: string) => {
     const queryParams = new URLSearchParams();
     queryParams.append('start_date', startDate);
@@ -3066,6 +3316,158 @@ export const schemesAPI = {
     return response.data;
   },
 };
+
+// ============================================================
+// SVEKSHA ANUDAN API
+// ============================================================
+
+import type {
+  SvekshaAnudanBeneficiary,
+  SvekshaAnudanDashboardResponse,
+  SvekshaAnudanBeneficiariesResponse,
+  SvekshaAnudanImportResponse,
+  SvekshaAnudanFilterParams,
+  SvekshaAnudanDashboardParams,
+  CreateSvekshaAnudanBeneficiaryData,
+  UpdateSvekshaAnudanBeneficiaryData,
+} from "@/app/types/sveksha-anudan";
+
+export const svekshaAnudanAPI = {
+  getDashboard: async (params: SvekshaAnudanDashboardParams = {}): Promise<SvekshaAnudanDashboardResponse> => {
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") {
+        queryParams.append(key, String(value));
+      }
+    });
+    const query = queryParams.toString();
+    const url = query ? `/api/sveksha-anudan/dashboard?${query}` : "/api/sveksha-anudan/dashboard";
+    const response = await retryRequest(() =>
+      apiClient.get<{ success: boolean; data: SvekshaAnudanDashboardResponse }>(url)
+    );
+    return response.data.data;
+  },
+
+  getBeneficiaries: async (params: SvekshaAnudanFilterParams = {}): Promise<SvekshaAnudanBeneficiariesResponse> => {
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") {
+        queryParams.append(key, String(value));
+      }
+    });
+    const query = queryParams.toString();
+    const url = query ? `/api/sveksha-anudan/beneficiaries?${query}` : "/api/sveksha-anudan/beneficiaries";
+    const response = await retryRequest(() =>
+      apiClient.get<{ success: boolean; data: SvekshaAnudanBeneficiary[]; total: number; page: number; limit: number; pages: number }>(url)
+    );
+    return response.data;
+  },
+
+  getBeneficiary: async (id: string): Promise<SvekshaAnudanBeneficiary> => {
+    const response = await retryRequest(() =>
+      apiClient.get<{ success: boolean; data: SvekshaAnudanBeneficiary }>(`/api/sveksha-anudan/beneficiaries/${id}`)
+    );
+    return response.data.data;
+  },
+
+  createBeneficiary: async (data: CreateSvekshaAnudanBeneficiaryData): Promise<SvekshaAnudanBeneficiary> => {
+    const response = await retryRequest(() =>
+      apiClient.post<{ success: boolean; message: string; data: SvekshaAnudanBeneficiary }>(
+        "/api/sveksha-anudan/beneficiaries",
+        data
+      )
+    );
+    return response.data.data;
+  },
+
+  updateBeneficiary: async (id: string, data: UpdateSvekshaAnudanBeneficiaryData): Promise<SvekshaAnudanBeneficiary> => {
+    const response = await retryRequest(() =>
+      apiClient.put<{ success: boolean; message: string; data: SvekshaAnudanBeneficiary }>(
+        `/api/sveksha-anudan/beneficiaries/${id}`,
+        data
+      )
+    );
+    return response.data.data;
+  },
+
+  deleteBeneficiary: async (id: string): Promise<void> => {
+    await retryRequest(() =>
+      apiClient.delete(`/api/sveksha-anudan/beneficiaries/${id}`)
+    );
+  },
+
+  importBeneficiaries: async (file: File): Promise<SvekshaAnudanImportResponse> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await retryRequest(() =>
+      apiClient.post<{ success: boolean; data: SvekshaAnudanImportResponse }>(
+        "/api/sveksha-anudan/beneficiaries/import",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      )
+    );
+    return response.data.data;
+  },
+
+  exportExcel: async (params: SvekshaAnudanFilterParams = {}): Promise<Blob> => {
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") {
+        queryParams.append(key, String(value));
+      }
+    });
+    const query = queryParams.toString();
+    const url = query ? `/api/sveksha-anudan/beneficiaries/export/excel?${query}` : "/api/sveksha-anudan/beneficiaries/export/excel";
+    const response = await retryRequest(() =>
+      apiClient.get(url, {
+        responseType: "blob",
+      })
+    );
+    return response.data;
+  },
+
+  exportCSV: async (params: SvekshaAnudanFilterParams = {}): Promise<Blob> => {
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") {
+        queryParams.append(key, String(value));
+      }
+    });
+    const query = queryParams.toString();
+    const url = query ? `/api/sveksha-anudan/beneficiaries/export/csv?${query}` : "/api/sveksha-anudan/beneficiaries/export/csv";
+    const response = await retryRequest(() =>
+      apiClient.get(url, {
+        responseType: "blob",
+      })
+    );
+    return response.data;
+  },
+
+  exportPDF: async (params: SvekshaAnudanFilterParams = {}): Promise<Blob> => {
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") {
+        queryParams.append(key, String(value));
+      }
+    });
+    const query = queryParams.toString();
+    const url = query ? `/api/sveksha-anudan/beneficiaries/export/pdf?${query}` : "/api/sveksha-anudan/beneficiaries/export/pdf";
+    const response = await retryRequest(() =>
+      apiClient.get(url, {
+        responseType: "blob",
+      })
+    );
+    return response.data;
+  },
+};
+
+// ============================================================
+// EXPORT DEFAULT
+// ============================================================
 
 export default {
   authAPI,
@@ -3092,6 +3494,7 @@ export default {
   issuesAPI,
   hierarchyMasterAPI,
   schemesAPI,
+  svekshaAnudanAPI,
   platformUsersClient,
   apiClient,
 };
