@@ -1,4 +1,4 @@
-// app/services/api.ts - UPDATED WITH ALL VOTER APIS
+// app/services/api.ts - COMPLETE FIXED VERSION
 
 import axios from "axios";
 
@@ -1993,7 +1993,7 @@ export const boothPresidentAPI = {
   getById: async (recordId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/booth-presidents/${recordId}`,
+        `/api/v1/booth-management/booth-presidents/${recordId}/`,
       ),
     );
     return response.data;
@@ -2002,7 +2002,7 @@ export const boothPresidentAPI = {
   getByBooth: async (boothId: string, isActive: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/booth-presidents/booth/${boothId}?is_active=${isActive}`,
+        `/api/v1/booth-management/booth-presidents/booth/${boothId}/?is_active=${isActive}`,
       ),
     );
     return response.data;
@@ -2021,7 +2021,7 @@ export const boothPresidentAPI = {
   update: async (recordId: string, data: any) => {
     const response = await retryRequest(() =>
       platformUsersClient.put(
-        `/api/v1/booth-management/booth-presidents/${recordId}`,
+        `/api/v1/booth-management/booth-presidents/${recordId}/`,
         data,
       ),
     );
@@ -2031,7 +2031,7 @@ export const boothPresidentAPI = {
   delete: async (recordId: string, softDelete: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.delete(
-        `/api/v1/booth-management/booth-presidents/${recordId}?soft_delete=${softDelete}`,
+        `/api/v1/booth-management/booth-presidents/${recordId}/?soft_delete=${softDelete}`,
       ),
     );
     return response.data;
@@ -2076,7 +2076,7 @@ export const boothCommitteeAPI = {
   getById: async (recordId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/booth-committees/${recordId}`,
+        `/api/v1/booth-management/booth-committees/${recordId}/`,
       ),
     );
     return response.data;
@@ -2085,7 +2085,7 @@ export const boothCommitteeAPI = {
   getByBooth: async (boothId: string, isActive: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/booth-committees/booth/${boothId}?is_active=${isActive}`,
+        `/api/v1/booth-management/booth-committees/booth/${boothId}/?is_active=${isActive}`,
       ),
     );
     return response.data;
@@ -2104,7 +2104,7 @@ export const boothCommitteeAPI = {
   update: async (recordId: string, data: any) => {
     const response = await retryRequest(() =>
       platformUsersClient.put(
-        `/api/v1/booth-management/booth-committees/${recordId}`,
+        `/api/v1/booth-management/booth-committees/${recordId}/`,
         data,
       ),
     );
@@ -2114,7 +2114,7 @@ export const boothCommitteeAPI = {
   delete: async (recordId: string, softDelete: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.delete(
-        `/api/v1/booth-management/booth-committees/${recordId}?soft_delete=${softDelete}`,
+        `/api/v1/booth-management/booth-committees/${recordId}/?soft_delete=${softDelete}`,
       ),
     );
     return response.data;
@@ -2159,7 +2159,7 @@ export const boothAgentAPI = {
   getById: async (recordId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/booth-agents/${recordId}`,
+        `/api/v1/booth-management/booth-agents/${recordId}/`,
       ),
     );
     return response.data;
@@ -2168,7 +2168,7 @@ export const boothAgentAPI = {
   getByBooth: async (boothId: string, isActive: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/booth-agents/booth/${boothId}?is_active=${isActive}`,
+        `/api/v1/booth-management/booth-agents/booth/${boothId}/?is_active=${isActive}`,
       ),
     );
     return response.data;
@@ -2184,7 +2184,7 @@ export const boothAgentAPI = {
   update: async (recordId: string, data: any) => {
     const response = await retryRequest(() =>
       platformUsersClient.put(
-        `/api/v1/booth-management/booth-agents/${recordId}`,
+        `/api/v1/booth-management/booth-agents/${recordId}/`,
         data,
       ),
     );
@@ -2194,7 +2194,7 @@ export const boothAgentAPI = {
   delete: async (recordId: string, softDelete: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.delete(
-        `/api/v1/booth-management/booth-agents/${recordId}?soft_delete=${softDelete}`,
+        `/api/v1/booth-management/booth-agents/${recordId}/?soft_delete=${softDelete}`,
       ),
     );
     return response.data;
@@ -2239,7 +2239,7 @@ export const boothVolunteerAPI = {
   getById: async (recordId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/booth-volunteers/${recordId}`,
+        `/api/v1/booth-management/booth-volunteers/${recordId}/`,
       ),
     );
     return response.data;
@@ -2248,7 +2248,7 @@ export const boothVolunteerAPI = {
   getByBooth: async (boothId: string, isActive: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/booth-volunteers/booth/${boothId}?is_active=${isActive}`,
+        `/api/v1/booth-management/booth-volunteers/booth/${boothId}/?is_active=${isActive}`,
       ),
     );
     return response.data;
@@ -2267,7 +2267,7 @@ export const boothVolunteerAPI = {
   update: async (recordId: string, data: any) => {
     const response = await retryRequest(() =>
       platformUsersClient.put(
-        `/api/v1/booth-management/booth-volunteers/${recordId}`,
+        `/api/v1/booth-management/booth-volunteers/${recordId}/`,
         data,
       ),
     );
@@ -2277,7 +2277,7 @@ export const boothVolunteerAPI = {
   delete: async (recordId: string, softDelete: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.delete(
-        `/api/v1/booth-management/booth-volunteers/${recordId}?soft_delete=${softDelete}`,
+        `/api/v1/booth-management/booth-volunteers/${recordId}/?soft_delete=${softDelete}`,
       ),
     );
     return response.data;
@@ -2322,7 +2322,7 @@ export const boothCaptainAPI = {
   getById: async (recordId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/booth-captains/${recordId}`,
+        `/api/v1/booth-management/booth-captains/${recordId}/`,
       ),
     );
     return response.data;
@@ -2331,7 +2331,7 @@ export const boothCaptainAPI = {
   getByBooth: async (boothId: string, isActive: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/booth-captains/booth/${boothId}?is_active=${isActive}`,
+        `/api/v1/booth-management/booth-captains/booth/${boothId}/?is_active=${isActive}`,
       ),
     );
     return response.data;
@@ -2350,7 +2350,7 @@ export const boothCaptainAPI = {
   update: async (recordId: string, data: any) => {
     const response = await retryRequest(() =>
       platformUsersClient.put(
-        `/api/v1/booth-management/booth-captains/${recordId}`,
+        `/api/v1/booth-management/booth-captains/${recordId}/`,
         data,
       ),
     );
@@ -2360,7 +2360,7 @@ export const boothCaptainAPI = {
   delete: async (recordId: string, softDelete: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.delete(
-        `/api/v1/booth-management/booth-captains/${recordId}?soft_delete=${softDelete}`,
+        `/api/v1/booth-management/booth-captains/${recordId}/?soft_delete=${softDelete}`,
       ),
     );
     return response.data;
@@ -2405,7 +2405,7 @@ export const pagePramukhAPI = {
   getById: async (recordId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/page-pramukhs/${recordId}`,
+        `/api/v1/booth-management/page-pramukhs/${recordId}/`,
       ),
     );
     return response.data;
@@ -2414,7 +2414,7 @@ export const pagePramukhAPI = {
   getByBooth: async (boothId: string, isActive: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/page-pramukhs/booth/${boothId}?is_active=${isActive}`,
+        `/api/v1/booth-management/page-pramukhs/booth/${boothId}/?is_active=${isActive}`,
       ),
     );
     return response.data;
@@ -2430,7 +2430,7 @@ export const pagePramukhAPI = {
   update: async (recordId: string, data: any) => {
     const response = await retryRequest(() =>
       platformUsersClient.put(
-        `/api/v1/booth-management/page-pramukhs/${recordId}`,
+        `/api/v1/booth-management/page-pramukhs/${recordId}/`,
         data,
       ),
     );
@@ -2440,7 +2440,7 @@ export const pagePramukhAPI = {
   delete: async (recordId: string, softDelete: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.delete(
-        `/api/v1/booth-management/page-pramukhs/${recordId}?soft_delete=${softDelete}`,
+        `/api/v1/booth-management/page-pramukhs/${recordId}/?soft_delete=${softDelete}`,
       ),
     );
     return response.data;
@@ -2485,7 +2485,7 @@ export const pollingAgentAPI = {
   getById: async (recordId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/polling-agents/${recordId}`,
+        `/api/v1/booth-management/polling-agents/${recordId}/`,
       ),
     );
     return response.data;
@@ -2494,7 +2494,7 @@ export const pollingAgentAPI = {
   getByBooth: async (boothId: string, isActive: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/polling-agents/booth/${boothId}?is_active=${isActive}`,
+        `/api/v1/booth-management/polling-agents/booth/${boothId}/?is_active=${isActive}`,
       ),
     );
     return response.data;
@@ -2513,7 +2513,7 @@ export const pollingAgentAPI = {
   update: async (recordId: string, data: any) => {
     const response = await retryRequest(() =>
       platformUsersClient.put(
-        `/api/v1/booth-management/polling-agents/${recordId}`,
+        `/api/v1/booth-management/polling-agents/${recordId}/`,
         data,
       ),
     );
@@ -2523,7 +2523,7 @@ export const pollingAgentAPI = {
   delete: async (recordId: string, softDelete: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.delete(
-        `/api/v1/booth-management/polling-agents/${recordId}?soft_delete=${softDelete}`,
+        `/api/v1/booth-management/polling-agents/${recordId}/?soft_delete=${softDelete}`,
       ),
     );
     return response.data;
@@ -2568,7 +2568,7 @@ export const countingAgentAPI = {
   getById: async (recordId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/counting-agents/${recordId}`,
+        `/api/v1/booth-management/counting-agents/${recordId}/`,
       ),
     );
     return response.data;
@@ -2577,7 +2577,7 @@ export const countingAgentAPI = {
   getByBooth: async (boothId: string, isActive: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/counting-agents/booth/${boothId}?is_active=${isActive}`,
+        `/api/v1/booth-management/counting-agents/booth/${boothId}/?is_active=${isActive}`,
       ),
     );
     return response.data;
@@ -2596,7 +2596,7 @@ export const countingAgentAPI = {
   update: async (recordId: string, data: any) => {
     const response = await retryRequest(() =>
       platformUsersClient.put(
-        `/api/v1/booth-management/counting-agents/${recordId}`,
+        `/api/v1/booth-management/counting-agents/${recordId}/`,
         data,
       ),
     );
@@ -2606,7 +2606,7 @@ export const countingAgentAPI = {
   delete: async (recordId: string, softDelete: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.delete(
-        `/api/v1/booth-management/counting-agents/${recordId}?soft_delete=${softDelete}`,
+        `/api/v1/booth-management/counting-agents/${recordId}/?soft_delete=${softDelete}`,
       ),
     );
     return response.data;
@@ -2630,7 +2630,7 @@ export const boothDashboardAPI = {
   getDashboard: async (clientId: string, boothId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}`,
+        `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}/`,
       ),
     );
     return response.data;
@@ -2639,7 +2639,7 @@ export const boothDashboardAPI = {
   updateDashboard: async (clientId: string, boothId: string, data: any) => {
     const response = await retryRequest(() =>
       platformUsersClient.put(
-        `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}`,
+        `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}/`,
         data,
       ),
     );
@@ -2653,7 +2653,7 @@ export const boothDashboardAPI = {
   ) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/dashboards/client/${clientId}?skip=${skip}&limit=${limit}`,
+        `/api/v1/booth-management/dashboards/client/${clientId}/?skip=${skip}&limit=${limit}`,
       ),
     );
     return response.data;
@@ -2662,7 +2662,7 @@ export const boothDashboardAPI = {
   getStats: async (clientId: string, boothId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}/stats`,
+        `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}/stats/`,
       ),
     );
     return response.data;
@@ -2676,7 +2676,7 @@ export const boothDashboardAPI = {
   ) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}/voters?skip=${skip}&limit=${limit}`,
+        `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}/voters/?skip=${skip}&limit=${limit}`,
       ),
     );
     return response.data;
@@ -2685,7 +2685,7 @@ export const boothDashboardAPI = {
   refreshDashboard: async (clientId: string, boothId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.post(
-        `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}/refresh`,
+        `/api/v1/booth-management/dashboards/client/${clientId}/booth/${boothId}/refresh/`,
       ),
     );
     return response.data;
@@ -2694,7 +2694,7 @@ export const boothDashboardAPI = {
   getSummary: async (clientId: string) => {
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/booth-management/dashboards/client/${clientId}/summary`,
+        `/api/v1/booth-management/dashboards/client/${clientId}/summary/`,
       ),
     );
     return response.data;
@@ -2748,7 +2748,7 @@ export const newsAPI = {
 
   getById: async (newsId: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.get(`/api/v1/news/${newsId}`),
+      platformUsersClient.get(`/api/v1/news/${newsId}/`),
     );
     return response.data;
   },
@@ -2764,7 +2764,7 @@ export const newsAPI = {
     if (status) queryParams.append("status", status);
 
     const response = await retryRequest(() =>
-      platformUsersClient.get(`/api/v1/news/client?${queryParams.toString()}`),
+      platformUsersClient.get(`/api/v1/news/client/?${queryParams.toString()}`),
     );
     return response.data;
   },
@@ -2778,7 +2778,7 @@ export const newsAPI = {
 
   update: async (newsId: string, data: any) => {
     const response = await retryRequest(() =>
-      platformUsersClient.put(`/api/v1/news/${newsId}`, data),
+      platformUsersClient.put(`/api/v1/news/${newsId}/`, data),
     );
     return response.data;
   },
@@ -2786,7 +2786,7 @@ export const newsAPI = {
   delete: async (newsId: string, softDelete: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.delete(
-        `/api/v1/news/${newsId}?soft_delete=${softDelete}`,
+        `/api/v1/news/${newsId}/?soft_delete=${softDelete}`,
       ),
     );
     return response.data;
@@ -2794,14 +2794,14 @@ export const newsAPI = {
 
   incrementView: async (newsId: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.post(`/api/v1/news/${newsId}/increment-view`),
+      platformUsersClient.post(`/api/v1/news/${newsId}/increment-view/`),
     );
     return response.data;
   },
 
   getStats: async () => {
     const response = await retryRequest(() =>
-      platformUsersClient.get("/api/v1/news/summary/stats"),
+      platformUsersClient.get("/api/v1/news/summary/stats/"),
     );
     return response.data;
   },
@@ -2852,7 +2852,7 @@ export const socialMediaAPI = {
 
   getById: async (id: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.get(`/api/v1/social-media/${id}`),
+      platformUsersClient.get(`/api/v1/social-media/${id}/`),
     );
     return response.data;
   },
@@ -2864,7 +2864,7 @@ export const socialMediaAPI = {
 
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/social-media/client?${queryParams.toString()}`,
+        `/api/v1/social-media/client/?${queryParams.toString()}`,
       ),
     );
     return response.data;
@@ -2879,7 +2879,7 @@ export const socialMediaAPI = {
 
   update: async (id: string, data: any) => {
     const response = await retryRequest(() =>
-      platformUsersClient.put(`/api/v1/social-media/${id}`, data),
+      platformUsersClient.put(`/api/v1/social-media/${id}/`, data),
     );
     return response.data;
   },
@@ -2887,7 +2887,7 @@ export const socialMediaAPI = {
   upsert: async (clientId: string, data: any) => {
     const response = await retryRequest(() =>
       platformUsersClient.post(
-        `/api/v1/social-media/client/${clientId}/upsert`,
+        `/api/v1/social-media/client/${clientId}/upsert/`,
         data,
       ),
     );
@@ -2897,7 +2897,7 @@ export const socialMediaAPI = {
   delete: async (id: string, softDelete: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.delete(
-        `/api/v1/social-media/${id}?soft_delete=${softDelete}`,
+        `/api/v1/social-media/${id}/?soft_delete=${softDelete}`,
       ),
     );
     return response.data;
@@ -2906,7 +2906,7 @@ export const socialMediaAPI = {
   deleteByClient: async (clientId: string, softDelete: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.delete(
-        `/api/v1/social-media/client/${clientId}?soft_delete=${softDelete}`,
+        `/api/v1/social-media/client/${clientId}/?soft_delete=${softDelete}`,
       ),
     );
     return response.data;
@@ -2914,7 +2914,7 @@ export const socialMediaAPI = {
 
   getStats: async () => {
     const response = await retryRequest(() =>
-      platformUsersClient.get("/api/v1/social-media/summary/stats"),
+      platformUsersClient.get("/api/v1/social-media/summary/stats/"),
     );
     return response.data;
   },
@@ -2965,7 +2965,7 @@ export const issuesAPI = {
 
   getById: async (issueId: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.get(`/api/v1/issues/${issueId}`),
+      platformUsersClient.get(`/api/v1/issues/${issueId}/`),
     );
     return response.data;
   },
@@ -2979,7 +2979,7 @@ export const issuesAPI = {
 
   update: async (issueId: string, data: any) => {
     const response = await retryRequest(() =>
-      platformUsersClient.put(`/api/v1/issues/${issueId}`, data),
+      platformUsersClient.put(`/api/v1/issues/${issueId}/`, data),
     );
     return response.data;
   },
@@ -2987,7 +2987,7 @@ export const issuesAPI = {
   delete: async (issueId: string, softDelete: boolean = true) => {
     const response = await retryRequest(() =>
       platformUsersClient.delete(
-        `/api/v1/issues/${issueId}?soft_delete=${softDelete}`,
+        `/api/v1/issues/${issueId}/?soft_delete=${softDelete}`,
       ),
     );
     return response.data;
@@ -2995,7 +2995,7 @@ export const issuesAPI = {
 
   assign: async (issueId: string, assignedTo: string, notes?: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.post(`/api/v1/issues/${issueId}/assign`, {
+      platformUsersClient.post(`/api/v1/issues/${issueId}/assign/`, {
         assigned_to: assignedTo,
         notes,
       }),
@@ -3010,7 +3010,7 @@ export const issuesAPI = {
     feedbackRating?: number,
   ) => {
     const response = await retryRequest(() =>
-      platformUsersClient.post(`/api/v1/issues/${issueId}/resolve`, {
+      platformUsersClient.post(`/api/v1/issues/${issueId}/resolve/`, {
         resolved_notes: resolvedNotes,
         feedback,
         feedback_rating: feedbackRating,
@@ -3021,7 +3021,7 @@ export const issuesAPI = {
 
   addFeedback: async (issueId: string, feedback: string, rating: number) => {
     const response = await retryRequest(() =>
-      platformUsersClient.post(`/api/v1/issues/${issueId}/feedback`, {
+      platformUsersClient.post(`/api/v1/issues/${issueId}/feedback/`, {
         feedback,
         feedback_rating: rating,
       }),
@@ -3031,7 +3031,7 @@ export const issuesAPI = {
 
   getTimeline: async (issueId: string) => {
     const response = await retryRequest(() =>
-      platformUsersClient.get(`/api/v1/issues/${issueId}/timeline`),
+      platformUsersClient.get(`/api/v1/issues/${issueId}/timeline/`),
     );
     return response.data;
   },
@@ -3041,7 +3041,7 @@ export const issuesAPI = {
     if (clientId) queryParams.append("client_id", clientId);
     const response = await retryRequest(() =>
       platformUsersClient.get(
-        `/api/v1/issues/statistics/summary?${queryParams.toString()}`,
+        `/api/v1/issues/statistics/summary/?${queryParams.toString()}`,
       ),
     );
     return response.data;
@@ -3079,7 +3079,7 @@ export const schemesAPI = {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
     const response = await platformUsersClient.get(
-      `/api/schemes/${schemeId}?${queryParams.toString()}`
+      `/api/schemes/${schemeId}/?${queryParams.toString()}`
     );
     return response.data;
   },
@@ -3097,7 +3097,7 @@ export const schemesAPI = {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
     const response = await platformUsersClient.put(
-      `/api/schemes/${schemeId}?${queryParams.toString()}`,
+      `/api/schemes/${schemeId}/?${queryParams.toString()}`,
       data,
       {
         headers: {
@@ -3112,7 +3112,7 @@ export const schemesAPI = {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
     const response = await platformUsersClient.delete(
-      `/api/schemes/${schemeId}?${queryParams.toString()}`
+      `/api/schemes/${schemeId}/?${queryParams.toString()}`
     );
     return response.data;
   },
@@ -3125,7 +3125,7 @@ export const schemesAPI = {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
     const response = await platformUsersClient.post(
-      `/api/schemes/${schemeId}/image?${queryParams.toString()}`,
+      `/api/schemes/${schemeId}/image/?${queryParams.toString()}`,
       formData,
       {
         headers: {
@@ -3140,7 +3140,7 @@ export const schemesAPI = {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
     const response = await platformUsersClient.delete(
-      `/api/schemes/${schemeId}/image?${queryParams.toString()}`
+      `/api/schemes/${schemeId}/image/?${queryParams.toString()}`
     );
     return response.data;
   },
@@ -3160,7 +3160,7 @@ export const schemesAPI = {
     if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
     
     const response = await platformUsersClient.get(
-      `/api/schemes/${schemeId}/voters?${queryParams.toString()}`
+      `/api/schemes/${schemeId}/voters/?${queryParams.toString()}`
     );
     return response.data;
   },
@@ -3174,7 +3174,7 @@ export const schemesAPI = {
     if (defaultStatus) queryParams.append('default_status', defaultStatus);
     
     const response = await platformUsersClient.post(
-      `/api/schemes/${schemeId}/upload-voters?${queryParams.toString()}`,
+      `/api/schemes/${schemeId}/upload-voters/?${queryParams.toString()}`,
       formData,
       {
         headers: {
@@ -3194,7 +3194,7 @@ export const schemesAPI = {
     if (defaultStatus) queryParams.append('default_status', defaultStatus);
     
     const response = await platformUsersClient.post(
-      `/api/schemes/upload?${queryParams.toString()}`,
+      `/api/schemes/upload/?${queryParams.toString()}`,
       formData,
       {
         headers: {
@@ -3209,7 +3209,7 @@ export const schemesAPI = {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
     const response = await platformUsersClient.get(
-      `/api/schemes/dashboard/graphs?${queryParams.toString()}`
+      `/api/schemes/dashboard/graphs/?${queryParams.toString()}`
     );
     return response.data;
   },
@@ -3218,7 +3218,7 @@ export const schemesAPI = {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
     const response = await platformUsersClient.get(
-      `/api/schemes/dashboard/kpi?${queryParams.toString()}`
+      `/api/schemes/dashboard/kpi/?${queryParams.toString()}`
     );
     return response.data;
   },
@@ -3227,7 +3227,7 @@ export const schemesAPI = {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
     const response = await platformUsersClient.get(
-      `/api/schemes/${schemeId}/kpi?${queryParams.toString()}`
+      `/api/schemes/${schemeId}/kpi/?${queryParams.toString()}`
     );
     return response.data;
   },
@@ -3236,7 +3236,7 @@ export const schemesAPI = {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
     const response = await platformUsersClient.get(
-      `/api/schemes/${schemeId}/report?${queryParams.toString()}`
+      `/api/schemes/${schemeId}/report/?${queryParams.toString()}`
     );
     return response.data;
   },
@@ -3247,7 +3247,7 @@ export const schemesAPI = {
     if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
     if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
     const response = await platformUsersClient.get(
-      `/api/schemes/reports/all?${queryParams.toString()}`
+      `/api/schemes/reports/all/?${queryParams.toString()}`
     );
     return response.data;
   },
@@ -3258,7 +3258,7 @@ export const schemesAPI = {
     queryParams.append('end_date', endDate);
     if (clientId) queryParams.append('client_id', clientId);
     const response = await platformUsersClient.get(
-      `/api/schemes/reports/date-range?${queryParams.toString()}`
+      `/api/schemes/reports/date-range/?${queryParams.toString()}`
     );
     return response.data;
   },
@@ -3267,7 +3267,7 @@ export const schemesAPI = {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
     const response = await platformUsersClient.get(
-      `/api/schemes/${schemeId}/export-report?${queryParams.toString()}`,
+      `/api/schemes/${schemeId}/export-report/?${queryParams.toString()}`,
       { responseType: 'blob' }
     );
     return response.data;
@@ -3277,7 +3277,7 @@ export const schemesAPI = {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
     const response = await platformUsersClient.get(
-      `/api/schemes/export-reports/all?${queryParams.toString()}`,
+      `/api/schemes/export-reports/all/?${queryParams.toString()}`,
       { responseType: 'blob' }
     );
     return response.data;
@@ -3287,7 +3287,7 @@ export const schemesAPI = {
     const queryParams = new URLSearchParams();
     if (clientId) queryParams.append('client_id', clientId);
     const response = await platformUsersClient.get(
-      `/api/schemes/export/all?${queryParams.toString()}`,
+      `/api/schemes/export/all/?${queryParams.toString()}`,
       { responseType: 'blob' }
     );
     return response.data;
@@ -3298,7 +3298,7 @@ export const schemesAPI = {
     if (clientId) queryParams.append('client_id', clientId);
     if (status) queryParams.append('status', status);
     const response = await platformUsersClient.get(
-      `/api/schemes/${schemeId}/export/voters?${queryParams.toString()}`,
+      `/api/schemes/${schemeId}/export/voters/?${queryParams.toString()}`,
       { responseType: 'blob' }
     );
     return response.data;
@@ -3310,7 +3310,7 @@ export const schemesAPI = {
     queryParams.append('end_date', endDate);
     if (clientId) queryParams.append('client_id', clientId);
     const response = await platformUsersClient.get(
-      `/api/schemes/export-reports/date-range?${queryParams.toString()}`,
+      `/api/schemes/export-reports/date-range/?${queryParams.toString()}`,
       { responseType: 'blob' }
     );
     return response.data;
@@ -3465,6 +3465,238 @@ export const svekshaAnudanAPI = {
   },
 };
 
+// ============================================
+// IMPORTANT PERSON TYPES API - CORRECTED
+// ============================================
+
+export const importantPersonTypesAPI = {
+  getAll: async (params?: {
+    client_id?: string;
+    skip?: number;
+    limit?: number;
+    is_active?: boolean;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/important-person-types/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  getById: async (typeId: string, clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/important-person-types/${typeId}/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  create: async (data: {
+    name: string;
+    code: string;
+    description?: string;
+    color_code?: string;
+    icon?: string;
+    priority?: number;
+    is_active?: boolean;
+    client_id: string;
+  }) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/important-person-types/',
+      data
+    );
+    return response.data;
+  },
+
+  update: async (
+    typeId: string,
+    data: {
+      name?: string;
+      code?: string;
+      description?: string;
+      color_code?: string;
+      icon?: string;
+      priority?: number;
+      is_active?: boolean;
+    },
+    clientId?: string
+  ) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/important-person-types/${typeId}/?${queryParams.toString()}`,
+      data
+    );
+    return response.data;
+  },
+
+  delete: async (typeId: string, clientId?: string, softDelete: boolean = true) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    queryParams.append('soft_delete', String(softDelete));
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/important-person-types/${typeId}/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+};
+
+// ============================================
+// IMPORTANT PERSONS API - CORRECTED
+// ============================================
+
+export const importantPersonsAPI = {
+  getAll: async (params?: {
+    client_id?: string;
+    skip?: number;
+    limit?: number;
+    booth_id?: string;
+    person_type_id?: string;
+    is_active?: boolean;
+    search?: string;
+  }) => {
+    const queryParams = new URLSearchParams();
+    if (params?.client_id) queryParams.append('client_id', params.client_id);
+    if (params?.skip !== undefined) queryParams.append('skip', String(params.skip));
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.booth_id) queryParams.append('booth_id', params.booth_id);
+    if (params?.person_type_id) queryParams.append('person_type_id', params.person_type_id);
+    if (params?.is_active !== undefined) queryParams.append('is_active', String(params.is_active));
+    if (params?.search) queryParams.append('search', params.search);
+
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/important-persons/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  getById: async (personId: string, clientId?: string) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/important-persons/${personId}/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  create: async (data: {
+    full_name: string;
+    father_name: string;
+    mother_name?: string;
+    gender: string;
+    date_of_birth?: string;
+    age?: number;
+    email: string;
+    phone: string;
+    alternate_phone?: string;
+    whatsapp_number?: string;
+    address: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+    voter_id?: string;
+    aadhar_number?: string;
+    pan_number?: string;
+    profile_image?: string;
+    designation?: string;
+    organization?: string;
+    notes?: string;
+    is_active?: boolean;
+    is_verified?: boolean;
+    client_id: string;
+    booth_id: string;
+    person_type_id: string;
+  }) => {
+    const response = await platformUsersClient.post(
+      '/api/v1/booth-management/important-persons/',
+      data
+    );
+    return response.data;
+  },
+
+  update: async (
+    personId: string,
+    data: {
+      full_name?: string;
+      father_name?: string;
+      mother_name?: string;
+      gender?: string;
+      date_of_birth?: string;
+      age?: number;
+      email?: string;
+      phone?: string;
+      alternate_phone?: string;
+      whatsapp_number?: string;
+      address?: string;
+      city?: string;
+      state?: string;
+      pincode?: string;
+      voter_id?: string;
+      aadhar_number?: string;
+      pan_number?: string;
+      profile_image?: string;
+      designation?: string;
+      organization?: string;
+      notes?: string;
+      is_active?: boolean;
+      is_verified?: boolean;
+      booth_id?: string;
+      person_type_id?: string;
+    },
+    clientId?: string
+  ) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.put(
+      `/api/v1/booth-management/important-persons/${personId}/?${queryParams.toString()}`,
+      data
+    );
+    return response.data;
+  },
+
+  delete: async (personId: string, clientId?: string, softDelete: boolean = true) => {
+    const queryParams = new URLSearchParams();
+    if (clientId) queryParams.append('client_id', clientId);
+    queryParams.append('soft_delete', String(softDelete));
+    const response = await platformUsersClient.delete(
+      `/api/v1/booth-management/important-persons/${personId}/?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+
+  import: async (clientId: string, file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const queryParams = new URLSearchParams();
+    queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.post(
+      `/api/v1/booth-management/important-persons/import?${queryParams.toString()}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  },
+
+  getStats: async (clientId: string) => {
+    const queryParams = new URLSearchParams();
+    queryParams.append('client_id', clientId);
+    const response = await platformUsersClient.get(
+      `/api/v1/booth-management/important-persons/statistics/summary?${queryParams.toString()}`
+    );
+    return response.data;
+  },
+};
+
 // ============================================================
 // EXPORT DEFAULT
 // ============================================================
@@ -3494,7 +3726,8 @@ export default {
   issuesAPI,
   hierarchyMasterAPI,
   schemesAPI,
-  svekshaAnudanAPI,
+  importantPersonTypesAPI,
+  importantPersonsAPI,
   platformUsersClient,
   apiClient,
 };

@@ -29,7 +29,6 @@ import {
   Briefcase,
   GitBranch,
   Import,
-  AlertCircle,
   TrendingUp,
   Calendar,
   Handshake,
@@ -38,6 +37,10 @@ import {
   BarChart3,
   Settings,
   HelpCircle,
+  UserPlus,
+  Tag,
+  Users as UsersIcon,
+  UserCog as UserCogIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -92,6 +95,20 @@ const hierarchyMenu = [
     name: "Hierarchy Import",
     href: "/election/hierarchy/import",
     icon: Import,
+  },
+];
+
+// ✅ IMPORTANT PERSONS MENU (NEW)
+const importantPersonsMenu = [
+  {
+    name: "Important Person Types",
+    href: "/election/important-person-types",
+    icon: Tag,
+  },
+  {
+    name: "Important Persons",
+    href: "/election/important-persons",
+    icon: UserPlus,
   },
 ];
 
@@ -151,6 +168,7 @@ const allMenus = [
   },
   ...adminMenu.map((item) => ({ ...item, group: "Administration" })),
   ...hierarchyMenu.map((item) => ({ ...item, group: "Hierarchy" })),
+  ...importantPersonsMenu.map((item) => ({ ...item, group: "Important Persons" })),
   ...electionMenu.map((item) => ({ ...item, group: "Election" })),
   ...operationsMenu.map((item) => ({ ...item, group: "Operations" })),
   ...financialMenu.map((item) => ({ ...item, group: "Financial" })),
